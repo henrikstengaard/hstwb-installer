@@ -1,8 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <TargetFramework>net5.0</TargetFramework>
-  </PropertyGroup>
-  <PropertyGroup>
-    <Authors>Henrik Nørfjand Stengaard</Authors>
-  </PropertyGroup>
-</Project>
