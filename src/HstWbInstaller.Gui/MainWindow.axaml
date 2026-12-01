@@ -4,7 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="1024" d:DesignHeight="768"
         x:Class="HstWbInstaller.Gui.MainWindow"
-        Icon="avares://HstWbInstaller.Gui/Assets/hstwb_installer.ico"
+        Icon="avares://HstWbInstaller.Gui/Assets/hstwb-installer.ico"
         Width="1024" Height="768"
         WindowStartupLocation="CenterScreen"
         Title="HstWB Installer">

@@ -4,12 +4,12 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>HstWbInstaller.Gui</RootNamespace>
     <AssemblyName>HstWbInstaller.Gui</AssemblyName>
-    <ApplicationIcon>..\..\hstwb_installer.ico</ApplicationIcon>
+    <ApplicationIcon>..\icon\hstwb-installer.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="..\..\hstwb_installer.ico" Link="Assets\hstwb_installer.ico" />
+    <AvaloniaResource Include="..\icon\hstwb-installer.ico" Link="Assets\hstwb-installer.ico" />
   </ItemGroup>
 
   <ItemGroup>

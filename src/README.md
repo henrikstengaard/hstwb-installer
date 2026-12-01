@@ -40,3 +40,7 @@ dotnet run --project HstWbInstaller.Tui
 ## Shared settings
 
 `Directory.Build.props` holds settings that every project uses: target framework, nullable reference types, implicit usings, version and product information.
+
+## Icon
+
+The application icon, with its sources and the scripts that build it, is in [icon](icon/README.md). The GUI and TUI use `icon/hstwb-installer.ico`.

@@ -14,6 +14,8 @@ The project is a blank Avalonia application with an empty main window, ready for
 
 Compiled bindings are on by default (`AvaloniaUseCompiledBindingsByDefault`).
 
+The application and window icon is [`../icon/hstwb-installer.ico`](../icon/README.md). It's linked into the project as `avares://HstWbInstaller.Gui/Assets/hstwb-installer.ico`.
+
 ## Run
 
 ```

@@ -1,0 +1,34 @@
+<?xml version="1.0" ?><!DOCTYPE svg  PUBLIC '-//W3C//DTD SVG 1.1//EN'  'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'>
+<!-- hstwb installer icon: floppies installing to a hard disk -->
+<svg height="512px" version="1.1" viewBox="0 0 512 512" width="512px" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#606060" stroke-linejoin="round" stroke-linecap="round">
+
+    <!-- back floppy -->
+    <path d="M 90 56 H 202 L 224 78 V 190 Q 224 200 214 200 H 90 Q 80 200 80 190 V 66 Q 80 56 90 56 Z" fill="#ffffff" stroke-width="10" />
+
+    <!-- front floppy -->
+    <path d="M 66 80 H 178 L 200 102 V 214 Q 200 224 190 224 H 66 Q 56 224 56 214 V 90 Q 56 80 66 80 Z" fill="#ffffff" stroke-width="10" />
+    <rect x="92" y="80" width="72" height="46" fill="none" stroke-width="10" />
+    <line x1="140" y1="94" x2="140" y2="112" stroke-width="12" />
+    <rect x="82" y="156" width="92" height="68" rx="4" ry="4" fill="none" stroke-width="10" />
+
+    <!-- arrow -->
+    <g fill="none" stroke-width="15">
+      <path d="M 252 128 H 352 Q 376 128 376 152 V 206" />
+      <path d="M 346 178 L 376 208 L 406 178" />
+    </g>
+
+    <!-- hard disk -->
+    <rect x="56" y="240" width="400" height="216" rx="10" ry="10" fill="#ffffff" stroke-width="10" />
+    <circle cx="176" cy="348" r="78" fill="none" stroke-width="10" />
+    <circle cx="176" cy="348" r="16" fill="none" stroke-width="8" />
+    <line x1="392" y1="404" x2="232" y2="318" stroke-width="15" />
+    <circle cx="392" cy="404" r="20" fill="#ffffff" stroke-width="10" />
+    <g fill="none" stroke-width="8">
+      <circle cx="82" cy="266" r="6" />
+      <circle cx="430" cy="266" r="6" />
+      <circle cx="82" cy="430" r="6" />
+      <circle cx="430" cy="430" r="6" />
+    </g>
+  </g>
+</svg>

@@ -4,7 +4,7 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>HstWbInstaller.Tui</RootNamespace>
     <AssemblyName>HstWbInstaller.Tui</AssemblyName>
-    <ApplicationIcon>..\..\hstwb_installer.ico</ApplicationIcon>
+    <ApplicationIcon>..\icon\hstwb-installer.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
