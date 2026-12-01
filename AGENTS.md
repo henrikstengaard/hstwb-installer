@@ -1,0 +1,106 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in this repository.
+
+## Project
+
+HstWB Installer automates installation of Amiga OS, Kickstart roms and packages with additional content onto Amiga hard disk images. It runs the installation inside the WinUAE or FS-UAE emulator, so users don't need to know how to partition, format and install an Amiga system by hand.
+
+The user picks:
+
+- An **image** template, partitioned and formatted, ready for a new installation.
+- **Amiga OS** 3.2, 3.1.4, 3.1 (floppy disks or adf files) or 3.9 (cd-rom or iso file). Files are detected by MD5 checksum or adf volume name.
+- **Kickstart roms** for WHDLoad. Detected by MD5 checksum, including Cloanto Amiga Forever encrypted roms with a rom key.
+- **Packages**: Workbench enhancements (BetterWB, ClassicWB, HstWB) and demo/game launchers (Amiga Games Selector 2, iGame, HstLauncher).
+- **User packages**: simple installs that copy files from the host into drawers in the Amiga image, for example EAB WHDLoad packs.
+- **Installer mode**: *install* (installs everything, ready to use) or *build self install* (builds an image that installs Amiga OS and Kickstart roms on its first boot).
+
+Amiga OS and Kickstart roms are licensed and are never shipped with the project.
+
+## Focus: `src`
+
+**New work goes in `src`.** It is a rewrite of HstWB Installer in C# on .NET 10 that will replace the PowerShell version in the repository root. The other root directories are reference material for the rewrite and will be moved out of the root later. Don't add new features to them.
+
+### Projects
+
+| Project | Type | Description |
+|---------|------|-------------|
+| `HstWbInstaller.Core` | Class library | Logic shared by the GUI and TUI. |
+| `HstWbInstaller.Gui` | WinExe | Desktop GUI built with Avalonia UI 12 and the Fluent theme. |
+| `HstWbInstaller.Tui` | Exe | Terminal UI built with Terminal.Gui v2. |
+
+```
+HstWbInstaller.Gui ──┐
+                     ├──> HstWbInstaller.Core
+HstWbInstaller.Tui ──┘
+```
+
+All three projects are blank skeletons for now. Core is empty, and the GUI and TUI each only show an empty main window.
+
+Only the projects in `HstWbInstaller.sln` are part of the build. Other `HstWbInstaller.*` directories in `src` (for example `HstWbInstaller.Imager.*`, `HstWbInstaller.ConsoleApp`, `HstWbInstaller.Core.Tests`) only hold leftover `bin`/`obj` output from removed projects and are not tracked by git. Ignore them.
+
+### Architecture rules
+
+- Core must not reference any UI framework. Return results, and report progress with events or `IProgress<T>`. Don't write to the console or show dialogs from Core.
+- Anything that works the same in the GUI and TUI belongs in Core: configuration and settings, Amiga OS and Kickstart rom detection, packages, user packages, images, emulator setup.
+- The GUI and TUI only contain views and presentation code.
+- The code must run on Windows, macOS and Linux. Use `Path.Combine` and similar APIs, and don't assume Windows paths, drive letters or the registry.
+
+### Build and run
+
+Requires the .NET 10 SDK. From `src`:
+
+```
+dotnet build HstWbInstaller.sln
+dotnet run --project HstWbInstaller.Gui
+dotnet run --project HstWbInstaller.Tui
+```
+
+There are no test projects yet. When adding tests, create a `HstWbInstaller.Core.Tests` project, add it to the solution and run `dotnet test HstWbInstaller.sln`.
+
+### Conventions
+
+- `src/Directory.Build.props` sets shared settings for every project: `net10.0`, nullable reference types, implicit usings, latest C# version, authors, product and version (`2.0.0`). Don't repeat these in project files.
+- Use file-scoped namespaces that match the project name, for example `namespace HstWbInstaller.Core;`.
+- The GUI uses compiled bindings by default (`AvaloniaUseCompiledBindingsByDefault`).
+- The application icon is `src/icon/hstwb-installer.ico`. The GUI links it as `avares://HstWbInstaller.Gui/Assets/hstwb-installer.ico`. See `src/icon/README.md` for how to rebuild the icons.
+- Each project has a `README.md`. Update it when you change what the project does or how it is structured.
+- Documentation uses short, plain sentences.
+
+## Skills
+
+Project skills in `.claude/skills` hold detailed, task-specific guidance. Agents that don't load skills can read them as plain Markdown:
+
+- `port-powershell-feature/SKILL.md`: steps for porting a feature from the PowerShell version to Core, the GUI and the TUI, including known PowerShell bugs not to copy.
+- `amiga-installer-reference/SKILL.md`: Amiga file formats and detection rules (adf, Kickstart roms and `rom.key`, CSV entries, images, packages, user packages), settings files, the install flow and emulator config.
+
+## Reference: the PowerShell version in the root
+
+The current release is Windows only, written in PowerShell, and lives in the repository root. Use it to see how a feature works today when porting it to `src`. These directories will be moved later, so don't hard-code paths to them from `src`.
+
+| Path | Contents |
+|------|----------|
+| `setup.ps1` | Console menu to configure image, Amiga OS, Kickstart roms, packages, user packages, emulator and installer mode. Settings are saved as ini files. |
+| `run.ps1` | Runs the installer: prepares the image, writes emulator config and starts the emulator. |
+| `launcher.ps1`, `install.ps1` | Launcher menu and installer bootstrap. |
+| `modules/config.psm1` | Ini settings, default and upgraded settings, emulator detection (WinUAE, FS-UAE), assigns, reading images and packages. |
+| `modules/data.psm1` | Amiga OS and Kickstart rom detection by MD5 and adf volume name, encrypted rom decryption, best matching set, zip helpers, package dependency sorting (topological sort). |
+| `modules/dialog.psm1`, `modules/packages.psm1`, `modules/version.psm1` | Console dialogs, package helpers and version info. |
+| `data/amiga-os-entries.csv`, `data/kickstart-entries.csv` | Known Amiga OS and Kickstart rom files with MD5 hashes, sets, models and versions (`;` separated). |
+| `data/hstwb-packages.json`, `data/hstwb-repositories.json` | Package releases and the GitHub repositories they are built from. |
+| `amiga/` | AmigaDOS scripts and 68000 binaries that run inside the emulator for install, self install, package and user package installation. |
+| `images/` | Image templates: zipped hdf files with RDB partitions (PFS3 or DOS7), from 2 GB to 128 GB. |
+| `packages/`, `user-packages/` | Bundled packages (zip) and user packages. |
+| `winuae/`, `fs-uae/`, `emulators/` | Emulator config templates for WinUAE, FS-UAE, Amiberry and UAE4ARM. |
+| `launcher/`, `support/` | Files for Amibian, Raspberry Pi, RetroPie and self install support. |
+| `scripts/`, `tools/` | Helper scripts (hdf, rdb, md5, rom decryption) and release build scripts. |
+| `wix/` | WiX installer for the Windows release. |
+| `hstwb_installer.ico` | Copy of `src/icon/hstwb-installer.ico` used by the PowerShell version. |
+
+The installation itself is written in AmigaDOS scripts in `amiga/` and runs inside the emulator. The C# rewrite replaces the host side: configuration, detection, image preparation and running the emulator.
+
+## Git
+
+- `master` is the main branch. `develop` is merged into it.
+- Never commit directly to `master`. Commit changes to a branch, and create a pull request when the branch is ready to merge.
+- `.github/workflows/prerelease.yml` is from the old .NET 5 / Electron.NET imager and does not build the projects in `src`.
