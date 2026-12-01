@@ -1,0 +1,80 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HstWbInstaller.Gui.ViewModels"
+        xmlns:views="using:HstWbInstaller.Gui.Views"
+        xmlns:ia="clr-namespace:Optris.Icons.Avalonia;assembly=Optris.Icons.Avalonia"
+        x:Class="HstWbInstaller.Gui.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Icon="avares://HstWbInstaller.Gui/Assets/hstwb-installer.ico"
+        Width="1024" Height="768"
+        MinWidth="800" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        x:Name="Root">
+
+  <Window.Resources>
+    <DataTemplate x:Key="NavItemTemplate" DataType="vm:NavItemViewModel">
+      <Button Classes="nav-item" Classes.active="{Binding IsActive}" Margin="0,0,0,2"
+              Command="{Binding #Root.((vm:MainWindowViewModel)DataContext).NavigateToCommand}"
+              CommandParameter="{Binding Page}"
+              ToolTip.Tip="{Binding Title}">
+        <Grid ColumnDefinitions="3,Auto,*">
+          <Border Grid.Column="0" Classes="nav-indicator" IsVisible="{Binding IsActive}" />
+          <Panel Grid.Column="1" Width="20" Margin="14,0,0,0">
+            <ia:Icon Value="{Binding Icon}" FontSize="16" HorizontalAlignment="Center" />
+          </Panel>
+          <TextBlock Grid.Column="2" Classes="nav-label" Text="{Binding Title}"
+                     IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).IsSidebarExpanded}" />
+        </Grid>
+      </Button>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid ColumnDefinitions="Auto,*">
+
+    <!-- Navigation sidebar, expanded shows icons with labels and collapsed shows icons only -->
+    <Border Grid.Column="0" Classes="sidebar" Classes.collapsed="{Binding !IsSidebarExpanded}"
+            Background="{DynamicResource AppSidebarBackgroundBrush}">
+      <DockPanel Margin="4,8">
+
+        <Button DockPanel.Dock="Top" Classes="nav-item" Margin="0,0,0,8"
+                Command="{Binding ToggleSidebarCommand}" ToolTip.Tip="Toggle menu">
+          <Grid ColumnDefinitions="3,Auto,*">
+            <Panel Grid.Column="1" Width="20" Margin="14,0,0,0">
+              <ia:Icon Value="fa-bars" FontSize="16" HorizontalAlignment="Center" />
+            </Panel>
+            <TextBlock Grid.Column="2" Classes="nav-label" Text="HstWB Installer" FontWeight="SemiBold"
+                       IsVisible="{Binding IsSidebarExpanded}" />
+          </Grid>
+        </Button>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <ItemsControl ItemsSource="{Binding NavItems}"
+                        ItemTemplate="{StaticResource NavItemTemplate}" />
+        </ScrollViewer>
+
+      </DockPanel>
+    </Border>
+
+    <!-- Page content -->
+    <ContentControl Grid.Column="1" Content="{Binding CurrentPage}">
+      <ContentControl.DataTemplates>
+        <DataTemplate DataType="vm:DataViewModel">
+          <views:DataView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ConfigurationViewModel">
+          <views:ConfigurationView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:RunViewModel">
+          <views:RunView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:InstallViewModel">
+          <views:InstallView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:GuideMeViewModel">
+          <views:GuideMeView />
+        </DataTemplate>
+      </ContentControl.DataTemplates>
+    </ContentControl>
+  </Grid>
+</Window>

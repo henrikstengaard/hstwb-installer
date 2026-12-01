@@ -4,19 +4,14 @@ This directory has the source code for the new version of HstWB Installer. It is
 
 ## Projects
 
-| Directory | Project | Description |
-|-----------|---------|-------------|
-| [HstWbInstaller.Core](HstWbInstaller.Core/README.md) | `HstWbInstaller.Core` | Class library with logic shared by the GUI and TUI. |
-| [HstWbInstaller.Gui](HstWbInstaller.Gui/README.md) | `HstWbInstaller.Gui` | Desktop graphical user interface built with [Avalonia UI](https://avaloniaui.net/). |
-| [HstWbInstaller.Tui](HstWbInstaller.Tui/README.md) | `HstWbInstaller.Tui` | Terminal user interface built with [Terminal.Gui](https://github.com/gui-cs/Terminal.Gui). |
+| Directory | Description |
+|-----------|-------------|
+| [HstWbInstaller.Core](HstWbInstaller.Core/README.md) | Class library with logic shared by the GUI and TUI. |
+| [HstWbInstaller.Gui](HstWbInstaller.Gui/README.md) | Desktop graphical user interface built with [Avalonia UI](https://avaloniaui.net/). |
+| [HstWbInstaller.Tui](HstWbInstaller.Tui/README.md) | Terminal user interface built with [Terminal.Gui](https://github.com/gui-cs/Terminal.Gui). |
+| [icon](icon/README.md) | Application icon with its sources and build scripts. |
 
-The GUI and TUI only present things to the user. Anything that works the same in both (configuration, packages, user packages, images, emulator setup and so on) belongs in Core.
-
-```
-HstWbInstaller.Gui ──┐
-                     ├──> HstWbInstaller.Core
-HstWbInstaller.Tui ──┘
-```
+Technical documentation is in [docs](../docs/README.md).
 
 ## Requirements
 
@@ -36,11 +31,3 @@ dotnet build HstWbInstaller.sln
 dotnet run --project HstWbInstaller.Gui
 dotnet run --project HstWbInstaller.Tui
 ```
-
-## Shared settings
-
-`Directory.Build.props` holds settings that every project uses: target framework, nullable reference types, implicit usings, version and product information.
-
-## Icon
-
-The application icon, with its sources and the scripts that build it, is in [icon](icon/README.md). The GUI and TUI use `icon/hstwb-installer.ico`.

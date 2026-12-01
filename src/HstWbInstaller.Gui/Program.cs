@@ -1,4 +1,7 @@
 using Avalonia;
+using Optris.Icons.Avalonia;
+using Optris.Icons.Avalonia.FontAwesome;
+using ReactiveUI.Avalonia.Reactive;
 
 namespace HstWbInstaller.Gui;
 
@@ -12,8 +15,14 @@ internal static class Program
 
     // Avalonia configuration, also used by the visual designer.
     public static AppBuilder BuildAvaloniaApp()
-        => AppBuilder.Configure<App>()
+    {
+        IconProvider.Current
+            .Register<FontAwesomeIconProvider>();
+
+        return AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
+            .UseReactiveUI(_ => { })
             .LogToTrace();
+    }
 }

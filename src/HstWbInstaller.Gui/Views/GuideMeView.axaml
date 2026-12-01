@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HstWbInstaller.Gui.ViewModels"
+             xmlns:controls="using:HstWbInstaller.Gui.Controls"
+             x:Class="HstWbInstaller.Gui.Views.GuideMeView"
+             x:DataType="vm:GuideMeViewModel">
+
+  <controls:PageLayout Title="Guide me"
+                       Description="Answer a series of questions about what you want to do, and get guided through setup of Amiga OS and packages." />
+</UserControl>

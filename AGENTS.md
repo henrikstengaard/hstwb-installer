@@ -19,7 +19,24 @@ Amiga OS and Kickstart roms are licensed and are never shipped with the project.
 
 ## Focus: `src`
 
-**New work goes in `src`.** It is a rewrite of HstWB Installer in C# on .NET 10 that will replace the PowerShell version in the repository root. The other root directories are reference material for the rewrite and will be moved out of the root later. Don't add new features to them.
+**New work goes in `src`.** It is a rewrite of HstWB Installer in C# on .NET 10 that will replace the PowerShell version in the repository root. Its technical documentation is in `docs`. The other root directories are reference material for the rewrite and will be moved out of the root later. Don't add new features to them.
+
+### Technical documentation: `docs`
+
+`docs` next to `src` has the technical and implementation details of the rewrite. Read the relevant document before changing that part of the code:
+
+| Document | Contents |
+|----------|----------|
+| `docs/README.md` | Index of the documents. |
+| `docs/architecture.md` | Projects, dependencies, what goes where, main views and shared build settings. |
+| `docs/gui.md` | GUI structure, navigation, pages, styles and how to add a main view. |
+| `docs/tui.md` | TUI structure, navigation and how to add a main view. |
+
+Maintain `docs` in the same change as the code:
+
+- Update the documents when you change structure, navigation, views, packages, styles or how something is implemented.
+- Add a new document for a new area, for example settings or Amiga OS detection, and add it to `docs/README.md` and the table above.
+- Keep technical details in `docs`. READMEs in `src` only say what a project is and how to build and run it, and link to `docs`.
 
 ### Projects
 
@@ -35,7 +52,7 @@ HstWbInstaller.Gui ──┐
 HstWbInstaller.Tui ──┘
 ```
 
-All three projects are blank skeletons for now. Core is empty, and the GUI and TUI each only show an empty main window.
+The projects are early skeletons. Core is empty. The GUI and TUI have navigation between the five main views (Data, Configuration, Run, Install and Guide me), which only show a title and a short description for now.
 
 Only the projects in `HstWbInstaller.sln` are part of the build. Other `HstWbInstaller.*` directories in `src` (for example `HstWbInstaller.Imager.*`, `HstWbInstaller.ConsoleApp`, `HstWbInstaller.Core.Tests`) only hold leftover `bin`/`obj` output from removed projects and are not tracked by git. Ignore them.
 
@@ -61,10 +78,10 @@ There are no test projects yet. When adding tests, create a `HstWbInstaller.Core
 ### Conventions
 
 - `src/Directory.Build.props` sets shared settings for every project: `net10.0`, nullable reference types, implicit usings, latest C# version, authors, product and version (`2.0.0`). Don't repeat these in project files.
-- Use file-scoped namespaces that match the project name, for example `namespace HstWbInstaller.Core;`.
+- Use file-scoped namespaces that match the project name and folder, for example `namespace HstWbInstaller.Core;` or `namespace HstWbInstaller.Gui.Views;`.
 - The GUI uses compiled bindings by default (`AvaloniaUseCompiledBindingsByDefault`).
 - The application icon is `src/icon/hstwb-installer.ico`. The GUI links it as `avares://HstWbInstaller.Gui/Assets/hstwb-installer.ico`. See `src/icon/README.md` for how to rebuild the icons.
-- Each project has a `README.md`. Update it when you change what the project does or how it is structured.
+- Each project has a short `README.md` about what it is and how to run it. Update it when that changes. Technical details go in `docs`.
 - Documentation uses short, plain sentences.
 
 ## Skills
