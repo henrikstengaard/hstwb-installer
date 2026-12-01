@@ -1,0 +1,101 @@
+; MUI v3.8
+; --------
+;
+; Date: 2021-12-06
+; Author: Henrik Noerfjand Stengaard
+;
+; User package for HstWB Installer to automate installation of MUI v3.8.
+; If MUI v3.8 or newer version is already installed, installation of MUI ends.
+
+
+; paths
+set sysdir "`execute INSTALLDIR:S/CombinePath "$INSTALLDIR" "System"`"
+set muidir "`execute INSTALLDIR:S/CombinePath "$INSTALLDIR" "System/MUI"`"
+set usfile "`execute INSTALLDIR:S/CombinePath "$INSTALLDIR" "S/User-Startup"`"
+
+; set muidir, if exists, otherwise use default
+set muiinstalled "0"
+Assign >NIL: EXISTS MUI:
+IF $RC EQ 0 VAL
+  set muidir "MUI:"
+  set muiinstalled "1"
+ENDIF
+
+; create mui directory, if it doesn't exist
+IF NOT EXISTS "$muidir"
+  MakePath >NIL: "$muidir"
+ENDIF
+
+; write install status
+Echo "MUI..."
+
+; extract mui to temp systemdir
+lha -m1 -q x "USERPACKAGEDIR:mui38usr.lha" "SYSTEMDIR:Temp/_MUI/"
+
+; install mui files
+IF "$muiinstalled" EQ 1 VAL
+  Copy >NIL: "SYSTEMDIR:Temp/_MUI/MUI/#?" "$muidir" CLONE ALL
+Else
+  Copy >NIL: "SYSTEMDIR:Temp/_MUI/MUI#?" "$sysdir" CLONE ALL
+EndIf
+
+; create user startup, if it doesn't exist
+IF NOT EXISTS "$usfile"
+  Echo NOLINE "" >"$usfile"
+ENDIF
+
+; update user startup file, if it doesn't contain "assign MUI:"
+search "$usfile" "assign" quiet
+IF NOT $RC EQ 0 VAL
+  search T:_usassigns "MUI:" >NIL:
+  IF NOT $RC EQ 0 VAL
+
+  Echo "" >>"$usfile"
+  Echo "if exists *"$muidir*"" >>"$usfile"
+  Echo "  assign MUI: *"$muidir*"" >>"$usfile"
+  Echo "  if exists MUI:Libs" >>"$usfile"
+  Echo "    assign add LIBS: MUI:Libs" >>"$usfile"
+  Echo "  endif" >>"$usfile"
+  Echo "  if exists MUI:Locale" >>"$usfile"
+  Echo "    assign add LOCALE: MUI:Locale" >>"$usfile"
+  Echo "  endif" >>"$usfile"
+  Echo "  version >nil: exec.library 39" >>"$usfile"
+  Echo "  if not warn" >>"$usfile"
+  Echo "    if exists MUI:Docs" >>"$usfile"
+  Echo "      if exists HELP:dummy ; do not remove" >>"$usfile"
+  Echo "      endif                ; this entry!" >>"$usfile"
+  Echo "      assign add HELP: MUI:Docs" >>"$usfile"
+  Echo "    endif" >>"$usfile"
+  Echo "  endif" >>"$usfile"
+  Echo "endif" >>"$usfile"
+ENDIF
+
+; add mui assigns, if mui installed is 0
+IF "$muiinstalled" EQ 0 VAL
+  Assign MUI: "$muidir"
+  if exists MUI:Libs
+    assign add LIBS: MUI:Libs
+  endif
+  if exists MUI:Locale
+    assign add LOCALE: MUI:Locale
+  endif
+  version >nil: exec.library 39
+  if not warn
+    if exists MUI:Docs
+      Assign >NIL: EXISTS HELP:
+      IF $RC EQ 0 VAL
+        IF EXISTS HELP:
+          assign HELP: MUI:Docs add
+        endif
+      endif
+    endif
+  endif
+ENDIF
+
+; delete mui from temp systemdir
+Delete >NIL: "SYSTEMDIR:Temp/_MUI" ALL
+
+
+; end
+; ---
+LAB end

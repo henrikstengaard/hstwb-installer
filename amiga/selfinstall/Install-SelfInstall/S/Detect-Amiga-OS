@@ -1,7 +1,7 @@
 ; Detect Amiga OS
 ; ---------------
 ;
-; Date: 2019-01-11
+; Date: 2021-12-31
 ; Author: Henrik Noerfjand Stengaard
 
 
@@ -10,8 +10,10 @@
 LAB detectamigaos
 
 ; delete restart detect amiga os prefs, if it exists
-IF EXISTS "INSTALLDIR:Prefs/Restart-Detect-Amiga-OS"
-  Delete >NIL: "INSTALLDIR:Prefs/Restart-Detect-Amiga-OS"
+IF EXISTS INSTALLDIR:Prefs/Restart-Detect-Amiga-OS
+  Delete >NIL: INSTALLDIR:Prefs/Restart-Detect-Amiga-OS
+
+  set dummy "`Execute INSTALLDIR:S/Restart-Detect-Amiga-OS`"
 ENDIF
 
 ; detect amiga os message
@@ -25,10 +27,16 @@ echo ""
 echo "*e[1mDetecting Amiga OS:*e[0m"
 
 ; ask for md5 only or md5 and mount adf 
-set md5only `RequestChoice "Amiga OS adf detection" "Do you want use MD5 only or MD5 and mount adf*Nto detect Amiga OS adf files?*N*N'MD5 only' makes detection faster, but will only*Ndetect valid Amiga OS adf files using MD5 checksum.*N*N'MD5 and mount adf' makes detection slower, but will*Nuse both MD5 checksum and mount adf for a more broad*Ndetection of valid Amiga OS adf files.*N*NIf you're not sure what to choose, *Nselect 'MD5 and mount adf' for best detection." "MD5 only|MD5 and mount adf"`
+set md5only `RequestChoice "Amiga OS adf detection" "Do you want use MD5 only or MD5 and mount adf*Nto detect Amiga OS files?*N*N'MD5 only' makes detection faster, but will only*Ndetect valid Amiga OS files using MD5 checksum.*N*N'MD5 + mount' makes detection slower, but will*Nuse both MD5 checksum and mount for a more broad*Ndetection of valid Amiga OS files.*N*NIf you're not sure what to choose, *Nselect 'MD5 + mount' for best detection." "MD5 only|MD5 + mount"`
 IF "$md5only" EQ 1 VAL
   echo "" NOLINE >INSTALLDIR:Prefs/MD5-Only
 ENDIF
+
+; delete temp amiga os files, if directory exist
+IF EXISTS "INSTALLDIR:Temp/Amiga-OS/"
+  Delete >NIL: "INSTALLDIR:Temp/Amiga-OS/" ALL
+ENDIF
+MakePath >NIL: "INSTALLDIR:Temp/Amiga-OS"
 
 ; set failat to 255 for DiskInDrive to fail silently
 failat 255
@@ -43,12 +51,27 @@ IF $RC EQ 0 VAL
   DiskChange AMIGAOSDIR:
 ELSE
   echo "*e[1mAMIGAOSDIR*e[0m: Not present! Skip detecting"
-  echo "Amiga OS 3.9 iso, Amiga 3.1.4 or 3.1 adf files and"
+  echo "Amiga OS 3.9 iso, Amiga 3.2, 3.1.4 or 3.1 adf files and"
   echo "Boing Bag lha files."
 ENDIF
 
 ; set failat to 21
 failat 21
+
+If $amigaosdir EQ 1 VAL
+  echo "Calculating MD5 for Amiga OS files..."
+
+  echo "" NOLINE >"INSTALLDIR:Temp/Amiga-OS-MD5"
+
+  ; create script to build amiga os md5
+  List AMIGAOSDIR: PAT=#?.adf ALL FILES LFORMAT "Execute INSTALLDIR:S/Amiga-OS-MD5 *"%p%n*" *"INSTALLDIR:Temp/Amiga-OS-MD5*"" >T:_build-amiga-os-md5
+  List AMIGAOSDIR: PAT=#?.lha ALL FILES LFORMAT "Execute INSTALLDIR:S/Amiga-OS-MD5 *"%p%n*" *"INSTALLDIR:Temp/Amiga-OS-MD5*"" >>T:_build-amiga-os-md5
+  List AMIGAOSDIR: PAT=#?.zip ALL FILES LFORMAT "Execute INSTALLDIR:S/Amiga-OS-MD5 *"%p%n*" *"INSTALLDIR:Temp/Amiga-OS-MD5*"" >>T:_build-amiga-os-md5
+
+  ; run build amiga os md5
+  set dummy "`Execute T:_build-amiga-os-md5`"
+  Delete >NIL: T:_build-amiga-os-md5
+EndIf
 
 ; run detect amiga os 3.9, if it exists
 IF EXISTS "INSTALLDIR:S/Amiga-OS-3.9/Detect-Amiga-OS-3.9"
@@ -59,8 +82,17 @@ IF EXISTS "INSTALLDIR:S/Amiga-OS-3.9/Detect-Amiga-OS-3.9"
   set dummy "`execute "INSTALLDIR:S/Amiga-OS-3.9/Detect-Amiga-OS-3.9" >NIL:`"
 ENDIF
 
-; run detect amiga os 3.1.4 and 3.1 adf, if AMIGAOSDIR: device name exists
+; run detect amiga os 3.2, 3.1.4 and 3.1 adf, if AMIGAOSDIR: device name exists
 IF $amigaosdir EQ 1 VAL
+  ; run detect amiga os 3.2 adf, if it exists
+  IF EXISTS "INSTALLDIR:S/Amiga-OS-3.2/Detect-Amiga-OS-3.2-Adf"
+    ; detect amiga os 3.2 adf files message
+    echo "Amiga OS 3.2 adf files..."
+
+    ; run detect amiga os 3.2 adf
+    set dummy "`execute "INSTALLDIR:S/Amiga-OS-3.2/Detect-Amiga-OS-3.2-Adf"`"
+  ENDIF
+
   ; run detect amiga os 3.1.4 adf, if it exists
   IF EXISTS "INSTALLDIR:S/Amiga-OS-3.1.4/Detect-Amiga-OS-3.1.4-Adf"
     ; detect amiga os 3.1.4 adf files message
@@ -95,6 +127,10 @@ Wait 2
 echo "" NOLINE >INSTALLDIR:Temp/Detect-Amiga-OS.log
 IF EXISTS INSTALLDIR:Temp/Amiga-OS-390.log
   type INSTALLDIR:Temp/Amiga-OS-390.log >>INSTALLDIR:Temp/Detect-Amiga-OS.log
+  echo "" >>INSTALLDIR:Temp/Detect-Amiga-OS.log
+ENDIF
+IF EXISTS INSTALLDIR:Temp/Amiga-OS-32-Adf.log
+  type INSTALLDIR:Temp/Amiga-OS-32-Adf.log >>INSTALLDIR:Temp/Detect-Amiga-OS.log
   echo "" >>INSTALLDIR:Temp/Detect-Amiga-OS.log
 ENDIF
 IF EXISTS INSTALLDIR:Temp/Amiga-OS-314-Adf.log

@@ -2,7 +2,7 @@
 # ---------------------
 #
 # Author: Henrik Noerfjand Stengaard
-# Date:   2019-08-26
+# Date:   2022-01-03
 #
 # A powershell script to setup HstWB Installer run for an Amiga HDF file installation.
 
@@ -509,7 +509,6 @@ function ChangeAmigaOsDir($hstwb)
 
         # find amiga os files
         Write-Host "Finding Amiga OS sets in Amiga OS dir..."
-        FindAmigaOsFiles $hstwb
 
         # find best matching amiga os set
         $hstwb.Settings.AmigaOs.AmigaOsSet = FindBestMatchingAmigaOsSet $hstwb
@@ -649,7 +648,14 @@ function ViewAmigaOsSetFiles($hstwb)
         }
         else
         {
-            Write-Host "Not found!" -Foregroundcolor "Red"
+            if ($bestMatchingAmigaOsSetEntry.Required -eq 'True')
+            {
+                Write-Host "Not found!" -Foregroundcolor "Red"
+            }
+            else
+            {
+                Write-Host "Not found!" -Foregroundcolor "Yellow"                
+            }
         }
     }
 
@@ -723,7 +729,6 @@ function ChangeKickstartDir($hstwb)
 
         # find kickstart files
         Write-Host "Finding Kickstart sets in Kickstart dir..."
-        FindKickstartFiles $hstwb
 
         # set new kickstart rom set and save
         $hstwb.Settings.Kickstart.KickstartSet = FindBestMatchingKickstartSet $hstwb
@@ -828,7 +833,16 @@ function ViewKickstartSetFiles($hstwb)
         if ($bestMatchingKickstartSetEntry.File)
         {
             Write-Host ("'" + $bestMatchingKickstartSetEntry.File + "'") -NoNewline -Foregroundcolor "Green"
-            Write-Host (' (Match {0}' -f $bestMatchingKickstartSetEntry.MatchType) -NoNewline
+            Write-Host (' (Match ') -NoNewline
+            if ($bestMatchingKickstartSetEntry.Encrypted)
+            {
+                Write-Host ('Decrypted ') -NoNewline
+            }
+            Write-Host $bestMatchingKickstartSetEntry.MatchType -NoNewline
+            if ($bestMatchingKickstartSetEntry.Encrypted)
+            {
+                Write-Host (', requires rom key') -NoNewline
+            }
             if ($bestMatchingKickstartSetEntry.Comment -and $bestMatchingKickstartSetEntry.Comment -ne '')
             {
                 Write-Host ('. {0}' -f $bestMatchingKickstartSetEntry.Comment) -NoNewline
@@ -837,7 +851,14 @@ function ViewKickstartSetFiles($hstwb)
         }
         else
         {
-            Write-Host "Not found!" -Foregroundcolor "Red"
+            if ($bestMatchingKickstartSetEntry.Required -eq 'True')
+            {
+                Write-Host "Not found!" -Foregroundcolor "Red"
+            }
+            else
+            {
+                Write-Host "Not found!" -Foregroundcolor "Yellow"                
+            }
         }
     }
 
@@ -1532,12 +1553,6 @@ function ChangeInstallerMode($hstwb)
         # set installer mode
         $hstwb.Settings.Installer.Mode = $choice.Value
 
-        # update amiga os entries
-        UpdateAmigaOsEntries $hstwb
-
-        # find best matching amiga os set
-        $hstwb.Settings.AmigaOs.AmigaOsSet = FindBestMatchingAmigaOsSet $hstwb
-
         # update package filtering and install packages, if install mode is used
         if ($hstwb.Settings.Installer.Mode -eq "Install")
         {
@@ -1585,9 +1600,11 @@ function ResetSettings($hstwb)
         return
     }
 
-    DefaultSettings $hstwb.Settings
+    DefaultSettings $hstwb
     DefaultAssigns $hstwb.Assigns
     Save $hstwb
+
+    $hstwb.UserPackages = DetectUserPackages $hstwb
 }
 
 
@@ -1598,6 +1615,7 @@ $hstwbPackagesListFile = $ExecutionContext.SessionState.Path.GetUnresolvedProvid
 $imagesPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath("images")
 $packagesPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath("packages")
 $runFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath("run.ps1")
+$userPackagesPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath("user-packages")
 
 if (!$settingsDir)
 {
@@ -1621,16 +1639,6 @@ try
     }
     
     
-    # create default settings, if settings file doesn't exist
-    if (test-path -path $settingsFile)
-    {
-        $settings = ReadIniFile $settingsFile
-    }
-    else
-    {
-        $settings = @{}
-        DefaultSettings $settings
-    }
     
     
     # read assigns, if assigns file exist
@@ -1655,12 +1663,13 @@ try
             'SettingsFile' = $settingsFile;
             'AssignsFile' = $assignsFile;
             'RunFile' = $runFile;
-            'SettingsDir' = $settingsDir
+            'SettingsDir' = $settingsDir;
+            'UserPackagesPath' = $userPackagesPath
         };
         'Models' = @('A1200', 'A500');
         'Images' = (ReadImages $imagesPath | Where-Object { $_ });
         'Packages' = (ReadPackages $packagesPath | Where-Object { $_ });
-        'Settings' = $settings;
+        'Settings' = @{};
         'Assigns' = $assigns;
         'UI' = @{
             'AmigaOs' = @{};
@@ -1669,16 +1678,19 @@ try
         'AmigaOsSets' = @()
     }
 
+    # create default settings, if settings file doesn't exist
+    if (test-path -path $settingsFile)
+    {
+        $hstwb.Settings = ReadIniFile $settingsFile
+    }
+    else
+    {
+        DefaultSettings $hstwb
+    }
+
     # upgrade settings and assigns
     UpgradeSettings $hstwb
     UpgradeAssigns $hstwb
-
-    # download packages, if download packages doesn't exist or is set to false
-    if (!$hstwb.Settings.Packages.DownloadPackages -or $hstwb.Settings.Packages.DownloadPackages -match 'true')
-    {
-        $hstwb.Settings.Packages.DownloadPackages = 'false'
-        DownloadLatestPackages $hstwb $false
-    }
 
     # update amiga os entries
     UpdateAmigaOsEntries $hstwb
@@ -1690,31 +1702,31 @@ try
     $hstwb.UserPackages = DetectUserPackages $hstwb
     $hstwb.Emulators = FindEmulators
     
-    # find amiga os files
-    Write-Host "Finding Amiga OS sets in Amiga OS dir..."
-    FindAmigaOsFiles $hstwb
-
-    # find kickstart files
-    Write-Host "Finding Kickstart sets in Kickstart dir..."
-    FindKickstartFiles $hstwb
-        
     # update packages, user packages and assigns
     UpdateInstallPackages $hstwb
     UpdateInstallUserPackages $hstwb
     UpdateAssigns $hstwb
 
-    # find best matching kickstart rom set, if kickstart rom set doesn't exist
-    if (($hstwb.KickstartEntries | Where-Object { $_.Set -like $hstwb.Settings.Kickstart.KickstartSet }).Count -eq 0)
+    # find best matching amiga os set, if amiga os set is not defined. otherwise find amiga os files
+    Write-Host "Finding Amiga OS sets in Amiga OS dir..."
+    if (!$hstwb.Settings.AmigaOs.AmigaOsSet -or $hstwb.Settings.AmigaOs.AmigaOsSet -match '^\s*$')
     {
-        # set new kickstart rom set
-        $hstwb.Settings.Kickstart.KickstartSet = FindBestMatchingKickstartSet $hstwb
+        $hstwb.Settings.AmigaOs.AmigaOsSet = FindBestMatchingAmigaOsSet $hstwb    
+    }
+    else
+    {
+        FindAmigaOsFiles $hstwb
     }
 
-    # find best matching amiga os set, if amiga os set doesn't exist
-    if (($hstwb.AmigaOsEntries | Where-Object { $_.Set -eq $hstwb.Settings.AmigaOs.AmigaOsSet }).Count -eq 0)
+    # find best matching kickstart set, if kickstart set is not defined. otherwise find kickstart files
+    Write-Host "Finding Kickstart sets in Kickstart dir..."
+    if (!$hstwb.Settings.Kickstart.KickstartSet -or $hstwb.Settings.Kickstart.KickstartSet -match '^\s*$')
     {
-        # set new amiga os set
-        $hstwb.Settings.AmigaOs.AmigaOsSet = FindBestMatchingAmigaOsSet $hstwb
+        $hstwb.Settings.Kickstart.KickstartSet = FindBestMatchingKickstartSet $hstwb
+    }
+    else
+    {
+        FindKickstartFiles $hstwb
     }
 
     # save settings and assigns
