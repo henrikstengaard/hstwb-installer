@@ -2,7 +2,7 @@
 
 <img src="hstwb-installer.svg" alt="HstWB Installer icon" width="128" height="128">
 
-The icon shows what HstWB Installer does: it installs Amiga OS and software from floppy disks onto a hard disk. The hard disk is the main part, with floppies and an arrow going into it. It uses the same flat, gray line style as HST Commander, and has simplified, pixel-aligned versions so it stays clear at 16x16 and 32x32.
+The icon shows what HstWB Installer does: it installs Amiga OS and software onto a hard disk. It shows a hard disk with an arrow going down into it. It uses the same flat, gray line style as HST Commander, and has simplified, pixel-aligned versions so it stays clear at 16x16 and 32x32.
 
 ## Sources
 
