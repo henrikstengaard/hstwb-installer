@@ -1,0 +1,23 @@
+<?xml version="1.0" ?><!DOCTYPE svg  PUBLIC '-//W3C//DTD SVG 1.1//EN'  'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'>
+<!-- hstwb installer icon: arrow down installing to a hard disk -->
+<svg height="512px" version="1.1" viewBox="0 0 512 512" width="512px" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#606060" stroke-linejoin="round" stroke-linecap="round">
+
+    <!-- hard disk top -->
+    <path d="M 114 120 H 398 L 456 322 H 56 Z" fill="#ffffff" stroke-width="10" />
+
+    <!-- arrow -->
+    <g fill="none" stroke-width="15">
+      <line x1="256" y1="56" x2="256" y2="252" />
+      <path d="M 194 190 L 256 252 L 318 190" />
+    </g>
+
+    <!-- hard disk front -->
+    <rect x="56" y="312" width="400" height="128" rx="10" ry="10" fill="#ffffff" stroke-width="10" />
+    <g stroke-width="15">
+      <line x1="100" y1="360" x2="250" y2="360" />
+      <line x1="100" y1="392" x2="210" y2="392" />
+    </g>
+    <circle cx="396" cy="376" r="16" fill="none" stroke-width="10" />
+  </g>
+</svg>
