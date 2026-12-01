@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace HstWbInstaller.Gui;
+namespace HstWbInstaller.Gui.Views;
 
 public partial class MainWindow : Window
 {

@@ -1,8 +1,137 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:HstWbInstaller.Gui.Controls"
              x:Class="HstWbInstaller.Gui.App"
              RequestedThemeVariant="Default">
-    <Application.Styles>
-        <FluentTheme />
-    </Application.Styles>
+
+  <!-- Color mode brushes, default variant follows operating system light or dark mode -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="AppWindowBackgroundBrush" Color="#1A2933" />
+          <SolidColorBrush x:Key="AppSidebarBackgroundBrush" Color="#0F1E28" />
+          <SolidColorBrush x:Key="AppNavForegroundBrush" Color="#AAAAAA" />
+          <SolidColorBrush x:Key="AppNavActiveForegroundBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AppNavHoverBackgroundBrush" Color="#2D3F4C" />
+          <SolidColorBrush x:Key="AppNavActiveBackgroundBrush" Color="#243340" />
+          <SolidColorBrush x:Key="AppStrongForegroundBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AppSecondaryForegroundBrush" Color="#AAAAAA" />
+          <SolidColorBrush x:Key="AppDividerBrush" Color="#2D3F4C" />
+          <SolidColorBrush x:Key="AppActionBarBackgroundBrush" Color="#0F1E28" />
+          <SolidColorBrush x:Key="AppPrimaryBackgroundBrush" Color="#2F80D0" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="AppWindowBackgroundBrush" Color="#F3F5F7" />
+          <SolidColorBrush x:Key="AppSidebarBackgroundBrush" Color="#DDE3E8" />
+          <SolidColorBrush x:Key="AppNavForegroundBrush" Color="#5A6670" />
+          <SolidColorBrush x:Key="AppNavActiveForegroundBrush" Color="#000000" />
+          <SolidColorBrush x:Key="AppNavHoverBackgroundBrush" Color="#C8D1D8" />
+          <SolidColorBrush x:Key="AppNavActiveBackgroundBrush" Color="#F3F5F7" />
+          <SolidColorBrush x:Key="AppStrongForegroundBrush" Color="#1A1A1A" />
+          <SolidColorBrush x:Key="AppSecondaryForegroundBrush" Color="#555555" />
+          <SolidColorBrush x:Key="AppDividerBrush" Color="#C8D1D8" />
+          <SolidColorBrush x:Key="AppActionBarBackgroundBrush" Color="#E8ECEF" />
+          <SolidColorBrush x:Key="AppPrimaryBackgroundBrush" Color="#1F6FBF" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <!-- Page layout with fixed header, scrollable full width content and fixed action bar -->
+      <ControlTheme x:Key="{x:Type controls:PageLayout}" TargetType="controls:PageLayout">
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Grid RowDefinitions="Auto,*,Auto">
+              <StackPanel Grid.Row="0" Margin="16,16,16,0"
+                          IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Classes="page-title" Text="{TemplateBinding Title}" />
+                <TextBlock Classes="page-description" Text="{TemplateBinding Description}" TextWrapping="Wrap"
+                           IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+              <ScrollViewer Grid.Row="1">
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  Margin="16,0,20,16" />
+              </ScrollViewer>
+              <Border Grid.Row="2" Classes="action-bar"
+                      IsVisible="{TemplateBinding Actions, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <ContentPresenter Content="{TemplateBinding Actions}" />
+              </Border>
+            </Grid>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource AppWindowBackgroundBrush}" />
+    </Style>
+
+    <Style Selector="Border.sidebar">
+      <Setter Property="Width" Value="220" />
+    </Style>
+    <Style Selector="Border.sidebar.collapsed">
+      <Setter Property="Width" Value="62" />
+    </Style>
+
+    <Style Selector="Button.nav-item">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource AppNavForegroundBrush}" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Height" Value="44" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.nav-item:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AppNavHoverBackgroundBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AppNavActiveForegroundBrush}" />
+    </Style>
+    <Style Selector="Button.nav-item.active">
+      <Setter Property="Foreground" Value="{DynamicResource AppNavActiveForegroundBrush}" />
+    </Style>
+    <Style Selector="Button.nav-item.active /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AppNavActiveBackgroundBrush}" />
+    </Style>
+    <Style Selector="Button.nav-item.active:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AppNavHoverBackgroundBrush}" />
+    </Style>
+    <Style Selector="Border.nav-indicator">
+      <Setter Property="Background" Value="{DynamicResource AppPrimaryBackgroundBrush}" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Margin" Value="0,8" />
+    </Style>
+    <Style Selector="TextBlock.nav-label">
+      <Setter Property="Margin" Value="14,0,8,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <Style Selector="TextBlock.page-title">
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+
+    <Style Selector="TextBlock.page-description">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource AppSecondaryForegroundBrush}" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+
+    <Style Selector="Border.action-bar">
+      <Setter Property="Background" Value="{DynamicResource AppActionBarBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AppDividerBrush}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Padding" Value="16,10,20,10" />
+    </Style>
+  </Application.Styles>
+
 </Application>

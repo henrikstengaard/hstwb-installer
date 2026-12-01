@@ -70,7 +70,7 @@ Old users have `hstwb-installer-settings.ini` and `hstwb-installer-assigns.ini` 
 
 ## 6. Tests
 
-- Put tests in `src/HstWbInstaller.Core.Tests`. If the project doesn't exist yet, create it with xUnit, reference Core, add it with `dotnet sln HstWbInstaller.sln add`, and add it to the project table in `src/README.md` and `AGENTS.md`.
+- Put tests in `src/HstWbInstaller.Core.Tests`. If the project doesn't exist yet, create it with xUnit, reference Core, add it with `dotnet sln HstWbInstaller.sln add`, and add it to the project tables in `src/README.md`, `docs/architecture.md` and `AGENTS.md`.
 - Never use real Amiga OS or Kickstart files in tests. They are licensed. Build fake files in the test: an 901120 byte adf with `DOS` and a volume name at `0x6E1B0`, or a rom that starts with `AMIROMTYPE1` plus a made-up key. Compute the expected MD5 in the test and use that, not real hashes.
 - Use a temporary directory for file system tests and delete it afterwards.
 - Cover the bugs listed in step 4 with tests that show the intended behavior.
@@ -79,12 +79,13 @@ Old users have `hstwb-installer-settings.ini` and `hstwb-installer-assigns.ini` 
 
 Only after Core works and is tested:
 
-- GUI (`HstWbInstaller.Gui`, Avalonia): add views and view models that call Core. Compiled bindings are on, so set `x:DataType` on views.
-- TUI (`HstWbInstaller.Tui`, Terminal.Gui v2): add the same feature as Terminal.Gui views calling the same Core API.
+- GUI (`HstWbInstaller.Gui`, Avalonia): add views and view models that call Core. Follow `docs/gui.md`. Compiled bindings are on, so set `x:DataType` on views.
+- TUI (`HstWbInstaller.Tui`, Terminal.Gui v2): add the same feature as Terminal.Gui views calling the same Core API. Follow `docs/tui.md`.
 - Keep both front ends in step. If only one is done, say so.
 
 ## 8. Finish
 
 - `dotnet build HstWbInstaller.sln` and `dotnet test HstWbInstaller.sln` from `src` both pass.
-- Update the `README.md` of each project you changed. Move the item from "Planned responsibilities" in `src/HstWbInstaller.Core/README.md` when it's done.
+- Document how the feature is implemented in `docs`: add a document for the feature or update an existing one, and list new documents in `docs/README.md` and `AGENTS.md`.
+- Update the `README.md` of each project you changed if what it does or how to run it changed. Move the item from "Planned responsibilities" in `src/HstWbInstaller.Core/README.md` when it's done.
 - Tell the user which PowerShell functions are now ported and which are left.

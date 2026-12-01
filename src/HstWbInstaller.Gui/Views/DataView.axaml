@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HstWbInstaller.Gui.ViewModels"
+             xmlns:controls="using:HstWbInstaller.Gui.Controls"
+             x:Class="HstWbInstaller.Gui.Views.DataView"
+             x:DataType="vm:DataViewModel">
+
+  <controls:PageLayout Title="Data"
+                       Description="Set up Amiga OS and Kickstart rom sources and emulators." />
+</UserControl>

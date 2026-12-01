@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HstWbInstaller.Gui.ViewModels"
+             xmlns:controls="using:HstWbInstaller.Gui.Controls"
+             x:Class="HstWbInstaller.Gui.Views.ConfigurationView"
+             x:DataType="vm:ConfigurationViewModel">
+
+  <controls:PageLayout Title="Configuration"
+                       Description="Edit Amiga configurations for running in an emulator or installing packages." />
+</UserControl>

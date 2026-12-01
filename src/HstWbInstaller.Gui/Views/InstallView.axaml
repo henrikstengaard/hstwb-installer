@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HstWbInstaller.Gui.ViewModels"
+             xmlns:controls="using:HstWbInstaller.Gui.Controls"
+             x:Class="HstWbInstaller.Gui.Views.InstallView"
+             x:DataType="vm:InstallViewModel">
+
+  <controls:PageLayout Title="Install"
+                       Description="Install Amiga OS or packages to a configuration." />
+</UserControl>
