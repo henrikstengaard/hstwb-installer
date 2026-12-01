@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>HstWbInstaller.Tui</RootNamespace>
+    <AssemblyName>HstWbInstaller.Tui</AssemblyName>
+    <ApplicationIcon>..\icon\hstwb-installer.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Terminal.Gui" Version="2.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HstWbInstaller.Core\HstWbInstaller.Core.csproj" />
+  </ItemGroup>
+
+</Project>
