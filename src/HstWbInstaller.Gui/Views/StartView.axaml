@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HstWbInstaller.Gui.ViewModels"
+             xmlns:controls="using:HstWbInstaller.Gui.Controls"
+             xmlns:ia="clr-namespace:Optris.Icons.Avalonia;assembly=Optris.Icons.Avalonia"
+             x:Class="HstWbInstaller.Gui.Views.StartView"
+             x:DataType="vm:StartViewModel"
+             x:Name="Root">
+
+  <controls:PageLayout Title="Start"
+                       Description="Select what you want to do.">
+    <ItemsControl ItemsSource="{Binding Shortcuts}" Margin="-4,0" VerticalAlignment="Top">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <UniformGrid Columns="2" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="vm:NavItemViewModel">
+          <Button Classes="shortcut"
+                  Command="{Binding #Root.((vm:StartViewModel)DataContext).NavigateToCommand}"
+                  CommandParameter="{Binding Page}">
+            <StackPanel Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="16">
+                <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <ia:Icon Value="{Binding Icon}" FontSize="28" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock Classes="body" Text="{Binding Description}" />
+            </StackPanel>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </controls:PageLayout>
+</UserControl>
