@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="..\icon\hstwb-installer.ico" Link="Assets\hstwb-installer.ico" />
+    <AvaloniaResource Include="..\icon\hstwb-installer-256x256.png" Link="Assets\hstwb-installer.png" />
   </ItemGroup>
 
   <ItemGroup>

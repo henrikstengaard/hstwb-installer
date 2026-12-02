@@ -16,7 +16,12 @@
           <SolidColorBrush x:Key="AppNavHoverBackgroundBrush" Color="#2D3F4C" />
           <SolidColorBrush x:Key="AppNavActiveBackgroundBrush" Color="#243340" />
           <SolidColorBrush x:Key="AppStrongForegroundBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AppBodyForegroundBrush" Color="#CCCCCC" />
           <SolidColorBrush x:Key="AppSecondaryForegroundBrush" Color="#AAAAAA" />
+          <SolidColorBrush x:Key="AppCardBackgroundBrush" Color="#243340" />
+          <SolidColorBrush x:Key="AppWarningBackgroundBrush" Color="#3A2800" />
+          <SolidColorBrush x:Key="AppWarningForegroundBrush" Color="#FFBB33" />
+          <SolidColorBrush x:Key="AppLinkForegroundBrush" Color="#66B3FF" />
           <SolidColorBrush x:Key="AppDividerBrush" Color="#2D3F4C" />
           <SolidColorBrush x:Key="AppActionBarBackgroundBrush" Color="#0F1E28" />
           <SolidColorBrush x:Key="AppPrimaryBackgroundBrush" Color="#2F80D0" />
@@ -29,7 +34,12 @@
           <SolidColorBrush x:Key="AppNavHoverBackgroundBrush" Color="#C8D1D8" />
           <SolidColorBrush x:Key="AppNavActiveBackgroundBrush" Color="#F3F5F7" />
           <SolidColorBrush x:Key="AppStrongForegroundBrush" Color="#1A1A1A" />
+          <SolidColorBrush x:Key="AppBodyForegroundBrush" Color="#333333" />
           <SolidColorBrush x:Key="AppSecondaryForegroundBrush" Color="#555555" />
+          <SolidColorBrush x:Key="AppCardBackgroundBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AppWarningBackgroundBrush" Color="#FFF4D6" />
+          <SolidColorBrush x:Key="AppWarningForegroundBrush" Color="#8A5A00" />
+          <SolidColorBrush x:Key="AppLinkForegroundBrush" Color="#0063B1" />
           <SolidColorBrush x:Key="AppDividerBrush" Color="#C8D1D8" />
           <SolidColorBrush x:Key="AppActionBarBackgroundBrush" Color="#E8ECEF" />
           <SolidColorBrush x:Key="AppPrimaryBackgroundBrush" Color="#1F6FBF" />
@@ -72,7 +82,7 @@
     </Style>
 
     <Style Selector="Border.sidebar">
-      <Setter Property="Width" Value="220" />
+      <Setter Property="Width" Value="240" />
     </Style>
     <Style Selector="Border.sidebar.collapsed">
       <Setter Property="Width" Value="62" />
@@ -124,6 +134,41 @@
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Foreground" Value="{DynamicResource AppSecondaryForegroundBrush}" />
       <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+
+    <Style Selector="TextBlock.body">
+      <Setter Property="Foreground" Value="{DynamicResource AppBodyForegroundBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style Selector="HyperlinkButton.link">
+      <Setter Property="Foreground" Value="{DynamicResource AppLinkForegroundBrush}" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style Selector="Button.shortcut">
+      <Setter Property="Background" Value="{DynamicResource AppCardBackgroundBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="Margin" Value="4" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Button.shortcut:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AppNavHoverBackgroundBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+    </Style>
+
+    <Style Selector="Border.warning">
+      <Setter Property="Background" Value="{DynamicResource AppWarningBackgroundBrush}" />
+      <Setter Property="Padding" Value="16,8" />
+    </Style>
+    <Style Selector="Border.warning TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AppWarningForegroundBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <Style Selector="Border.action-bar">

@@ -25,17 +25,39 @@ Only the projects in `src/HstWbInstaller.sln` are part of the build.
 
 ## Main views
 
-The GUI and TUI have the same five main views:
+The GUI and TUI have the same main views:
 
 | View | Description |
 |------|-------------|
+| Start | Shortcuts to the views below, except About. Shown when the application starts. |
 | Data | Set up Amiga OS and Kickstart rom sources and emulators. |
 | Configuration | Edit Amiga configurations for running in an emulator or installing packages. |
 | Run | Run a configuration in an Amiga emulator. |
 | Install | Install Amiga OS or packages to a configuration. |
 | Guide me | Guide the user through setup of Amiga OS and packages with a series of questions. |
+| About | Version, description and links. |
 
-The views only show a title and a short description for now. Data is the start view.
+Data, Configuration, Run, Install and Guide me only show a title and a short description for now.
+
+## Application info
+
+`AppInfo` in Core has the application name, version and links to GitHub releases and issues. The version comes from `src/Directory.Build.props`.
+
+## Restart as administrator
+
+`Elevation` in Core detects administrator privileges and starts the application again with them and the same arguments.
+
+| Operating system | GUI | TUI |
+|------------------|-----|-----|
+| Windows | `runas` verb, which shows the UAC prompt. | Same as the GUI. The TUI opens in a new console window. |
+| macOS | `osascript` with `do shell script ... with administrator privileges`. | `sudo` in the same terminal. |
+| Linux | `pkexec`. It clears the environment, so `DISPLAY`, `XAUTHORITY` (or `~/.Xauthority`) and `DOTNET_ROOT` are passed on. | `sudo` in the same terminal. |
+
+- The GUI calls `StartAsAdministratorAsync`. The TUI calls `StartWithUac` on Windows. Both return `true` when the new instance is started and `false` when the user declines. The caller exits the current instance when they return `true`.
+- The TUI calls `RunWithSudo` on macOS and Linux. It first runs `sudo -v` to ask for the password, then runs the application with `sudo` and waits until it exits. `DOTNET_ROOT` is passed on.
+- All of them throw `IOException` when they fail.
+
+In the GUI on macOS and Linux the application is started in the background by a shell that exits right after. The exit code then tells if administrator privileges were granted.
 
 ## Shared build settings
 

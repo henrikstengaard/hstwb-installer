@@ -30,10 +30,10 @@
     </DataTemplate>
   </Window.Resources>
 
-  <Grid ColumnDefinitions="Auto,*">
+  <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,*">
 
     <!-- Navigation sidebar, expanded shows icons with labels and collapsed shows icons only -->
-    <Border Grid.Column="0" Classes="sidebar" Classes.collapsed="{Binding !IsSidebarExpanded}"
+    <Border Grid.RowSpan="2" Grid.Column="0" Classes="sidebar" Classes.collapsed="{Binding !IsSidebarExpanded}"
             Background="{DynamicResource AppSidebarBackgroundBrush}">
       <DockPanel Margin="4,8">
 
@@ -48,6 +48,24 @@
           </Grid>
         </Button>
 
+        <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding FooterNavItems}"
+                      ItemTemplate="{StaticResource NavItemTemplate}" />
+
+        <!-- Only shown when not running as administrator -->
+        <Button DockPanel.Dock="Bottom" Classes="nav-item" Margin="0,8,0,2"
+                IsVisible="{Binding !IsAdministrator}" Command="{Binding RestartAsAdministratorCommand}"
+                ToolTip.Tip="Restart HstWB Installer with administrator privileges">
+          <Grid ColumnDefinitions="3,Auto,*">
+            <Panel Grid.Column="1" Width="20" Margin="14,0,0,0">
+              <ia:Icon Value="fa-shield-halved" FontSize="16" HorizontalAlignment="Center"
+                       Foreground="{DynamicResource AppWarningForegroundBrush}" />
+            </Panel>
+            <TextBlock Grid.Column="2" Classes="nav-label" Text="Restart as administrator"
+                       Foreground="{DynamicResource AppWarningForegroundBrush}"
+                       IsVisible="{Binding IsSidebarExpanded}" />
+          </Grid>
+        </Button>
+
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <ItemsControl ItemsSource="{Binding NavItems}"
                         ItemTemplate="{StaticResource NavItemTemplate}" />
@@ -56,9 +74,18 @@
       </DockPanel>
     </Border>
 
+    <!-- Error from restart as administrator -->
+    <Border Grid.Row="0" Grid.Column="1" Classes="warning"
+            IsVisible="{Binding RestartError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding RestartError}" />
+    </Border>
+
     <!-- Page content -->
-    <ContentControl Grid.Column="1" Content="{Binding CurrentPage}">
+    <ContentControl Grid.Row="1" Grid.Column="1" Content="{Binding CurrentPage}">
       <ContentControl.DataTemplates>
+        <DataTemplate DataType="vm:StartViewModel">
+          <views:StartView />
+        </DataTemplate>
         <DataTemplate DataType="vm:DataViewModel">
           <views:DataView />
         </DataTemplate>
@@ -73,6 +100,9 @@
         </DataTemplate>
         <DataTemplate DataType="vm:GuideMeViewModel">
           <views:GuideMeView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:AboutViewModel">
+          <views:AboutView />
         </DataTemplate>
       </ContentControl.DataTemplates>
     </ContentControl>

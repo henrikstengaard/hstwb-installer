@@ -52,7 +52,7 @@ HstWbInstaller.Gui ──┐
 HstWbInstaller.Tui ──┘
 ```
 
-The projects are early skeletons. Core is empty. The GUI and TUI have navigation between the five main views (Data, Configuration, Run, Install and Guide me), which only show a title and a short description for now.
+The projects are early skeletons. Core only has application info and restart as administrator. The GUI and TUI have navigation between the main views (Start, Data, Configuration, Run, Install, Guide me and About). Start has shortcuts to the other views. Data, Configuration, Run, Install and Guide me only show a title and a short description for now.
 
 Only the projects in `HstWbInstaller.sln` are part of the build. Other `HstWbInstaller.*` directories in `src` (for example `HstWbInstaller.Imager.*`, `HstWbInstaller.ConsoleApp`, `HstWbInstaller.Core.Tests`) only hold leftover `bin`/`obj` output from removed projects and are not tracked by git. Ignore them.
 

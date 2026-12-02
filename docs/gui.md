@@ -17,32 +17,46 @@
 | Path | Description |
 |------|-------------|
 | `Program.cs` | Entry point. Registers the icon provider and ReactiveUI, and starts the application. |
-| `App.axaml` / `App.axaml.cs` | Fluent theme, light and dark color brushes, the `PageLayout` control theme and styles. Creates the main window with `MainWindowViewModel`. |
+| `App.axaml` / `App.axaml.cs` | Fluent theme, light and dark color brushes, the `PageLayout` control theme and styles. Creates the main window with `MainWindowViewModel` and gives it an action to close the window without asking. |
 | `Controls/PageLayout.cs` | Page layout with a title, a description, scrollable content and an optional action bar. |
 | `ViewModels/ViewModelBase.cs` | Base class for view models. |
-| `ViewModels/NavItemViewModel.cs` | Sidebar item with page key, title, icon and active state. |
-| `ViewModels/MainWindowViewModel.cs` | Navigation items, page view models, the current page and the sidebar state. |
+| `ViewModels/NavItemViewModel.cs` | Sidebar item with page key, title, icon, description and active state. |
+| `ViewModels/MainWindowViewModel.cs` | Navigation items, page view models, the current page, the sidebar state and restart as administrator. |
 | `ViewModels/*ViewModel.cs` | View model for each main view. |
 | `Views/MainWindow.axaml` | Main window with the sidebar and the content area. |
+| `Views/QuitDialog.axaml` | Dialog asking to quit. |
 | `Views/*View.axaml` | Main views. |
 
 ## Navigation
 
-- `MainWindowViewModel.NavItems` lists the sidebar items. Each item has a page key, a title and a FontAwesome icon name.
+- `MainWindowViewModel.NavItems` lists the items at the top of the sidebar and `FooterNavItems` the items at the bottom. Each item has a page key, a title and a FontAwesome icon name.
+- `StartViewModel` gets the same items as `NavItems`, except Start, and shows them as shortcuts with title, icon and description.
 - The page view models are created once in `MainWindowViewModel` and kept in a dictionary by page key. A view keeps its state when the user navigates away and back.
 - `NavigateToCommand` takes a page key, sets `CurrentPage` and marks the matching item active.
 - `MainWindow.axaml` shows `CurrentPage` in a `ContentControl`. A `DataTemplate` per view model type picks the view.
-- `ToggleSidebarCommand` switches the sidebar between 220 pixels with labels and 62 pixels with icons only.
+- `ToggleSidebarCommand` switches the sidebar between 240 pixels with labels and 62 pixels with icons only.
 
 | View | Page key | Icon |
 |------|----------|------|
+| Start | `Start` | `fa-home` |
 | Data | `Data` | `fa-file` |
 | Configuration | `Configuration` | `fa-tools` |
 | Run | `Run` | `fa-play` |
 | Install | `Install` | `fa-download` |
 | Guide me | `GuideMe` | `fa-life-ring` |
+| About | `About` | `fa-question` |
 
 FontAwesome Free has no lighthouse icon, so Guide me uses `fa-life-ring`.
+
+## Restart as administrator
+
+The sidebar shows "Restart as administrator" above About when the application doesn't run as administrator. `RestartAsAdministratorCommand` calls `Elevation.StartAsAdministratorAsync` in Core and exits when the new instance is started. Nothing happens if the user declines. If it fails, `RestartError` is shown above the page. See [architecture.md](architecture.md#restart-as-administrator).
+
+When running as administrator, the item is hidden and the window title ends with "(Administrator)".
+
+## Quit
+
+`MainWindow.OnClosing` cancels closing and shows `QuitDialog`. The window is closed again when the user confirms. It doesn't ask when the operating system shuts down or when restarting as administrator, which uses `CloseWithoutConfirm`.
 
 ## Pages
 
@@ -59,13 +73,17 @@ Each main view is a `UserControl` with a `PageLayout` as its root. Set `Title` a
 | `Border.nav-indicator` | Bar next to the active item. |
 | `TextBlock.nav-label` | Sidebar item label. |
 | `TextBlock.page-title`, `TextBlock.page-description` | Page header. |
+| `TextBlock.body` | Wrapped body text. |
+| `HyperlinkButton.link` | Link in text. |
+| `Button.shortcut` | Shortcut on the start page. |
+| `Border.warning` | Warning or error message. |
 | `Border.action-bar` | Action bar at the bottom of a page. |
 
 ## Add a main view
 
 1. Add `ViewModels/<Name>ViewModel.cs` deriving from `ViewModelBase`.
 2. Add `Views/<Name>View.axaml` and `.axaml.cs` with a `PageLayout`.
-3. Add the view model to the pages dictionary and a `NavItemViewModel` to `NavItems` in `MainWindowViewModel`.
+3. Add the view model to the pages dictionary and a `NavItemViewModel` with a description to `shortcuts` in `MainWindowViewModel`. This adds it to the sidebar and the start page. Use `FooterNavItems` for the bottom of the sidebar.
 4. Add a `DataTemplate` for the view model in `MainWindow.axaml`.
 5. Add the view to the TUI as well. See [tui.md](tui.md).
 
@@ -73,4 +91,4 @@ Each main view is a `UserControl` with a `PageLayout` as its root. Set `Title` a
 
 Compiled bindings are on by default (`AvaloniaUseCompiledBindingsByDefault`). Set `x:DataType` on every view and data template.
 
-The window icon is linked into the project as `avares://HstWbInstaller.Gui/Assets/hstwb-installer.ico` from `src/icon/hstwb-installer.ico`.
+The window icon is linked into the project as `avares://HstWbInstaller.Gui/Assets/hstwb-installer.ico` from `src/icon/hstwb-installer.ico`. The image on the About page is linked as `Assets/hstwb-installer.png` from `src/icon/hstwb-installer-256x256.png`.

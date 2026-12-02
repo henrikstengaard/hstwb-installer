@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HstWbInstaller.Gui.ViewModels"
+             xmlns:controls="using:HstWbInstaller.Gui.Controls"
+             x:Class="HstWbInstaller.Gui.Views.AboutView"
+             x:DataType="vm:AboutViewModel">
+
+  <controls:PageLayout Title="About">
+    <StackPanel Spacing="12">
+      <TextBlock Classes="body" Text="{Binding VersionText}" />
+
+      <Image Source="avares://HstWbInstaller.Gui/Assets/hstwb-installer.png"
+             Height="80" HorizontalAlignment="Left" />
+
+      <TextBlock Classes="body"
+                 Text="HstWB Installer automates installation of Amiga OS, Kickstart roms and packages with additional content onto Amiga hard disk images. The installation runs inside an Amiga emulator." />
+
+      <TextBlock Classes="body"
+                 Text="Amiga OS and Kickstart roms are licensed and not included. They can be bought from Cloanto Amiga Forever, Hyperion Entertainment and Amiga stores." />
+
+      <TextBlock Classes="body"
+                 Text="HstWB Installer is created and maintained by Henrik Nørfjand Stengaard." />
+
+      <WrapPanel>
+        <TextBlock Classes="body" Text="Download the latest version from " />
+        <HyperlinkButton Classes="link" NavigateUri="{Binding ReleasesUri}" Content="HstWB Installer GitHub releases" />
+      </WrapPanel>
+
+      <WrapPanel>
+        <TextBlock Classes="body" Text="Report issues at " />
+        <HyperlinkButton Classes="link" NavigateUri="{Binding IssuesUri}" Content="HstWB Installer GitHub issues" />
+      </WrapPanel>
+    </StackPanel>
+  </controls:PageLayout>
+</UserControl>

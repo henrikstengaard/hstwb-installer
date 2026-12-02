@@ -4,6 +4,11 @@
 
 See [docs/architecture.md](../../docs/architecture.md) for the rules on what belongs in Core.
 
+## Responsibilities
+
+- Application name, version and links
+- Detect administrator privileges and restart as administrator
+
 ## Planned responsibilities
 
 - Load and save configuration and settings
