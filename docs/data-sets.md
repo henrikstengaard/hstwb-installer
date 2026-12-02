@@ -59,7 +59,7 @@ A file in a Kickstart data set:
 
 Differences from `data/kickstart-entries.csv`:
 
-- The csv file only has one model for each rom. `models` also has the ones in the name of the rom.
+- The csv file only has one model for each rom. `models` has all the models the rom is for, also when its name and id only have one. For example, the 3.1 (40.063) rom is for A500, A600 and A2000, and the 1.2 and 1.3 roms are for A500, A1000 and A2000.
 - Kickstart 3.2.1 roms have version `3.2.1`. They have `3.2` in the csv file.
 
 The CDTV rom in Kickstart 3.2 is an extended rom. It can't start an Amiga by itself.
