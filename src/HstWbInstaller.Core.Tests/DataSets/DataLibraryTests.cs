@@ -43,7 +43,7 @@ public sealed class DataLibraryTests : IDisposable
                            {
                              "id": "a", "title": "A", "type": "amigaos",
                              "files": [{
-                               "filenames": ["x.adf"], "md5": ["{{TemporaryDirectory.GetMd5(content)}}"], "required": true
+                               "id": "x", "filenames": ["x.adf"], "md5": ["{{TemporaryDirectory.GetMd5(content)}}"], "required": true
                              }]
                            }
                            """, "data-sets", "a.json");

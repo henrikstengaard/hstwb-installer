@@ -5,90 +5,105 @@
   "description": "Amiga OS 3.1.4 floppy disks from Hyperion Entertainment, with the optional Amiga OS 3.1.4.1 update.",
   "files": [
     {
+      "id": "amiga-os-3.1.4-extras",
       "name": "Amiga OS 3.1.4 Extras Disk",
       "filenames": ["amiga-os-314-extras.adf"],
       "md5": ["988ddad5106d5b846be57b711d878b4c"],
       "required": true
     },
     {
+      "id": "amiga-os-3.1.4-fonts",
       "name": "Amiga OS 3.1.4 Fonts Disk",
       "filenames": ["amiga-os-314-fonts.adf"],
       "md5": ["27a7af42777a43a06f8d9d8e74226e56"],
       "required": true
     },
     {
+      "id": "amiga-os-3.1.4-install",
       "name": "Amiga OS 3.1.4 Install Disk",
       "filenames": ["amiga-os-314-install.adf"],
       "md5": ["7e9b5ec9cf89d9aae771cd1b708792d9", "2fac2ab6bdd36bd28c04297253238655"],
       "required": true
     },
     {
+      "id": "amiga-os-3.1.4-locale",
       "name": "Amiga OS 3.1.4 Locale Disk",
       "filenames": ["amiga-os-314-locale.adf"],
       "md5": ["4007bfe06b5b51af981a3fa52c51f54a"],
       "required": true
     },
     {
+      "id": "amiga-os-3.1.4-storage",
       "name": "Amiga OS 3.1.4 Storage Disk",
       "filenames": ["amiga-os-314-storage.adf"],
       "md5": ["372215cd27888d65a95db92b6513e702"],
       "required": true
     },
     {
+      "id": "amiga-os-3.1.4-workbench",
       "name": "Amiga OS 3.1.4 Workbench Disk",
       "filenames": ["amiga-os-314-workbench.adf"],
       "md5": ["05a7469fd903744aa5f53741765bf668"],
       "required": true
     },
     {
+      "id": "amiga-os-3.1.4-modules-a500",
       "name": "Amiga OS 3.1.4 Modules A500 Disk",
       "filenames": ["amiga-os-314-modules-a500.adf"],
       "md5": ["8a3824e64dbe2c8327d5995188d5fdd3", "2065c8850b5ba97099c3ff2672221e3f"],
       "required": false
     },
     {
+      "id": "amiga-os-3.1.4-modules-a600",
       "name": "Amiga OS 3.1.4 Modules A600 Disk",
       "filenames": ["amiga-os-314-modules-a600.adf"],
       "md5": ["c5a96c56ee5a7e2ca639c755d89dda36", "4e095037af1da015c09ed26e3e107f50", "bc48d0bdafd123a6ed459c38c7a1c2e4"],
       "required": false
     },
     {
+      "id": "amiga-os-3.1.4-modules-a1200",
       "name": "Amiga OS 3.1.4 Modules A1200 Disk",
       "filenames": ["amiga-os-314-modules-a1200.adf"],
       "md5": ["2797193dc7b7daa233abe1bcfee9d5a1", "d170f8c11d1eb52f12643e0f13b44886"],
       "required": false
     },
     {
+      "id": "amiga-os-3.1.4-modules-a2000",
       "name": "Amiga OS 3.1.4 Modules A2000 Disk",
       "filenames": ["amiga-os-314-modules-a2000.adf"],
       "md5": ["b201f0b45c5748be103792e03f938027", "b8d09ea3369ac538c3920c515ba76e86"],
       "required": false
     },
     {
+      "id": "amiga-os-3.1.4-modules-a3000",
       "name": "Amiga OS 3.1.4 Modules A3000 Disk",
       "filenames": ["amiga-os-314-modules-a3000.adf"],
       "md5": ["60263124ea2c5f1831a3af639d085a28", "d068cbc850390c3e0028879cc1cae4c2"],
       "required": false
     },
     {
+      "id": "amiga-os-3.1.4-modules-a4000d",
       "name": "Amiga OS 3.1.4 Modules A4000D Disk",
       "filenames": ["amiga-os-314-modules-a4000d.adf"],
       "md5": ["7d20dc438e802e41def3694d2be59f0f"],
       "required": false
     },
     {
+      "id": "amiga-os-3.1.4-modules-a4000t",
       "name": "Amiga OS 3.1.4 Modules A4000T Disk",
       "filenames": ["amiga-os-314-modules-a4000t.adf"],
       "md5": ["68fb2ca4b81daeaf140d35dc7a63d143", "a0ed3065558bd43e80647c1c522322a0"],
       "required": false
     },
     {
+      "id": "amiga-os-3.1.4.1-update",
       "name": "Amiga OS 3.1.4.1 Update Disk",
       "filenames": ["amiga-os-3141-update.adf"],
       "md5": ["62e7580b5f0c20e2162029fcd4783aaa"],
       "required": false
     },
     {
+      "id": "amiga-os-3.1.4-icon-pack",
       "name": "Amiga OS 3.1.4 Icon Pack File",
       "filenames": ["amiga-os-314-iconpack.lha"],
       "md5": ["b1a7c9007fced12043b6d70848a3782b"],

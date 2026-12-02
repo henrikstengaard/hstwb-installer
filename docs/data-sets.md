@@ -16,6 +16,7 @@ Each data set is a `.json` file:
   "description": "Amiga OS 3.1 floppy disks.",
   "files": [
     {
+      "id": "amiga-os-3.1-install",
       "name": "Amiga OS 3.1 Install Disk",
       "filenames": ["amiga-os-310-install.adf"],
       "md5": ["d6aa4537586bf3f2687f30f8d3099c99", "c5be06daf40d4c3ace4eac874d9b48b1"],
@@ -31,10 +32,20 @@ Each data set is a `.json` file:
 | `title` | Title shown to the user. Sets are sorted by it. |
 | `type` | `amigaos` or `kickstart`. Sets are grouped by it. |
 | `description` | Optional description. |
+| `files[].id` | Id of the file, unique in the data set. Upper and lower case are the same. |
 | `files[].name` | Optional name shown to the user. The first filename is shown without it. |
 | `files[].filenames` | One or more filenames the file is known by. |
 | `files[].md5` | Optional MD5 checksums, one for each known version of the file. For encrypted Kickstart roms it's the checksum of the decrypted rom. |
 | `files[].required` | `true`, if the set isn't valid without the file. |
+
+### File ids
+
+The install process will use the file ids to find the files it needs, so it doesn't depend on names and filenames. Don't change the id of a file in the data sets that come with the application.
+
+- The same file has the same id in every data set. For example, `kickstart-3.1-40.068-a1200` is in the original Kickstart set and both Cloanto Amiga Forever sets.
+- Amiga OS ids are `amiga-os-<version>-<disk>`, for example `amiga-os-3.2-modules-a1200`.
+- Kickstart ids are `kickstart-<version>-<revision>-<models>`, for example `kickstart-3.1.4-46.143-a500-a600-a2000`. The rom key is `kickstart-rom-key`.
+- A user's data set that replaces one from the application must use the same file ids to work with the install process.
 
 ## Directories
 

@@ -83,12 +83,15 @@ public static class DataSetLoader
         Check(!string.IsNullOrWhiteSpace(dataSet.Title), "The title is empty.");
         Check(dataSet.Files.Count > 0, "The data set has no files.");
 
+        var fileIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < dataSet.Files.Count; i++)
         {
             // json null in a list is not stopped by the nullable annotations
             var file = dataSet.Files[i];
             Check(file is not null, $"File {i + 1} is empty.");
-            Check(file!.Filenames.Count > 0 && !file.Filenames.Any(string.IsNullOrWhiteSpace),
+            Check(!string.IsNullOrWhiteSpace(file!.Id), $"The id of file {i + 1} is empty.");
+            Check(fileIds.Add(file.Id), $"File {i + 1} has the same id as another file: '{file.Id}'.");
+            Check(file.Filenames.Count > 0 && !file.Filenames.Any(string.IsNullOrWhiteSpace),
                 $"File {i + 1} has no filenames or an empty filename.");
             Check(file.Md5Checksums.All(IsMd5), $"File {i + 1} has an MD5 checksum that isn't 32 hex characters.");
         }

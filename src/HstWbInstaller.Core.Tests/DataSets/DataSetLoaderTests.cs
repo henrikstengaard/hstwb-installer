@@ -17,8 +17,8 @@ public sealed class DataSetLoaderTests : IDisposable
                            {
                              "id": "test", "title": "Test", "type": "kickstart", "description": "About test",
                              "files": [
-                               { "name": "Rom", "filenames": ["a.rom", "b.rom"], "md5": ["{{Md5}}"], "required": true },
-                               { "filenames": ["c.rom"], "required": false }
+                               { "id": "rom", "name": "Rom", "filenames": ["a.rom", "b.rom"], "md5": ["{{Md5}}"], "required": true },
+                               { "id": "c", "filenames": ["c.rom"], "required": false }
                              ]
                            }
                            """, "test.json");
@@ -29,6 +29,7 @@ public sealed class DataSetLoaderTests : IDisposable
         var dataSet = Assert.Single(result.DataSets);
         Assert.Equal(("test", "Test", DataSetType.Kickstart, "About test"),
             (dataSet.Id, dataSet.Title, dataSet.Type, dataSet.Description));
+        Assert.Equal(["rom", "c"], dataSet.Files.Select(file => file.Id));
         Assert.Equal("Rom", dataSet.Files[0].DisplayName);
         Assert.Equal(["a.rom", "b.rom"], dataSet.Files[0].Filenames);
         Assert.Equal([Md5], dataSet.Files[0].Md5Checksums);
@@ -41,15 +42,18 @@ public sealed class DataSetLoaderTests : IDisposable
     [Theory]
     [InlineData("{ broken")]
     [InlineData("null")]
-    [InlineData("""{ "title": "T", "type": "amigaos", "files": [{ "filenames": ["a"], "required": true }] }""")]
-    [InlineData("""{ "id": "", "title": "T", "type": "amigaos", "files": [{ "filenames": ["a"], "required": true }] }""")]
-    [InlineData("""{ "id": "i", "title": "T", "type": "other", "files": [{ "filenames": ["a"], "required": true }] }""")]
+    [InlineData("""{ "title": "T", "type": "amigaos", "files": [{ "id": "a", "filenames": ["a"], "required": true }] }""")]
+    [InlineData("""{ "id": "", "title": "T", "type": "amigaos", "files": [{ "id": "a", "filenames": ["a"], "required": true }] }""")]
+    [InlineData("""{ "id": "i", "title": "T", "type": "other", "files": [{ "id": "a", "filenames": ["a"], "required": true }] }""")]
     [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [] }""")]
     [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [null] }""")]
-    [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "filenames": [], "required": true }] }""")]
-    [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "filenames": [null], "required": true }] }""")]
-    [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "filenames": ["a"] }] }""")]
-    [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "filenames": ["a"], "md5": ["1"], "required": true }] }""")]
+    [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "id": "a", "filenames": [], "required": true }] }""")]
+    [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "id": "a", "filenames": [null], "required": true }] }""")]
+    [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "id": "a", "filenames": ["a"] }] }""")]
+    [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "id": "a", "filenames": ["a"], "md5": ["1"], "required": true }] }""")]
+    [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "filenames": ["a"], "required": true }] }""")]
+    [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "id": " ", "filenames": ["a"], "required": true }] }""")]
+    [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "id": "a", "filenames": ["a"], "required": true }, { "id": "A", "filenames": ["b"], "required": true }] }""")]
     public void BrokenFileIsReportedAndOthersAreLoaded(string text)
     {
         var path = _directory.Write(text, "broken.json");
@@ -102,7 +106,7 @@ public sealed class DataSetLoaderTests : IDisposable
         _directory.Write($$"""
                            {
                              "id": "{{id}}", "title": "{{title}}", "type": "amigaos",
-                             "files": [{ "filenames": ["a.adf"], "required": true }]
+                             "files": [{ "id": "a", "filenames": ["a.adf"], "required": true }]
                            }
                            """, names);
 }

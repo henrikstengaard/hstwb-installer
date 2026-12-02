@@ -8,6 +8,11 @@ namespace HstWbInstaller.Core.DataSets;
 public record DataSetFile
 {
     /// <summary>
+    /// Identifies the file when installing. Unique in the data set, but the same file can be in several data sets.
+    /// </summary>
+    public required string Id { get; init; }
+
+    /// <summary>
     /// Name shown to the user. Optional, see <see cref="DisplayName"/>.
     /// </summary>
     public string Name { get; init; } = string.Empty;

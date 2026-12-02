@@ -24,7 +24,10 @@ public class DataSetMatcherTests
     [Fact]
     public void AnyOfSeveralChecksumsAndFilenamesMatches()
     {
-        var file = new DataSetFile { Filenames = ["a.adf", "b.adf"], Md5Checksums = [Md5A, Md5B], Required = true };
+        var file = new DataSetFile
+        {
+            Id = "a", Filenames = ["a.adf", "b.adf"], Md5Checksums = [Md5A, Md5B], Required = true
+        };
 
         Assert.Equal(FileMatchType.Checksum, Match([file], ("x.adf", Md5B)).Files[0].MatchType);
         Assert.Equal(FileMatchType.Filename, Match([file], ("b.adf", Md5Other)).Files[0].MatchType);
@@ -93,7 +96,7 @@ public class DataSetMatcherTests
     }
 
     private static DataSetFile CreateFile(string filename, bool required, params string[] md5Checksums) =>
-        new() { Filenames = [filename], Md5Checksums = md5Checksums, Required = required };
+        new() { Id = filename, Filenames = [filename], Md5Checksums = md5Checksums, Required = required };
 
     private static DataSetMatch Match(IReadOnlyList<DataSetFile> files, params (string Name, string? Md5)[] scanned)
     {
