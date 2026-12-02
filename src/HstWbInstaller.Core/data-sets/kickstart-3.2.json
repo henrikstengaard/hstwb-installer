@@ -7,6 +7,8 @@
     {
       "id": "kickstart-3.2-47.96-cdtv-extended",
       "name": "Kickstart 3.2 (47.96) (CDTV Extended) Rom",
+      "version": "3.2",
+      "models": ["CDTV"],
       "filenames": ["kick.cdtv.extended.47.96"],
       "md5": ["2c069bcb78299fd8e9a4729fc153ea4f"],
       "required": true
@@ -14,6 +16,8 @@
     {
       "id": "kickstart-3.2-47.96-a1200",
       "name": "Kickstart 3.2 (47.96) (A1200) Rom",
+      "version": "3.2",
+      "models": ["A1200"],
       "filenames": ["kick.a1200.47.96"],
       "md5": ["cad62a102848e13bf04d8a3b0f8be6ab"],
       "required": true
@@ -21,6 +25,8 @@
     {
       "id": "kickstart-3.2-47.96-a3000",
       "name": "Kickstart 3.2 (47.96) (A3000) Rom",
+      "version": "3.2",
+      "models": ["A3000"],
       "filenames": ["kick.a3000.47.96"],
       "md5": ["acb63133f1356dc963cbd39dedb842bc"],
       "required": true
@@ -28,6 +34,8 @@
     {
       "id": "kickstart-3.2-47.96-a4000d",
       "name": "Kickstart 3.2 (47.96) (A4000D) Rom",
+      "version": "3.2",
+      "models": ["A4000D"],
       "filenames": ["kick.a4000d.47.96"],
       "md5": ["8c6dcb78eb50a282c46510141327f92d"],
       "required": true
@@ -35,6 +43,8 @@
     {
       "id": "kickstart-3.2-47.96-a4000t",
       "name": "Kickstart 3.2 (47.96) (A4000T) Rom",
+      "version": "3.2",
+      "models": ["A4000T"],
       "filenames": ["kick.a4000t.47.96"],
       "md5": ["f9f1cc198aecc52b10f36db8cf36c911"],
       "required": true
@@ -42,6 +52,8 @@
     {
       "id": "kickstart-3.2-47.96-a500",
       "name": "Kickstart 3.2 (47.96) (A500) Rom",
+      "version": "3.2",
+      "models": ["A500"],
       "filenames": ["kick.a500.47.96"],
       "md5": ["1d9b6068abff5a44b4b2f1d5d3516dd9"],
       "required": true
@@ -49,6 +61,8 @@
     {
       "id": "kickstart-3.2-47.96-a600",
       "name": "Kickstart 3.2 (47.96) (A600) Rom",
+      "version": "3.2",
+      "models": ["A600"],
       "filenames": ["kick.a600.47.96"],
       "md5": ["1d9b6068abff5a44b4b2f1d5d3516dd9"],
       "required": true
@@ -56,6 +70,8 @@
     {
       "id": "kickstart-3.2-47.96-a1000",
       "name": "Kickstart 3.2 (47.96) (A1000) Rom",
+      "version": "3.2",
+      "models": ["A1000"],
       "filenames": ["kick.a1000.47.96"],
       "md5": ["1d9b6068abff5a44b4b2f1d5d3516dd9"],
       "required": true
@@ -63,6 +79,8 @@
     {
       "id": "kickstart-3.2-47.96-a2000",
       "name": "Kickstart 3.2 (47.96) (A2000) Rom",
+      "version": "3.2",
+      "models": ["A2000"],
       "filenames": ["kick.a2000.47.96"],
       "md5": ["1d9b6068abff5a44b4b2f1d5d3516dd9"],
       "required": true

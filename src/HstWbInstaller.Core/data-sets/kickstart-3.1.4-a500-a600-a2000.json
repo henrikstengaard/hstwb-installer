@@ -7,6 +7,8 @@
     {
       "id": "kickstart-3.1.4-46.143-a500-a600-a2000",
       "name": "Kickstart 3.1.4 (46.143) (A500, A600, A2000) Rom",
+      "version": "3.1.4",
+      "models": ["A500", "A600", "A2000"],
       "filenames": ["kick.a500.46.143"],
       "md5": ["7fe1eb0ba2b767659bf547bfb40d67c4", "61c5b9931555b8937803505db868d5a8"],
       "required": false

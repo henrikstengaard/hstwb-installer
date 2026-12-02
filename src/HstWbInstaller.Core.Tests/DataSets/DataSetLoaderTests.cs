@@ -17,7 +17,10 @@ public sealed class DataSetLoaderTests : IDisposable
                            {
                              "id": "test", "title": "Test", "type": "kickstart", "description": "About test",
                              "files": [
-                               { "id": "rom", "name": "Rom", "filenames": ["a.rom", "b.rom"], "md5": ["{{Md5}}"], "required": true },
+                               {
+                                 "id": "rom", "name": "Rom", "version": "3.1", "models": ["A500", "A600"],
+                                 "filenames": ["a.rom", "b.rom"], "md5": ["{{Md5}}"], "required": true
+                               },
                                { "id": "c", "filenames": ["c.rom"], "required": false }
                              ]
                            }
@@ -31,10 +34,14 @@ public sealed class DataSetLoaderTests : IDisposable
             (dataSet.Id, dataSet.Title, dataSet.Type, dataSet.Description));
         Assert.Equal(["rom", "c"], dataSet.Files.Select(file => file.Id));
         Assert.Equal("Rom", dataSet.Files[0].DisplayName);
+        Assert.Equal("3.1", dataSet.Files[0].Version);
+        Assert.Equal(["A500", "A600"], dataSet.Files[0].Models);
         Assert.Equal(["a.rom", "b.rom"], dataSet.Files[0].Filenames);
         Assert.Equal([Md5], dataSet.Files[0].Md5Checksums);
         Assert.True(dataSet.Files[0].Required);
         Assert.Equal("c.rom", dataSet.Files[1].DisplayName);
+        Assert.Null(dataSet.Files[1].Version);
+        Assert.Empty(dataSet.Files[1].Models);
         Assert.Empty(dataSet.Files[1].Md5Checksums);
         Assert.False(dataSet.Files[1].Required);
     }
@@ -51,6 +58,7 @@ public sealed class DataSetLoaderTests : IDisposable
     [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "id": "a", "filenames": [null], "required": true }] }""")]
     [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "id": "a", "filenames": ["a"] }] }""")]
     [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "id": "a", "filenames": ["a"], "md5": ["1"], "required": true }] }""")]
+    [InlineData("""{ "id": "i", "title": "T", "type": "kickstart", "files": [{ "id": "a", "filenames": ["a"], "models": [""], "required": true }] }""")]
     [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "filenames": ["a"], "required": true }] }""")]
     [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "id": " ", "filenames": ["a"], "required": true }] }""")]
     [InlineData("""{ "id": "i", "title": "T", "type": "amigaos", "files": [{ "id": "a", "filenames": ["a"], "required": true }, { "id": "A", "filenames": ["b"], "required": true }] }""")]
@@ -100,6 +108,16 @@ public sealed class DataSetLoaderTests : IDisposable
         Assert.Equal(4, result.DataSets.Count(dataSet => dataSet.Type == DataSetType.AmigaOs));
         Assert.Equal(7, result.DataSets.Count(dataSet => dataSet.Type == DataSetType.Kickstart));
         Assert.All(result.DataSets, dataSet => Assert.NotEmpty(dataSet.Description));
+
+        var roms = result.DataSets
+            .Where(dataSet => dataSet.Type == DataSetType.Kickstart)
+            .SelectMany(dataSet => dataSet.Files)
+            .Where(file => file.Id != "kickstart-rom-key");
+        Assert.All(roms, rom =>
+        {
+            Assert.False(string.IsNullOrEmpty(rom.Version));
+            Assert.NotEmpty(rom.Models);
+        });
     }
 
     private string WriteDataSet(string id, string title, params string[] names) =>

@@ -34,9 +34,35 @@ Each data set is a `.json` file:
 | `description` | Optional description. |
 | `files[].id` | Id of the file, unique in the data set. Upper and lower case are the same. |
 | `files[].name` | Optional name shown to the user. The first filename is shown without it. |
+| `files[].version` | Optional Kickstart version of a rom, for example `3.1`. |
+| `files[].models` | Optional list of the Amiga models a Kickstart rom is for, for example `["A500", "A600", "A2000"]`. |
 | `files[].filenames` | One or more filenames the file is known by. |
 | `files[].md5` | Optional MD5 checksums, one for each known version of the file. For encrypted Kickstart roms it's the checksum of the decrypted rom. |
 | `files[].required` | `true`, if the set isn't valid without the file. |
+
+### Kickstart version and models
+
+All Kickstart roms in the data sets that come with the application have `version` and `models`. They are set on the files, as a data set can have roms for several models. The rom key has neither. They don't affect the scan and match.
+
+A file in a Kickstart data set:
+
+```json
+{
+  "id": "kickstart-3.1.4-46.143-a500-a600-a2000",
+  "name": "Kickstart 3.1.4 (46.143) (A500, A600, A2000) Rom",
+  "version": "3.1.4",
+  "models": ["A500", "A600", "A2000"],
+  "filenames": ["kick.a500.46.143"],
+  "required": false
+}
+```
+
+Differences from `data/kickstart-entries.csv`:
+
+- The csv file only has one model for each rom. `models` also has the ones in the name of the rom.
+- Kickstart 3.2.1 roms have version `3.2.1`. They have `3.2` in the csv file.
+
+The CDTV rom in Kickstart 3.2 is an extended rom. It can't start an Amiga by itself.
 
 ### File ids
 

@@ -18,6 +18,16 @@ public record DataSetFile
     public string Name { get; init; } = string.Empty;
 
     /// <summary>
+    /// Kickstart version of a rom, for example 3.1. Null for other files.
+    /// </summary>
+    public string? Version { get; init; }
+
+    /// <summary>
+    /// Amiga models a Kickstart rom is for, for example A1200. Empty for other files.
+    /// </summary>
+    public IReadOnlyList<string> Models { get; init; } = [];
+
+    /// <summary>
     /// Filenames the file is known by. Has at least one.
     /// </summary>
     public required IReadOnlyList<string> Filenames { get; init; }
