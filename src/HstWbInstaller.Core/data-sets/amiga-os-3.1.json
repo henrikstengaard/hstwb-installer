@@ -1,0 +1,50 @@
+{
+  "id": "amiga-os-3.1",
+  "title": "Amiga OS 3.1",
+  "type": "amigaos",
+  "description": "Amiga OS 3.1 floppy disks.",
+  "files": [
+    {
+      "id": "amiga-os-3.1-extras",
+      "name": "Amiga OS 3.1 Extras Disk",
+      "filenames": ["amiga-os-310-extras.adf"],
+      "md5": ["c1c673eba985e9ab0888c5762cfa3d8f"],
+      "required": true
+    },
+    {
+      "id": "amiga-os-3.1-fonts",
+      "name": "Amiga OS 3.1 Fonts Disk",
+      "filenames": ["amiga-os-310-fonts.adf"],
+      "md5": ["6fae8b94bde75497021a044bdbf51abc"],
+      "required": true
+    },
+    {
+      "id": "amiga-os-3.1-install",
+      "name": "Amiga OS 3.1 Install Disk",
+      "filenames": ["amiga-os-310-install.adf"],
+      "md5": ["d6aa4537586bf3f2687f30f8d3099c99", "c5be06daf40d4c3ace4eac874d9b48b1"],
+      "required": true
+    },
+    {
+      "id": "amiga-os-3.1-locale",
+      "name": "Amiga OS 3.1 Locale Disk",
+      "filenames": ["amiga-os-310-locale.adf"],
+      "md5": ["b53c9ff336e168643b10c4a9cfff4276"],
+      "required": true
+    },
+    {
+      "id": "amiga-os-3.1-storage",
+      "name": "Amiga OS 3.1 Storage Disk",
+      "filenames": ["amiga-os-310-storage.adf"],
+      "md5": ["4fa1401aeb814d3ed138f93c54a5caef"],
+      "required": true
+    },
+    {
+      "id": "amiga-os-3.1-workbench",
+      "name": "Amiga OS 3.1 Workbench Disk",
+      "filenames": ["amiga-os-310-workbench.adf"],
+      "md5": ["590c42a69675d6970df350e200fe25dc", "e7b3a83df665a85e7ec27306a152b171"],
+      "required": true
+    }
+  ]
+}

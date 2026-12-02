@@ -16,6 +16,9 @@ public abstract class PageView : FrameView
         Width = Dim.Fill();
         Height = Dim.Fill();
 
+        // a frame is a tab group by default, which Tab does not leave
+        TabStop = TabBehavior.TabStop;
+
         DescriptionView = CreateTextView(description);
         Add(DescriptionView);
     }

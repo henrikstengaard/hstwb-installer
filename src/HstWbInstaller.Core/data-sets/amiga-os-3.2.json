@@ -1,0 +1,428 @@
+{
+  "id": "amiga-os-3.2",
+  "title": "Amiga OS 3.2",
+  "type": "amigaos",
+  "description": "Amiga OS 3.2 floppy disks from Hyperion Entertainment, with the optional Amiga OS 3.2.1 update.",
+  "files": [
+    {
+      "id": "amiga-os-3.2-extras",
+      "name": "Amiga OS 3.2 Extras Disk",
+      "filenames": ["amiga-os-32-extras.adf"],
+      "md5": ["4f0c3383a10e62fdea5e5758a9238223"],
+      "required": true
+    },
+    {
+      "id": "amiga-os-3.2-fonts",
+      "name": "Amiga OS 3.2 Fonts Disk",
+      "filenames": ["amiga-os-32-fonts.adf"],
+      "md5": ["e03eb0505fb244aaf1c7486f6fe61ede"],
+      "required": true
+    },
+    {
+      "id": "amiga-os-3.2-install",
+      "name": "Amiga OS 3.2 Install Disk",
+      "filenames": ["amiga-os-32-install.adf"],
+      "md5": ["71edc1249c013d60380d3db81fd87ae7"],
+      "required": true
+    },
+    {
+      "id": "amiga-os-3.2-locale",
+      "name": "Amiga OS 3.2 Locale Disk",
+      "filenames": ["amiga-os-32-locale.adf"],
+      "md5": ["b697a03f0620b5e06947b5e9d7b16142"],
+      "required": true
+    },
+    {
+      "id": "amiga-os-3.2-storage",
+      "name": "Amiga OS 3.2 Storage Disk",
+      "filenames": ["amiga-os-32-storage.adf"],
+      "md5": ["3726fab6ec5cfc48f7c2368005964d90"],
+      "required": true
+    },
+    {
+      "id": "amiga-os-3.2-workbench",
+      "name": "Amiga OS 3.2 Workbench Disk",
+      "filenames": ["amiga-os-32-workbench.adf"],
+      "md5": ["5edf0b7a10409ef992ea351565ef8b6c"],
+      "required": true
+    },
+    {
+      "id": "amiga-os-3.2-backdrops",
+      "name": "Amiga OS 3.2 Backdrops Disk",
+      "filenames": ["amiga-os-32-backdrops.adf"],
+      "md5": ["2236629e7c316ff907b7e0cb1ee0ad18"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-classes",
+      "name": "Amiga OS 3.2 Classes Disk",
+      "filenames": ["amiga-os-32-classes.adf"],
+      "md5": ["fd11e54b038d5f236248a941125065db"],
+      "required": true
+    },
+    {
+      "id": "amiga-os-3.2-disk-doctor",
+      "name": "Amiga OS 3.2 Disk Doctor Disk",
+      "filenames": ["amiga-os-32-disk-doctor.adf"],
+      "md5": ["497d0aa96229a0e7fd2c475163d7462a"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-glow-icons",
+      "name": "Amiga OS 3.2 Glow Icons Disk",
+      "filenames": ["amiga-os-32-glow-icons.adf"],
+      "md5": ["26ef4d09cf71b7fdbd9cc68f333b7373"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-de",
+      "name": "Amiga OS 3.2 Locale DE Disk",
+      "filenames": ["amiga-os-32-locale-de.adf"],
+      "md5": ["3d36568bce19234b84fe88aa9629f5bf"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-dk",
+      "name": "Amiga OS 3.2 Locale DK Disk",
+      "filenames": ["amiga-os-32-locale-dk.adf"],
+      "md5": ["3a80e4f6b0d2d95f727dc45f99068ad8"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-en",
+      "name": "Amiga OS 3.2 Locale EN Disk",
+      "filenames": ["amiga-os-32-locale-en.adf"],
+      "md5": ["7170c0bc81b7daeee39552279dada58c"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-es",
+      "name": "Amiga OS 3.2 Locale ES Disk",
+      "filenames": ["amiga-os-32-locale-es.adf"],
+      "md5": ["5e2eb9acef8e7b062d103db3fd270a27"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-fr",
+      "name": "Amiga OS 3.2 Locale FR Disk",
+      "filenames": ["amiga-os-32-locale-fr.adf"],
+      "md5": ["9f65d321d92d72e17d1f744f47d16323"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-gr",
+      "name": "Amiga OS 3.2 Locale GR Disk",
+      "filenames": ["amiga-os-32-locale-gr.adf"],
+      "md5": ["f93f2cd799ad1356adf4db01e20218f1"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-it",
+      "name": "Amiga OS 3.2 Locale IT Disk",
+      "filenames": ["amiga-os-32-locale-it.adf"],
+      "md5": ["ad728c377ce3d7f4bd6adba8419a81ae"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-nl",
+      "name": "Amiga OS 3.2 Locale NL Disk",
+      "filenames": ["amiga-os-32-locale-nl.adf"],
+      "md5": ["e7b7b5a6583fca0d302201a1cb0b2829"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-no",
+      "name": "Amiga OS 3.2 Locale NO Disk",
+      "filenames": ["amiga-os-32-locale-no.adf"],
+      "md5": ["1a9b83a7385c1aab8094fc1d72123437"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-pl",
+      "name": "Amiga OS 3.2 Locale PL Disk",
+      "filenames": ["amiga-os-32-locale-pl.adf"],
+      "md5": ["1aaa138753cec33a55f48d869780b7c8"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-pt",
+      "name": "Amiga OS 3.2 Locale PT Disk",
+      "filenames": ["amiga-os-32-locale-pt.adf"],
+      "md5": ["425bbeb03c74fb275d643644bdd1af9a"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-ru",
+      "name": "Amiga OS 3.2 Locale RU Disk",
+      "filenames": ["amiga-os-32-locale-ru.adf"],
+      "md5": ["c45409fca931fc1ce76f6713f27ccd00"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-se",
+      "name": "Amiga OS 3.2 Locale SE Disk",
+      "filenames": ["amiga-os-32-locale-se.adf"],
+      "md5": ["a588dbc1ee7bf43e0e79694e10e48669"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-tr",
+      "name": "Amiga OS 3.2 Locale TR Disk",
+      "filenames": ["amiga-os-32-locale-tr.adf"],
+      "md5": ["6f9a623611fd19e084f7be2106ecfd99"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-locale-uk",
+      "name": "Amiga OS 3.2 Locale UK Disk",
+      "filenames": ["amiga-os-32-locale-uk.adf"],
+      "md5": ["8d88812406cbf373cdb38148096972b9"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-mmulibs",
+      "name": "Amiga OS 3.2 MMULibs Disk",
+      "filenames": ["amiga-os-32-mmulibs.adf"],
+      "md5": ["66c46918b7005167f1b65e444d0b95f7"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-modules-a1200",
+      "name": "Amiga OS 3.2 Modules A1200 Disk",
+      "filenames": ["amiga-os-32-modules-a1200.adf"],
+      "md5": ["2d46a2856152256771883f212a4e462d"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-modules-a2000",
+      "name": "Amiga OS 3.2 Modules A2000 Disk",
+      "filenames": ["amiga-os-32-modules-a2000.adf"],
+      "md5": ["9b18dea310bf073ef9cae2a120254d92"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-modules-a3000",
+      "name": "Amiga OS 3.2 Modules A3000 Disk",
+      "filenames": ["amiga-os-32-modules-a3000.adf"],
+      "md5": ["99fdc21e434c2b2a988ba96b69d46389"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-modules-a4000d",
+      "name": "Amiga OS 3.2 Modules A4000D Disk",
+      "filenames": ["amiga-os-32-modules-a4000d.adf"],
+      "md5": ["729ddf87056936d77ee8287f9ad090a7"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-modules-a4000t",
+      "name": "Amiga OS 3.2 Modules A4000T Disk",
+      "filenames": ["amiga-os-32-modules-a4000t.adf"],
+      "md5": ["f8eddbca10560582b99a2f4555ad0620"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-modules-a500",
+      "name": "Amiga OS 3.2 Modules A500 Disk",
+      "filenames": ["amiga-os-32-modules-a500.adf"],
+      "md5": ["2af6b84449996440211e9547660b10b6"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-modules-a600",
+      "name": "Amiga OS 3.2 Modules A600 Disk",
+      "filenames": ["amiga-os-32-modules-a600.adf"],
+      "md5": ["c6474df1d52300a4993f13a394701697"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2-modules-cd32",
+      "name": "Amiga OS 3.2 Modules CD32 Disk",
+      "filenames": ["amiga-os-32-modules-cd32.adf"],
+      "md5": ["00b2c4d420c933894151c43dc3a24155"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-classes",
+      "name": "Amiga OS 3.2.1 Classes Disk",
+      "filenames": ["amiga-os-321-classes.adf"],
+      "md5": ["5773fff2fc973507b3d705bd4a423b06"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-disk-doctor",
+      "name": "Amiga OS 3.2.1 Disk Doctor Disk",
+      "filenames": ["amiga-os-321-disk-doctor.adf"],
+      "md5": ["29f1120f9dc2803dfcd0aaa0991be23f"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-de",
+      "name": "Amiga OS 3.2.1 Locale DE Disk",
+      "filenames": ["amiga-os-321-locale-de.adf"],
+      "md5": ["60e1af2bf34b59621191b5d7fccf4744"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-dk",
+      "name": "Amiga OS 3.2.1 Locale DK Disk",
+      "filenames": ["amiga-os-321-locale-dk.adf"],
+      "md5": ["1f4b624a7f21e179796fe915ea34f7cb"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-en",
+      "name": "Amiga OS 3.2.1 Locale EN Disk",
+      "filenames": ["amiga-os-321-locale-en.adf"],
+      "md5": ["d2a1724349a235a817b5f8dbe0dcb5f5"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-es",
+      "name": "Amiga OS 3.2.1 Locale ES Disk",
+      "filenames": ["amiga-os-321-locale-es.adf"],
+      "md5": ["33e4a682800f487c9f9873651ea59ac5"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-fr",
+      "name": "Amiga OS 3.2.1 Locale FR Disk",
+      "filenames": ["amiga-os-321-locale-fr.adf"],
+      "md5": ["8b3a10ac2ee3204cdaf48f18076fd0ca"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-gr",
+      "name": "Amiga OS 3.2.1 Locale GR Disk",
+      "filenames": ["amiga-os-321-locale-gr.adf"],
+      "md5": ["9ce271b24334218316a98e64b962f74d"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-it",
+      "name": "Amiga OS 3.2.1 Locale IT Disk",
+      "filenames": ["amiga-os-321-locale-it.adf"],
+      "md5": ["8982df6f60b125802c81b7a5cac78786"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-nl",
+      "name": "Amiga OS 3.2.1 Locale NL Disk",
+      "filenames": ["amiga-os-321-locale-nl.adf"],
+      "md5": ["f0942764244e8100a65132a12f10384f"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-no",
+      "name": "Amiga OS 3.2.1 Locale NO Disk",
+      "filenames": ["amiga-os-321-locale-no.adf"],
+      "md5": ["ab2a5d164dc414e3c988b11b1923fe5d"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-pl",
+      "name": "Amiga OS 3.2.1 Locale PL Disk",
+      "filenames": ["amiga-os-321-locale-pl.adf"],
+      "md5": ["1ba0a01041a7bbb2c5411cf885141890"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-pt",
+      "name": "Amiga OS 3.2.1 Locale PT Disk",
+      "filenames": ["amiga-os-321-locale-pt.adf"],
+      "md5": ["ab2b50f7769d2f20e91a499a0fa6c891"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-ru",
+      "name": "Amiga OS 3.2.1 Locale RU Disk",
+      "filenames": ["amiga-os-321-locale-ru.adf"],
+      "md5": ["6e19a7762e518a948970514cb76e84d4"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-se",
+      "name": "Amiga OS 3.2.1 Locale SE Disk",
+      "filenames": ["amiga-os-321-locale-se.adf"],
+      "md5": ["384dd96da7a1c4a980d18dcd1af780ef"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-tr",
+      "name": "Amiga OS 3.2.1 Locale TR Disk",
+      "filenames": ["amiga-os-321-locale-tr.adf"],
+      "md5": ["f0f06b5b4c2865a3b39f387a1a8a07d9"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-locale-uk",
+      "name": "Amiga OS 3.2.1 Locale UK Disk",
+      "filenames": ["amiga-os-321-locale-uk.adf"],
+      "md5": ["36a8b155dbd9affa6d3a8c33c750238d"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-modules-a1200",
+      "name": "Amiga OS 3.2.1 Modules A1200 Disk",
+      "filenames": ["amiga-os-321-modules-a1200.adf"],
+      "md5": ["2b1aa89944af0ab0a1a0281e0a572f30"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-modules-a2000",
+      "name": "Amiga OS 3.2.1 Modules A2000 Disk",
+      "filenames": ["amiga-os-321-modules-a2000.adf"],
+      "md5": ["9ad673f8cba28728da7186f3d4406f72"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-modules-a3000",
+      "name": "Amiga OS 3.2.1 Modules A3000 Disk",
+      "filenames": ["amiga-os-321-modules-a3000.adf"],
+      "md5": ["1d77ae828420b68cfbb37529b1976e3c"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-modules-a4000d",
+      "name": "Amiga OS 3.2.1 Modules A4000D Disk",
+      "filenames": ["amiga-os-321-modules-a4000d.adf"],
+      "md5": ["a3ecb026b8b11667f0189fb9abadd5ef"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-modules-a4000t",
+      "name": "Amiga OS 3.2.1 Modules A4000T Disk",
+      "filenames": ["amiga-os-321-modules-a4000t.adf"],
+      "md5": ["4d4795aa80eb9ea34ef5bde9a359a340"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-modules-a500",
+      "name": "Amiga OS 3.2.1 Modules A500 Disk",
+      "filenames": ["amiga-os-321-modules-a500.adf"],
+      "md5": ["20e20012d273280b4b2276dc99350d7d"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-modules-a600",
+      "name": "Amiga OS 3.2.1 Modules A600 Disk",
+      "filenames": ["amiga-os-321-modules-a600.adf"],
+      "md5": ["5656e5e117aac67a06b0289a20988915"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-modules-cd32",
+      "name": "Amiga OS 3.2.1 Modules CD32 Disk",
+      "filenames": ["amiga-os-321-modules-cd32.adf"],
+      "md5": ["274b9d7a0c6ef4c6032a1c4325714e56"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.2.1-update",
+      "name": "Amiga OS 3.2.1 Update Disk",
+      "filenames": ["amiga-os-321-update.adf"],
+      "md5": ["13ccf7096a9ca66af0d8bdf0a1c4e500"],
+      "required": false
+    }
+  ]
+}

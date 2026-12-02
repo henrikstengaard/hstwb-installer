@@ -1,0 +1,29 @@
+{
+  "id": "amiga-os-3.9",
+  "title": "Amiga OS 3.9",
+  "type": "amigaos",
+  "description": "Amiga OS 3.9 cd-rom, with the optional Boing Bag 1 and 2 updates.",
+  "files": [
+    {
+      "id": "amiga-os-3.9-iso",
+      "name": "Amiga OS 3.9 Iso",
+      "filenames": ["amigaos3.9.iso"],
+      "md5": ["e32a107e68edfc9b28a2fe075e32e5f6", "3cb96e77d922a4f8eb696e525a240448"],
+      "required": true
+    },
+    {
+      "id": "amiga-os-3.9-boing-bag-1",
+      "name": "Boing Bag 1 for Amiga OS 3.9",
+      "filenames": ["boingbag39-1.lha"],
+      "md5": ["71353d4aeb9af1f129545618d013a8c8"],
+      "required": false
+    },
+    {
+      "id": "amiga-os-3.9-boing-bag-2",
+      "name": "Boing Bag 2 for Amiga OS 3.9",
+      "filenames": ["boingbag39-2.lha"],
+      "md5": ["fd45d24bb408203883a4c9a56e968e28"],
+      "required": false
+    }
+  ]
+}

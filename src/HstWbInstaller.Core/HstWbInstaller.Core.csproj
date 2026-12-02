@@ -5,4 +5,8 @@
     <AssemblyName>HstWbInstaller.Core</AssemblyName>
   </PropertyGroup>
 
+  <ItemGroup>
+    <None Update="data-sets\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

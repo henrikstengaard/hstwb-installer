@@ -7,5 +7,6 @@ These documents describe how the C# rewrite in [`src`](../src/README.md) is buil
 | [architecture.md](architecture.md) | Projects, dependencies, rules for what goes where, main views and shared build settings. |
 | [gui.md](gui.md) | GUI structure, navigation, pages, styles and how to add a main view. |
 | [tui.md](tui.md) | TUI structure, navigation and how to add a main view. |
+| [data-sets.md](data-sets.md) | Data sets with Amiga OS and Kickstart rom files: json format, scan, match and settings. |
 
 Keep these documents up to date. Update them in the same change as the code they describe.

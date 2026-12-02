@@ -10,6 +10,8 @@
 | `MainWindow.cs` | Main window with the menu on the left and the content area on the right. |
 | `Views/PageView.cs` | Base class for main views. A `FrameView` with the title in the border and a word-wrapped description. Place page content below `DescriptionView`. |
 | `Views/StartView.cs` | Start page with a button and a description for each shortcut. |
+| `Views/DataView.cs` | Data page with directories and a tree of data sets. |
+| `Views/DataTreeNode.cs` | Nodes in the tree with their text and status. |
 | `Views/*View.cs` | Main views. |
 
 ## Navigation
@@ -20,9 +22,21 @@
 - Start is selected on start. Its buttons select the page in the menu. `Tab` moves between the menu and the page. `Esc` quits.
 - `MainWindow` handles `IsRunningChanging` to ask before it quits. `Enter` quits and `Esc` cancels. It doesn't ask when restarting as administrator.
 - The content area has `CanFocus` set. Without it, buttons and links on the pages can't get focus.
+- The menu and the pages set `TabStop` to `TabBehavior.TabStop`. A `FrameView` is a tab group by default, and `Tab` doesn't leave a tab group.
 - The start page fits an 80x24 terminal exactly, so its buttons have no shadow.
 
 Terminal.Gui has no icons, so the menu shows text only.
+
+## Data page
+
+`DataView` shows the directories and data sets from `DataLibrary` in Core. See [data-sets.md](data-sets.md).
+
+- It scans the first time the page is visible, when directories are added or removed, and with the Scan button. The button cancels while scanning.
+- The tree has the types, their data sets, the files in each set and the details of each file. Errors are the first node.
+- `Enter`, `Space` or a click on a node expands or collapses it. The tree only reacts to clicks on the `+` and `-` symbols by itself, so `DataView` handles clicks.
+- `✓`, `!` and `✗` show the status together with a color.
+- The tree is built again after each scan and when the filter changes. `DataTreeNode.Key` is used to keep nodes expanded and selected.
+- The scan runs in the background. Its progress and result are shown with `App.Invoke`, which runs in the main loop.
 
 ## Restart as administrator
 

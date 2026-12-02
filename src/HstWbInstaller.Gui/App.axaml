@@ -1,6 +1,7 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:HstWbInstaller.Gui.Controls"
+             xmlns:ia="clr-namespace:Optris.Icons.Avalonia;assembly=Optris.Icons.Avalonia"
              x:Class="HstWbInstaller.Gui.App"
              RequestedThemeVariant="Default">
 
@@ -21,6 +22,8 @@
           <SolidColorBrush x:Key="AppCardBackgroundBrush" Color="#243340" />
           <SolidColorBrush x:Key="AppWarningBackgroundBrush" Color="#3A2800" />
           <SolidColorBrush x:Key="AppWarningForegroundBrush" Color="#FFBB33" />
+          <SolidColorBrush x:Key="AppSuccessForegroundBrush" Color="#4CC26A" />
+          <SolidColorBrush x:Key="AppErrorForegroundBrush" Color="#FF6B6B" />
           <SolidColorBrush x:Key="AppLinkForegroundBrush" Color="#66B3FF" />
           <SolidColorBrush x:Key="AppDividerBrush" Color="#2D3F4C" />
           <SolidColorBrush x:Key="AppActionBarBackgroundBrush" Color="#0F1E28" />
@@ -39,6 +42,8 @@
           <SolidColorBrush x:Key="AppCardBackgroundBrush" Color="#FFFFFF" />
           <SolidColorBrush x:Key="AppWarningBackgroundBrush" Color="#FFF4D6" />
           <SolidColorBrush x:Key="AppWarningForegroundBrush" Color="#8A5A00" />
+          <SolidColorBrush x:Key="AppSuccessForegroundBrush" Color="#1E7E34" />
+          <SolidColorBrush x:Key="AppErrorForegroundBrush" Color="#C62828" />
           <SolidColorBrush x:Key="AppLinkForegroundBrush" Color="#0063B1" />
           <SolidColorBrush x:Key="AppDividerBrush" Color="#C8D1D8" />
           <SolidColorBrush x:Key="AppActionBarBackgroundBrush" Color="#E8ECEF" />
@@ -136,9 +141,28 @@
       <Setter Property="Margin" Value="0,0,0,12" />
     </Style>
 
-    <Style Selector="TextBlock.body">
+    <Style Selector=":is(TextBlock).body">
       <Setter Property="Foreground" Value="{DynamicResource AppBodyForegroundBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style Selector=":is(TextBlock).detail">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource AppSecondaryForegroundBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style Selector="TextBlock.section-title">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBlock.status">
+      <Setter Property="Foreground" Value="{DynamicResource AppBodyForegroundBrush}" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
     <Style Selector="HyperlinkButton.link">
@@ -160,6 +184,48 @@
     <Style Selector="Button.shortcut:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource AppNavHoverBackgroundBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+    </Style>
+
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource AppCardBackgroundBrush}" />
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+
+    <Style Selector="Button.icon">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource AppSecondaryForegroundBrush}" />
+      <Setter Property="Padding" Value="8" />
+    </Style>
+
+    <Style Selector="Button.data-set">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Button.data-set:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AppNavHoverBackgroundBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+    </Style>
+    <Style Selector="Border.data-set-file">
+      <Setter Property="BorderBrush" Value="{DynamicResource AppDividerBrush}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Padding" Value="0,8" />
+    </Style>
+
+    <Style Selector="ia|Icon.status">
+      <Setter Property="Foreground" Value="{DynamicResource AppSecondaryForegroundBrush}" />
+    </Style>
+    <Style Selector="ia|Icon.status.valid">
+      <Setter Property="Foreground" Value="{DynamicResource AppSuccessForegroundBrush}" />
+    </Style>
+    <Style Selector="ia|Icon.status.warning">
+      <Setter Property="Foreground" Value="{DynamicResource AppWarningForegroundBrush}" />
+    </Style>
+    <Style Selector="ia|Icon.status.error">
+      <Setter Property="Foreground" Value="{DynamicResource AppErrorForegroundBrush}" />
     </Style>
 
     <Style Selector="Border.warning">
