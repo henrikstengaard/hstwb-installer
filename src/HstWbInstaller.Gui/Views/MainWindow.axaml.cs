@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Platform.Storage;
 
 namespace HstWbInstaller.Gui.Views;
 
@@ -19,6 +20,21 @@ public partial class MainWindow : Window
     {
         _isQuitConfirmed = true;
         Close();
+    }
+
+    /// <summary>
+    /// Ask the user for directories. Returns none, if the user cancels.
+    /// </summary>
+    public async Task<IReadOnlyList<string>> PickDirectoriesAsync()
+    {
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Add directory",
+            AllowMultiple = true
+        });
+
+        // folders without a path are not in the file system, for example a phone
+        return folders.Select(folder => folder.TryGetLocalPath()).OfType<string>().ToList();
     }
 
     protected override async void OnClosing(WindowClosingEventArgs e)

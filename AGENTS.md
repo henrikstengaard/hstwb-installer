@@ -31,6 +31,7 @@ Amiga OS and Kickstart roms are licensed and are never shipped with the project.
 | `docs/architecture.md` | Projects, dependencies, what goes where, main views and shared build settings. |
 | `docs/gui.md` | GUI structure, navigation, pages, styles and how to add a main view. |
 | `docs/tui.md` | TUI structure, navigation and how to add a main view. |
+| `docs/data-sets.md` | Data sets with Amiga OS and Kickstart rom files: json format, scan, match and settings. |
 
 Maintain `docs` in the same change as the code:
 
@@ -45,6 +46,7 @@ Maintain `docs` in the same change as the code:
 | `HstWbInstaller.Core` | Class library | Logic shared by the GUI and TUI. |
 | `HstWbInstaller.Gui` | WinExe | Desktop GUI built with Avalonia UI 12 and the Fluent theme. |
 | `HstWbInstaller.Tui` | Exe | Terminal UI built with Terminal.Gui v2. |
+| `HstWbInstaller.Core.Tests` | Tests | xUnit tests of Core. |
 
 ```
 HstWbInstaller.Gui ──┐
@@ -52,9 +54,9 @@ HstWbInstaller.Gui ──┐
 HstWbInstaller.Tui ──┘
 ```
 
-The projects are early skeletons. Core only has application info and restart as administrator. The GUI and TUI have navigation between the main views (Start, Data, Configuration, Run, Install, Guide me and About). Start has shortcuts to the other views. Data, Configuration, Run, Install and Guide me only show a title and a short description for now.
+The projects are at an early stage. Core has application info, restart as administrator, settings and data sets with Amiga OS and Kickstart rom files. The GUI and TUI have navigation between the main views (Start, Data, Configuration, Run, Install, Guide me and About). Start has shortcuts to the other views. Data scans directories for data sets. Configuration, Run, Install and Guide me only show a title and a short description for now.
 
-Only the projects in `HstWbInstaller.sln` are part of the build. Other `HstWbInstaller.*` directories in `src` (for example `HstWbInstaller.Imager.*`, `HstWbInstaller.ConsoleApp`, `HstWbInstaller.Core.Tests`) only hold leftover `bin`/`obj` output from removed projects and are not tracked by git. Ignore them.
+Only the projects in `HstWbInstaller.sln` are part of the build. Other `HstWbInstaller.*` directories in `src` (for example `HstWbInstaller.Imager.*`, `HstWbInstaller.ConsoleApp`) only hold leftover `bin`/`obj` output from removed projects and are not tracked by git. Ignore them.
 
 ### Architecture rules
 
@@ -69,11 +71,12 @@ Requires the .NET 10 SDK. From `src`:
 
 ```
 dotnet build HstWbInstaller.sln
+dotnet test HstWbInstaller.sln
 dotnet run --project HstWbInstaller.Gui
 dotnet run --project HstWbInstaller.Tui
 ```
 
-There are no test projects yet. When adding tests, create a `HstWbInstaller.Core.Tests` project, add it to the solution and run `dotnet test HstWbInstaller.sln`.
+Tests of Core are in `HstWbInstaller.Core.Tests` and use xUnit. Never use real Amiga OS or Kickstart files in tests.
 
 ### Conventions
 

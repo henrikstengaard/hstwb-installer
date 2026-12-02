@@ -7,6 +7,7 @@ This directory has the source code for the new version of HstWB Installer. It is
 | Directory | Description |
 |-----------|-------------|
 | [HstWbInstaller.Core](HstWbInstaller.Core/README.md) | Class library with logic shared by the GUI and TUI. |
+| HstWbInstaller.Core.Tests | Tests of Core. |
 | [HstWbInstaller.Gui](HstWbInstaller.Gui/README.md) | Desktop graphical user interface built with [Avalonia UI](https://avaloniaui.net/). |
 | [HstWbInstaller.Tui](HstWbInstaller.Tui/README.md) | Terminal user interface built with [Terminal.Gui](https://github.com/gui-cs/Terminal.Gui). |
 | [icon](icon/README.md) | Application icon with its sources and build scripts. |
@@ -23,6 +24,12 @@ From the `src` directory:
 
 ```
 dotnet build HstWbInstaller.sln
+```
+
+## Test
+
+```
+dotnet test HstWbInstaller.sln
 ```
 
 ## Run

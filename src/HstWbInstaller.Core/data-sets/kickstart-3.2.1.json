@@ -1,0 +1,44 @@
+{
+  "id": "kickstart-3.2.1",
+  "title": "Kickstart 3.2.1",
+  "type": "kickstart",
+  "description": "Kickstart 3.2.1 roms from Hyperion Entertainment.",
+  "files": [
+    {
+      "name": "Kickstart 3.2.1 (47.102) (A1200) Rom",
+      "filenames": ["kick.a1200.47.102"],
+      "md5": ["1c76a282cfca1565ad0d46089742ef20"],
+      "required": true
+    },
+    {
+      "name": "Kickstart 3.2.1 (47.102) (A3000) Rom",
+      "filenames": ["kick.a3000.47.102"],
+      "md5": ["6cf3bc5ff720bf312ebc2b5a808df4f6"],
+      "required": true
+    },
+    {
+      "name": "Kickstart 3.2.1 (47.102) (A4000T) Rom",
+      "filenames": ["kick.a4000t.47.102"],
+      "md5": ["69877f5cb15cf1736b5fb9e72ad8649b"],
+      "required": true
+    },
+    {
+      "name": "Kickstart 3.2.1 (47.102) (A500) Rom",
+      "filenames": ["kick.a500.47.102"],
+      "md5": ["c6b6010db581ad9f77a89622d6d9cd29"],
+      "required": true
+    },
+    {
+      "name": "Kickstart 3.2.1 (47.102) (A600) Rom",
+      "filenames": ["kick.a600.47.102"],
+      "md5": ["c6b6010db581ad9f77a89622d6d9cd29"],
+      "required": true
+    },
+    {
+      "name": "Kickstart 3.2.1 (47.102) (A2000) Rom",
+      "filenames": ["kick.a2000.47.102"],
+      "md5": ["c6b6010db581ad9f77a89622d6d9cd29"],
+      "required": true
+    }
+  ]
+}

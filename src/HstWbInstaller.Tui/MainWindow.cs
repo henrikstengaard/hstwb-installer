@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using HstWbInstaller.Core;
+using HstWbInstaller.Core.DataSets;
 using HstWbInstaller.Tui.Views;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
@@ -16,7 +17,7 @@ public class MainWindow : Window
     private readonly PageView[] _pages;
     private bool _isRestarting;
 
-    public MainWindow()
+    public MainWindow(DataLibrary dataLibrary)
     {
         Title = Elevation.IsAdministrator ? $"{AppInfo.Name} ({AdministratorName})" : AppInfo.Name;
 
@@ -26,6 +27,9 @@ public class MainWindow : Window
         var menu = new FrameView
         {
             Title = "Menu",
+
+            // a frame is a tab group by default, which Tab does not leave
+            TabStop = TabBehavior.TabStop,
             Width = 20,
             Height = Dim.Fill()
         };
@@ -38,7 +42,7 @@ public class MainWindow : Window
 
         PageView[] shortcuts =
         [
-            new DataView(),
+            new DataView(dataLibrary),
             new ConfigurationView(),
             new RunView(),
             new InstallView(),

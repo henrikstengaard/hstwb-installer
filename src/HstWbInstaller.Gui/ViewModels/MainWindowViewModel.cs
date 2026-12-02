@@ -1,5 +1,6 @@
 using System.Reactive;
 using HstWbInstaller.Core;
+using HstWbInstaller.Core.DataSets;
 using ReactiveUI;
 using ReactiveUI.Reactive;
 
@@ -13,8 +14,10 @@ public class MainWindowViewModel : ViewModelBase
     private bool _isSidebarExpanded = true;
     private string? _restartError;
 
+    /// <param name="dataLibrary">Directories and data sets for the data page.</param>
+    /// <param name="pickDirectories">Asks the user for directories.</param>
     /// <param name="exit">Exits the application, after it's started again as administrator.</param>
-    public MainWindowViewModel(Action exit)
+    public MainWindowViewModel(DataLibrary dataLibrary, Func<Task<IReadOnlyList<string>>> pickDirectories, Action exit)
     {
         _exit = exit;
 
@@ -36,7 +39,7 @@ public class MainWindowViewModel : ViewModelBase
         _pages = new Dictionary<string, ViewModelBase>
         {
             ["Start"] = new StartViewModel(shortcuts, NavigateTo),
-            ["Data"] = new DataViewModel(),
+            ["Data"] = new DataViewModel(dataLibrary, pickDirectories),
             ["Configuration"] = new ConfigurationViewModel(),
             ["Run"] = new RunViewModel(),
             ["Install"] = new InstallViewModel(),
@@ -94,6 +97,7 @@ public class MainWindowViewModel : ViewModelBase
         }
 
         CurrentPage = viewModel;
+        (viewModel as DataViewModel)?.OnShown();
 
         foreach (var navItem in NavItems.Concat(FooterNavItems))
         {

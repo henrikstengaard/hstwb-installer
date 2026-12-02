@@ -1,0 +1,36 @@
+namespace HstWbInstaller.Core;
+
+/// <summary>
+/// Directories and files used by the application.
+/// </summary>
+public static class AppPaths
+{
+    private const string DataSetsDirectoryName = "data-sets";
+
+    /// <summary>
+    /// Directory with settings and data of the current user. It may not exist.
+    /// </summary>
+    public static string UserDirectory { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData,
+            Environment.SpecialFolderOption.DoNotVerify),
+        AppInfo.Name);
+
+    public static string SettingsFile { get; } = Path.Combine(UserDirectory, "settings.json");
+
+    /// <summary>
+    /// Directory with the data sets that come with the application.
+    /// </summary>
+    public static string DataSetsDirectory { get; } = Path.Combine(AppContext.BaseDirectory, DataSetsDirectoryName);
+
+    /// <summary>
+    /// Directory with the user's own data sets.
+    /// </summary>
+    public static string UserDataSetsDirectory { get; } = Path.Combine(UserDirectory, DataSetsDirectoryName);
+
+    /// <summary>
+    /// Compares paths the way the file system of the operating system does by default.
+    /// </summary>
+    internal static StringComparer PathComparer { get; } = OperatingSystem.IsLinux()
+        ? StringComparer.Ordinal
+        : StringComparer.OrdinalIgnoreCase;
+}

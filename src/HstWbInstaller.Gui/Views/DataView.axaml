@@ -2,9 +2,122 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HstWbInstaller.Gui.ViewModels"
              xmlns:controls="using:HstWbInstaller.Gui.Controls"
+             xmlns:ia="clr-namespace:Optris.Icons.Avalonia;assembly=Optris.Icons.Avalonia"
              x:Class="HstWbInstaller.Gui.Views.DataView"
-             x:DataType="vm:DataViewModel">
+             x:DataType="vm:DataViewModel"
+             x:Name="Root">
 
   <controls:PageLayout Title="Data"
-                       Description="Set up Amiga OS and Kickstart rom sources and emulators." />
+                       Description="Set up Amiga OS and Kickstart rom sources and emulators.">
+    <controls:PageLayout.Actions>
+      <DockPanel>
+        <Panel DockPanel.Dock="Right" Margin="16,0,0,0">
+          <Button Content="Scan" Classes="accent" Command="{Binding ScanCommand}" IsVisible="{Binding !IsScanning}" />
+          <Button Content="Cancel" Command="{Binding CancelScanCommand}" IsVisible="{Binding IsScanning}" />
+        </Panel>
+        <TextBlock Classes="status" Text="{Binding StatusText}" ToolTip.Tip="{Binding StatusText}" />
+      </DockPanel>
+    </controls:PageLayout.Actions>
+
+    <StackPanel Spacing="8">
+      <Border Classes="warning"
+              IsVisible="{Binding ErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <TextBlock Text="{Binding ErrorText}" />
+      </Border>
+
+      <!-- Directories -->
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Add directory" Command="{Binding AddDirectoriesCommand}" />
+        <TextBlock Classes="section-title" Text="Directories" />
+      </DockPanel>
+      <TextBlock Classes="body" IsVisible="{Binding !HasDirectories}"
+                 Text="Add the directories with your Amiga OS and Kickstart rom files. Subdirectories are scanned too." />
+      <ItemsControl ItemsSource="{Binding Directories}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="x:String">
+            <Border Classes="card" Margin="0,0,0,4" Padding="12,4,4,4">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="icon"
+                        Command="{Binding #Root.((vm:DataViewModel)DataContext).RemoveDirectoryCommand}"
+                        CommandParameter="{Binding}"
+                        ToolTip.Tip="Remove the directory from the list. Its files are not deleted."
+                        AutomationProperties.Name="Remove directory">
+                  <ia:Icon Value="fa-solid fa-xmark" FontSize="14" />
+                </Button>
+                <TextBlock Classes="body" Text="{Binding}" VerticalAlignment="Center" />
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Data sets grouped by type -->
+      <CheckBox Content="Only show matching sets" IsChecked="{Binding ShowOnlyMatching}" />
+      <TextBlock Classes="body" IsVisible="{Binding !HasGroups}" Text="No sets to show." />
+      <ItemsControl ItemsSource="{Binding Groups}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:DataSetGroupViewModel">
+            <StackPanel Margin="0,0,0,12">
+              <TextBlock Classes="section-title" Text="{Binding Title}" Margin="0,0,0,8" />
+              <ItemsControl ItemsSource="{Binding DataSets}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="vm:DataSetViewModel">
+                    <Border Classes="card" Margin="0,0,0,4">
+                      <StackPanel>
+                        <Button Classes="data-set" Command="{Binding ToggleCommand}">
+                          <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Panel Width="12">
+                              <ia:Icon Value="fa-solid fa-chevron-right" FontSize="12" IsVisible="{Binding !IsExpanded}" />
+                              <ia:Icon Value="fa-solid fa-chevron-down" FontSize="12" IsVisible="{Binding IsExpanded}" />
+                            </Panel>
+                            <controls:StatusIcon Status="{Binding Status}" FontSize="18" ToolTip.Tip="{Binding Reason}" />
+                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
+
+                        <StackPanel IsVisible="{Binding IsExpanded}" Margin="36,4,12,12" Spacing="8">
+                          <TextBlock Classes="body" Text="{Binding Description}"
+                                     IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          <TextBlock Classes="body" Text="{Binding Reason}" FontWeight="SemiBold" />
+                          <ItemsControl ItemsSource="{Binding Files}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate DataType="vm:DataSetFileViewModel">
+                                <Border Classes="data-set-file">
+                                  <Grid ColumnDefinitions="30,80,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                                    <controls:StatusIcon Status="{Binding Status}" FontSize="14" HorizontalAlignment="Left" />
+                                    <WrapPanel Grid.Column="1" Grid.ColumnSpan="2">
+                                      <TextBlock Classes="body" Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,8,0" />
+                                      <TextBlock Classes="detail" Text="{Binding RequiredText}" VerticalAlignment="Center" />
+                                    </WrapPanel>
+
+                                    <SelectableTextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="body"
+                                                         Text="{Binding ResultText}" />
+
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Classes="detail" Text="Found at"
+                                               IsVisible="{Binding FoundPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                    <SelectableTextBlock Grid.Row="2" Grid.Column="2" Classes="detail" Text="{Binding FoundPath}"
+                                                         IsVisible="{Binding FoundPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Classes="detail" Text="Filename" />
+                                    <SelectableTextBlock Grid.Row="3" Grid.Column="2" Classes="detail" Text="{Binding Filenames}" />
+
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Classes="detail" Text="MD5" />
+                                    <SelectableTextBlock Grid.Row="4" Grid.Column="2" Classes="detail" Text="{Binding Md5Checksums}" />
+                                  </Grid>
+                                </Border>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </controls:PageLayout>
 </UserControl>

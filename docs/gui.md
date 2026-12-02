@@ -19,10 +19,12 @@
 | `Program.cs` | Entry point. Registers the icon provider and ReactiveUI, and starts the application. |
 | `App.axaml` / `App.axaml.cs` | Fluent theme, light and dark color brushes, the `PageLayout` control theme and styles. Creates the main window with `MainWindowViewModel` and gives it an action to close the window without asking. |
 | `Controls/PageLayout.cs` | Page layout with a title, a description, scrollable content and an optional action bar. |
+| `Controls/StatusIcon.cs` | Icon with the color of a status: valid, warning, error or none. |
 | `ViewModels/ViewModelBase.cs` | Base class for view models. |
 | `ViewModels/NavItemViewModel.cs` | Sidebar item with page key, title, icon, description and active state. |
 | `ViewModels/MainWindowViewModel.cs` | Navigation items, page view models, the current page, the sidebar state and restart as administrator. |
 | `ViewModels/*ViewModel.cs` | View model for each main view. |
+| `ViewModels/DataSetViewModel.cs`, `ViewModels/DataSetFileViewModel.cs` | Data set on the data page, and a file in its details. |
 | `Views/MainWindow.axaml` | Main window with the sidebar and the content area. |
 | `Views/QuitDialog.axaml` | Dialog asking to quit. |
 | `Views/*View.axaml` | Main views. |
@@ -62,9 +64,21 @@ When running as administrator, the item is hidden and the window title ends with
 
 Each main view is a `UserControl` with a `PageLayout` as its root. Set `Title` and `Description`. Put the content inside `PageLayout`. Put buttons in `PageLayout.Actions` to show them in the action bar at the bottom.
 
+## Data page
+
+`DataViewModel` shows the directories and data sets from `DataLibrary` in Core. See [data-sets.md](data-sets.md).
+
+- It scans the first time the page is shown, when directories are added or removed, and with the Scan button. `MainWindowViewModel.NavigateTo` calls `OnShown`.
+- A new scan cancels the current one. The sets from the last complete scan are kept when a scan is cancelled.
+- `MainWindow.PickDirectoriesAsync` shows the folder picker. The view model gets it as a function, so it doesn't depend on the window.
+- The view models of the data sets are created again after each scan. Expanded sets are kept by id.
+- `DataSetViewModel.Files` is empty when the set is collapsed, so controls are only created for files that are shown.
+
 ## Styles and colors
 
 `App.axaml` defines brushes for the `Dark` and `Light` theme variants. The theme follows the operating system. Use the `App*Brush` resources with `DynamicResource` instead of hard-coded colors. Add a new brush to both variants.
+
+A selector matches the style key of a control. Use `:is(TextBlock).body` to also match `SelectableTextBlock`.
 
 | Style class | Use |
 |-------------|-----|
@@ -74,8 +88,15 @@ Each main view is a `UserControl` with a `PageLayout` as its root. Set `Title` a
 | `TextBlock.nav-label` | Sidebar item label. |
 | `TextBlock.page-title`, `TextBlock.page-description` | Page header. |
 | `TextBlock.body` | Wrapped body text. |
+| `TextBlock.detail` | Small, wrapped text for details. |
+| `TextBlock.section-title` | Title of a section on a page. |
+| `TextBlock.status` | Status in the action bar, on one line. |
 | `HyperlinkButton.link` | Link in text. |
 | `Button.shortcut` | Shortcut on the start page. |
+| `Button.icon` | Button with only an icon. |
+| `Button.data-set`, `Border.data-set-file` | Data set to expand or collapse, and a file in its details. |
+| `Border.card` | Background of an item in a list. |
+| `Icon.status`, with `valid`, `warning` or `error` | Set by `StatusIcon`. |
 | `Border.warning` | Warning or error message. |
 | `Border.action-bar` | Action bar at the bottom of a page. |
 

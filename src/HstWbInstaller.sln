@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HstWbInstaller.Gui", "HstWb
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HstWbInstaller.Tui", "HstWbInstaller.Tui\HstWbInstaller.Tui.csproj", "{9747E019-CFC6-4B16-8CB2-7E1A8D0D7BB3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HstWbInstaller.Core.Tests", "HstWbInstaller.Core.Tests\HstWbInstaller.Core.Tests.csproj", "{BCD80D73-FB9A-4EC7-8CB3-3D4E36B475B5}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -55,6 +57,18 @@ Global
 		{9747E019-CFC6-4B16-8CB2-7E1A8D0D7BB3}.Release|x64.Build.0 = Release|Any CPU
 		{9747E019-CFC6-4B16-8CB2-7E1A8D0D7BB3}.Release|x86.ActiveCfg = Release|Any CPU
 		{9747E019-CFC6-4B16-8CB2-7E1A8D0D7BB3}.Release|x86.Build.0 = Release|Any CPU
+		{BCD80D73-FB9A-4EC7-8CB3-3D4E36B475B5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BCD80D73-FB9A-4EC7-8CB3-3D4E36B475B5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BCD80D73-FB9A-4EC7-8CB3-3D4E36B475B5}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{BCD80D73-FB9A-4EC7-8CB3-3D4E36B475B5}.Debug|x64.Build.0 = Debug|Any CPU
+		{BCD80D73-FB9A-4EC7-8CB3-3D4E36B475B5}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{BCD80D73-FB9A-4EC7-8CB3-3D4E36B475B5}.Debug|x86.Build.0 = Debug|Any CPU
+		{BCD80D73-FB9A-4EC7-8CB3-3D4E36B475B5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BCD80D73-FB9A-4EC7-8CB3-3D4E36B475B5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BCD80D73-FB9A-4EC7-8CB3-3D4E36B475B5}.Release|x64.ActiveCfg = Release|Any CPU
+		{BCD80D73-FB9A-4EC7-8CB3-3D4E36B475B5}.Release|x64.Build.0 = Release|Any CPU
+		{BCD80D73-FB9A-4EC7-8CB3-3D4E36B475B5}.Release|x86.ActiveCfg = Release|Any CPU
+		{BCD80D73-FB9A-4EC7-8CB3-3D4E36B475B5}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

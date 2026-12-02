@@ -1,0 +1,34 @@
+using System.Text.Json.Serialization;
+
+namespace HstWbInstaller.Core.DataSets;
+
+/// <summary>
+/// File in a data set.
+/// </summary>
+public record DataSetFile
+{
+    /// <summary>
+    /// Name shown to the user. Optional, see <see cref="DisplayName"/>.
+    /// </summary>
+    public string Name { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Filenames the file is known by. Has at least one.
+    /// </summary>
+    public required IReadOnlyList<string> Filenames { get; init; }
+
+    /// <summary>
+    /// MD5 checksums in hex of the known versions of the file. Can be empty.
+    /// For encrypted Kickstart roms it's the checksum of the decrypted rom.
+    /// </summary>
+    [JsonPropertyName("md5")]
+    public IReadOnlyList<string> Md5Checksums { get; init; } = [];
+
+    public required bool Required { get; init; }
+
+    /// <summary>
+    /// The name, or the first filename if the file has no name.
+    /// </summary>
+    [JsonIgnore]
+    public string DisplayName => string.IsNullOrWhiteSpace(Name) ? Filenames[0] : Name;
+}
