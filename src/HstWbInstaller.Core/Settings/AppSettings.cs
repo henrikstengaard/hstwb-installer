@@ -6,7 +6,7 @@ namespace HstWbInstaller.Core.Settings;
 public record AppSettings
 {
     /// <summary>
-    /// Directories to scan for Amiga OS and Kickstart rom files.
+    /// Directories to scan for Amiga OS and rom files.
     /// </summary>
     public IReadOnlyList<string> DataDirectories { get; init; } = [];
 }

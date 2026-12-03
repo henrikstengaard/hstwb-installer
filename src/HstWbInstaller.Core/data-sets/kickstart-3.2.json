@@ -1,7 +1,7 @@
 {
   "id": "kickstart-3.2",
   "title": "Kickstart 3.2",
-  "type": "kickstart",
+  "type": "rom",
   "description": "Kickstart 3.2 roms from Hyperion Entertainment.",
   "files": [
     {

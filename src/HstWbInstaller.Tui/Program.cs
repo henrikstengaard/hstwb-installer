@@ -1,4 +1,5 @@
 using HstWbInstaller.Core;
+using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
 using Terminal.Gui.App;
 
@@ -8,7 +9,7 @@ internal static class Program
 {
     public static void Main(string[] args)
     {
-        using var mainWindow = new MainWindow(new DataLibrary());
+        using var mainWindow = new MainWindow(new DataLibrary(), new ConfigurationEditor());
         string? restartError = null;
 
         while (true)

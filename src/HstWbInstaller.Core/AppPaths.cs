@@ -28,6 +28,11 @@ public static class AppPaths
     public static string UserDataSetsDirectory { get; } = Path.Combine(UserDirectory, DataSetsDirectoryName);
 
     /// <summary>
+    /// Directory with the user's Amiga configurations.
+    /// </summary>
+    public static string UserConfigurationsDirectory { get; } = Path.Combine(UserDirectory, "configurations");
+
+    /// <summary>
     /// Compares paths the way the file system of the operating system does by default.
     /// </summary>
     internal static StringComparer PathComparer { get; } = OperatingSystem.IsLinux()

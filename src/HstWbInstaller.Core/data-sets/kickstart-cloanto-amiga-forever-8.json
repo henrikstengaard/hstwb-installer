@@ -1,7 +1,7 @@
 {
   "id": "kickstart-cloanto-amiga-forever-8",
   "title": "Kickstart Cloanto Amiga Forever 8",
-  "type": "kickstart",
+  "type": "rom",
   "description": "Encrypted Kickstart roms from Cloanto Amiga Forever 8. They need rom.key in the same directory.",
   "files": [
     {

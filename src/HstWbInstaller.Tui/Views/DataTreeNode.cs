@@ -32,7 +32,7 @@ public class DataTreeNode : TreeNode
             errors.Select((error, i) => CreateText($"errors/{i}", error)));
 
     public static DataTreeNode CreateGroup(DataSetType type, IEnumerable<DataTreeNode> dataSets) =>
-        new($"group/{type}", type == DataSetType.AmigaOs ? "Amiga OS" : "Kickstart", DataTreeStatus.None, dataSets);
+        new($"group/{type}", type == DataSetType.AmigaOs ? "Amiga OS" : "Roms", DataTreeStatus.None, dataSets);
 
     /// <summary>
     /// Create a node for a data set, which isn't matched with scanned files yet.

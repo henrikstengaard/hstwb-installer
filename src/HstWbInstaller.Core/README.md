@@ -9,11 +9,12 @@ See [docs/architecture.md](../../docs/architecture.md) for the rules on what bel
 - Application name, version and links
 - Detect administrator privileges and restart as administrator
 - Load and save settings
-- Scan directories for data sets with Amiga OS and Kickstart rom files. See [docs/data-sets.md](../../docs/data-sets.md).
+- Scan directories for data sets with Amiga OS and rom files. See [docs/data-sets.md](../../docs/data-sets.md).
+- Load, edit and save Amiga configurations. See [docs/configurations.md](../../docs/configurations.md).
 
 ## Planned responsibilities
 
-- Load and save configurations
+- Convert configurations to the configuration of an emulator
 - Handle packages and user packages
 - Prepare images
 - Configure and run the WinUAE and FS-UAE emulators

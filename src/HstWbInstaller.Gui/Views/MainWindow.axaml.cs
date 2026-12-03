@@ -1,9 +1,11 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using HstWbInstaller.Core.Configurations;
+using HstWbInstaller.Gui.ViewModels;
 
 namespace HstWbInstaller.Gui.Views;
 
-public partial class MainWindow : Window
+public partial class MainWindow : Window, IDialogs
 {
     private bool _isQuitConfirmed;
     private bool _isQuitDialogOpen;
@@ -22,9 +24,6 @@ public partial class MainWindow : Window
         Close();
     }
 
-    /// <summary>
-    /// Ask the user for directories. Returns none, if the user cancels.
-    /// </summary>
     public async Task<IReadOnlyList<string>> PickDirectoriesAsync()
     {
         var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
@@ -37,12 +36,37 @@ public partial class MainWindow : Window
         return folders.Select(folder => folder.TryGetLocalPath()).OfType<string>().ToList();
     }
 
+    public async Task<string?> PickFileAsync(ConfigurationFileType fileType)
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = fileType.Title,
+            FileTypeFilter =
+            [
+                new FilePickerFileType(fileType.Name)
+                {
+                    // upper and lower case are different on Linux
+                    Patterns = fileType.Extensions
+                        .SelectMany(extension => new[] { $"*{extension}", $"*{extension.ToUpperInvariant()}" })
+                        .ToList()
+                },
+                FilePickerFileTypes.All
+            ]
+        });
+
+        return files.Count == 0 ? null : files[0].TryGetLocalPath();
+    }
+
+    public Task<int?> AskAsync(string title, string message, params IReadOnlyList<string> buttons) =>
+        new ConfirmDialog(title, message, buttons).ShowDialog<int?>(this);
+
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         base.OnClosing(e);
 
         // don't hold up the operating system, when it shuts down
-        if (e.Cancel || _isQuitConfirmed || e.CloseReason == WindowCloseReason.OSShutdown)
+        if (e.Cancel || _isQuitConfirmed || e.CloseReason == WindowCloseReason.OSShutdown ||
+            DataContext is not MainWindowViewModel viewModel)
         {
             return;
         }
@@ -55,7 +79,7 @@ public partial class MainWindow : Window
         }
 
         _isQuitDialogOpen = true;
-        var isConfirmed = await new QuitDialog().ShowDialog<bool>(this);
+        var isConfirmed = await viewModel.ConfirmQuitAsync();
         _isQuitDialogOpen = false;
 
         if (isConfirmed)

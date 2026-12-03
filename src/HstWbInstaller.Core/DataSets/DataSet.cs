@@ -1,7 +1,7 @@
 namespace HstWbInstaller.Core.DataSets;
 
 /// <summary>
-/// Set of Amiga OS or Kickstart rom files to scan for. Read from a json file.
+/// Set of Amiga OS or rom files to scan for. Read from a json file.
 /// </summary>
 public record DataSet
 {

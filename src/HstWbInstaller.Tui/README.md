@@ -2,7 +2,7 @@
 
 `HstWbInstaller.Tui` is the terminal interface for HstWB Installer. It is built with [Terminal.Gui](https://github.com/gui-cs/Terminal.Gui) v2, so the installer can be used in a terminal, for example over SSH or on systems without a desktop.
 
-The main window has a menu with the main views: Start, Data, Configuration, Run, Install, Guide me and About. Start has shortcuts to the other views. Data scans directories for Amiga OS and Kickstart rom files. The menu also has a button to restart as administrator, or as root on macOS and Linux.
+The main window has a menu with the main views: Start, Data, Configuration, Run, Install, Guide me and About. Start has shortcuts to the other views. Data scans directories for Amiga OS and rom files. The menu also has a button to restart as administrator, or as root on macOS and Linux.
 
 See [docs/tui.md](../../docs/tui.md) for structure and implementation details.
 

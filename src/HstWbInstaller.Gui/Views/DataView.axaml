@@ -8,7 +8,7 @@
              x:Name="Root">
 
   <controls:PageLayout Title="Data"
-                       Description="Set up Amiga OS and Kickstart rom sources and emulators.">
+                       Description="Set up Amiga OS and rom sources and emulators.">
     <controls:PageLayout.Actions>
       <DockPanel>
         <Panel DockPanel.Dock="Right" Margin="16,0,0,0">
@@ -31,7 +31,7 @@
         <TextBlock Classes="section-title" Text="Directories" />
       </DockPanel>
       <TextBlock Classes="body" IsVisible="{Binding !HasDirectories}"
-                 Text="Add the directories with your Amiga OS and Kickstart rom files. Subdirectories are scanned too." />
+                 Text="Add the directories with your Amiga OS and rom files. Subdirectories are scanned too." />
       <ItemsControl ItemsSource="{Binding Directories}">
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="x:String">

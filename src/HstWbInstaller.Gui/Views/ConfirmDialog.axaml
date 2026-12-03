@@ -1,0 +1,13 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="HstWbInstaller.Gui.Views.ConfirmDialog"
+        Icon="avares://HstWbInstaller.Gui/Assets/hstwb-installer.ico"
+        Width="400" SizeToContent="Height"
+        CanResize="False" CanMinimize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+
+  <StackPanel Margin="16" Spacing="20">
+    <TextBlock x:Name="MessageText" Classes="body" />
+    <StackPanel x:Name="ButtonsPanel" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" />
+  </StackPanel>
+</Window>

@@ -15,7 +15,11 @@ public class DataLibrary
     private readonly SettingsStore _settingsStore;
     private readonly IReadOnlyList<string> _dataSetDirectories;
     private readonly DataScanner _scanner = new();
+    private readonly Lock _scanLock = new();
     private AppSettings _settings;
+    private int _startedScans;
+    private int _runningScans;
+    private int _lastScan;
 
     /// <summary>
     /// Create a data library with the settings and data sets of the application and the current user.
@@ -49,6 +53,16 @@ public class DataLibrary
     public IReadOnlyList<string> Directories => _settings.DataDirectories;
 
     /// <summary>
+    /// Data sets matched in the last scan that completed. Empty before the first one.
+    /// </summary>
+    public IReadOnlyList<DataSetMatch> Matches { get; private set; } = [];
+
+    /// <summary>
+    /// Raised when <see cref="Matches"/> has changed. It can be on any thread.
+    /// </summary>
+    public event Action? Scanned;
+
+    /// <summary>
     /// Add directories and save the settings. Directories that are already added are skipped.
     /// </summary>
     /// <exception cref="IOException">The settings can't be saved. The directories are still added.</exception>
@@ -74,10 +88,58 @@ public class DataLibrary
     public async Task<DataLibraryScanResult> ScanAsync(IProgress<ScanProgress>? progress = null,
         CancellationToken cancellationToken = default)
     {
-        var (dataSets, loadErrors) = LoadDataSets();
-        var (files, scanErrors) = await _scanner.ScanAsync(Directories, progress, cancellationToken);
+        int scan;
+        lock (_scanLock)
+        {
+            scan = ++_startedScans;
+            _runningScans++;
+        }
 
-        return new DataLibraryScanResult(DataSetMatcher.Match(dataSets, files), [.. loadErrors, .. scanErrors]);
+        DataLibraryScanResult result;
+        try
+        {
+            var (dataSets, loadErrors) = LoadDataSets();
+            var (files, scanErrors) = await _scanner.ScanAsync(Directories, progress, cancellationToken);
+            result = new DataLibraryScanResult(DataSetMatcher.Match(dataSets, files), [.. loadErrors, .. scanErrors]);
+        }
+        finally
+        {
+            lock (_scanLock)
+            {
+                _runningScans--;
+            }
+        }
+
+        lock (_scanLock)
+        {
+            // a scan that was started later can have completed first, and it knows the latest directories
+            if (scan < _lastScan)
+            {
+                return result;
+            }
+
+            _lastScan = scan;
+            Matches = result.Matches;
+        }
+
+        Scanned?.Invoke();
+        return result;
+    }
+
+    /// <summary>
+    /// Scan, unless it's already done or running. <see cref="Scanned"/> tells when there is a result.
+    /// </summary>
+    public async Task EnsureScannedAsync()
+    {
+        lock (_scanLock)
+        {
+            if (_lastScan > 0 || _runningScans > 0)
+            {
+                return;
+            }
+        }
+
+        await ScanAsync();
     }
 
     private void SetDirectories(IReadOnlyList<string> directories)

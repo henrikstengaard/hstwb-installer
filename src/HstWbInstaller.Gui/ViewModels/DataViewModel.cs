@@ -13,7 +13,7 @@ public class DataViewModel : ViewModelBase
     private const int MaxErrors = 10;
 
     private readonly DataLibrary _library;
-    private readonly Func<Task<IReadOnlyList<string>>> _pickDirectories;
+    private readonly IDialogs _dialogs;
 
     private IReadOnlyList<DataSetViewModel> _dataSets;
     private IReadOnlyList<string> _scanErrors;
@@ -23,12 +23,10 @@ public class DataViewModel : ViewModelBase
     private bool _showOnlyMatching;
     private string _statusText = string.Empty;
 
-    /// <param name="library">Directories and data sets.</param>
-    /// <param name="pickDirectories">Asks the user for directories. Returns none, if the user cancels.</param>
-    public DataViewModel(DataLibrary library, Func<Task<IReadOnlyList<string>>> pickDirectories)
+    public DataViewModel(DataLibrary library, IDialogs dialogs)
     {
         _library = library;
-        _pickDirectories = pickDirectories;
+        _dialogs = dialogs;
         _settingsError = library.SettingsError;
 
         var loadResult = library.LoadDataSets();
@@ -54,7 +52,7 @@ public class DataViewModel : ViewModelBase
         .GroupBy(dataSet => dataSet.Type)
         .OrderBy(group => group.Key)
         .Select(group => new DataSetGroupViewModel(
-            group.Key == DataSetType.AmigaOs ? "Amiga OS" : "Kickstart",
+            group.Key == DataSetType.AmigaOs ? "Amiga OS" : "Roms",
             group.OrderBy(dataSet => dataSet.Title, StringComparer.CurrentCultureIgnoreCase).ToList()))
         .ToList();
 
@@ -107,7 +105,7 @@ public class DataViewModel : ViewModelBase
 
     private async Task AddDirectoriesAsync()
     {
-        var directories = await _pickDirectories();
+        var directories = await _dialogs.PickDirectoriesAsync();
         if (directories.Count > 0)
         {
             ChangeDirectories(() => _library.AddDirectories(directories));

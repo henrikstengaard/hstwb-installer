@@ -1,6 +1,6 @@
 # Data sets
 
-A data set is a list of Amiga OS or Kickstart rom files that belong together. The Data view scans the user's directories and shows which data sets are found. Data sets replace `data/amiga-os-entries.csv` and `data/kickstart-entries.csv` in the PowerShell version.
+A data set is a list of Amiga OS or rom files that belong together. Roms are Kickstart, accelerator and graphics card roms. The Data view scans the user's directories and shows which data sets are found. Data sets replace `data/amiga-os-entries.csv` and `data/kickstart-entries.csv` in the PowerShell version.
 
 The code is in `src/HstWbInstaller.Core/DataSets`.
 
@@ -30,21 +30,28 @@ Each data set is a `.json` file:
 |----------|-------------|
 | `id` | Unique id. Upper and lower case are the same. |
 | `title` | Title shown to the user. Sets are sorted by it. |
-| `type` | `amigaos` or `kickstart`. Sets are grouped by it. |
+| `type` | `amigaos` or `rom`. Sets are grouped by it. |
 | `description` | Optional description. |
 | `files[].id` | Id of the file, unique in the data set. Upper and lower case are the same. |
 | `files[].name` | Optional name shown to the user. The first filename is shown without it. |
-| `files[].version` | Optional Kickstart version of a rom, for example `3.1`. |
+| `files[].version` | Optional version of a rom, for example `3.1`. |
 | `files[].models` | Optional list of the Amiga models a Kickstart rom is for, for example `["A500", "A600", "A2000"]`. |
+| `files[].boards` | Optional list of the accelerators or graphics cards a rom is for, for example `["picasso4"]`. |
 | `files[].filenames` | One or more filenames the file is known by. |
 | `files[].md5` | Optional MD5 checksums, one for each known version of the file. For encrypted Kickstart roms it's the checksum of the decrypted rom. |
 | `files[].required` | `true`, if the set isn't valid without the file. |
 
-### Kickstart version and models
+### Rom models and boards
 
-All Kickstart roms in the data sets that come with the application have `version` and `models`. They are set on the files, as a data set can have roms for several models. The rom key has neither. They don't affect the scan and match.
+`models` and `boards` tell what hardware a rom is for. The Configuration view uses them to show the roms that fit, see [configurations.md](configurations.md#roms). They don't affect the scan and match.
 
-A file in a Kickstart data set:
+- All Kickstart roms in the data sets that come with the application have `version` and `models`. They are set on the files, as a data set can have roms for several models. The rom key has neither.
+- Accelerator and graphics card roms have `boards`. The names are the same as `accelerator.board` and `graphicsCard.type` in [configurations](configurations.md#json-format).
+- CyberStorm MK III, CyberStorm PPC and Blizzard PPC roms are flash memory with data of the board itself, so they are different on each board. They have no checksums and only match by filename.
+- Each version of a rom is its own file in the data set. Only one found file is used for each, so versions that share a file would hide each other.
+- The checksums of the other accelerator roms are from files with the same SHA-1 as in `rommgr.cpp` in WinUAE.
+
+A file in a data set with Kickstart roms:
 
 ```json
 {
@@ -71,6 +78,7 @@ The install process will use the file ids to find the files it needs, so it does
 - The same file has the same id in every data set. For example, `kickstart-3.1-40.068-a1200` is in the original Kickstart set and both Cloanto Amiga Forever sets.
 - Amiga OS ids are `amiga-os-<version>-<disk>`, for example `amiga-os-3.2-modules-a1200`.
 - Kickstart ids are `kickstart-<version>-<revision>-<models>`, for example `kickstart-3.1.4-46.143-a500-a600-a2000`. The rom key is `kickstart-rom-key`.
+- Accelerator ids start with `accelerator-` and graphics card ids with `graphics-card-`.
 - A user's data set that replaces one from the application must use the same file ids to work with the install process.
 
 ## Directories
@@ -119,7 +127,7 @@ The PowerShell version also matches adf files by volume name. Data sets don't.
 
 ## Settings
 
-`DataLibrary` puts it together for the GUI and TUI: the data directories, the data sets and the scan. It reads the data sets again in each scan.
+`DataLibrary` puts it together for the GUI and TUI: the data directories, the data sets and the scan. It reads the data sets again in each scan. `Matches` has the result of the last scan that completed, and `Scanned` is raised when it changes.
 
 The data directories are saved in `settings.json` in `HstWB Installer` in the local application data directory:
 

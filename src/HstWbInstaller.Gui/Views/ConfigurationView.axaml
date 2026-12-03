@@ -2,9 +2,265 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HstWbInstaller.Gui.ViewModels"
              xmlns:controls="using:HstWbInstaller.Gui.Controls"
+             xmlns:ia="clr-namespace:Optris.Icons.Avalonia;assembly=Optris.Icons.Avalonia"
              x:Class="HstWbInstaller.Gui.Views.ConfigurationView"
              x:DataType="vm:ConfigurationViewModel">
 
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:ConfigurationChoiceViewModel">
+      <controls:OptionComboBox Options="{Binding Options}" SelectCommand="{Binding SelectCommand}"
+                               IsEnabled="{Binding CanChange}" HorizontalAlignment="Stretch"
+                               AutomationProperties.Name="{Binding Title}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ConfigurationFileViewModel">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <TextBox Text="{Binding Path, Mode=OneWay}" IsReadOnly="True" PlaceholderText="No file"
+                 ToolTip.Tip="{Binding Path}" AutomationProperties.Name="{Binding Title}" />
+        <Button Grid.Column="1" Classes="icon" Command="{Binding BrowseCommand}"
+                ToolTip.Tip="Select a file" AutomationProperties.Name="Select a file">
+          <ia:Icon Value="fa-solid fa-folder-open" FontSize="14" />
+        </Button>
+        <Button Grid.Column="2" Classes="icon" Command="{Binding ClearCommand}" IsEnabled="{Binding HasPath}"
+                ToolTip.Tip="Remove the file from the configuration. It is not deleted."
+                AutomationProperties.Name="Remove file">
+          <ia:Icon Value="fa-solid fa-xmark" FontSize="14" />
+        </Button>
+      </Grid>
+    </DataTemplate>
+    <DataTemplate DataType="vm:ConfigurationRomViewModel">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <controls:OptionComboBox Options="{Binding Options}" SelectCommand="{Binding SelectCommand}"
+                                 IsEnabled="{Binding HasOptions}" PlaceholderText="{Binding PlaceholderText}"
+                                 HorizontalAlignment="Stretch" ToolTip.Tip="{Binding File.Path}"
+                                 AutomationProperties.Name="{Binding File.Title}" />
+        <Button Grid.Column="1" Classes="icon" Command="{Binding File.BrowseCommand}"
+                ToolTip.Tip="Select another file" AutomationProperties.Name="Select another file">
+          <ia:Icon Value="fa-solid fa-folder-open" FontSize="14" />
+        </Button>
+        <Button Grid.Column="2" Classes="icon" Command="{Binding File.ClearCommand}" IsEnabled="{Binding File.HasPath}"
+                ToolTip.Tip="Remove the file from the configuration. It is not deleted."
+                AutomationProperties.Name="Remove file">
+          <ia:Icon Value="fa-solid fa-xmark" FontSize="14" />
+        </Button>
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
   <controls:PageLayout Title="Configuration"
-                       Description="Edit Amiga configurations for running in an emulator or installing packages." />
+                       Description="Edit Amiga configurations for running in an emulator or installing packages.">
+    <controls:PageLayout.Actions>
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Margin="16,0,0,0" Content="Save" Classes="accent"
+                Command="{Binding SaveCommand}" HotKey="Ctrl+S" />
+        <TextBlock Classes="status" Text="{Binding StatusText}" ToolTip.Tip="{Binding StatusText}" />
+      </DockPanel>
+    </controls:PageLayout.Actions>
+
+    <StackPanel Spacing="8">
+      <Border Classes="warning"
+              IsVisible="{Binding ErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <TextBlock Text="{Binding ErrorText}" />
+      </Border>
+
+      <!-- Saved configurations -->
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+        <controls:OptionComboBox Options="{Binding SavedNames}" SelectCommand="{Binding OpenCommand}"
+                                 PlaceholderText="Open a saved configuration" HorizontalAlignment="Stretch"
+                                 IsEnabled="{Binding HasSavedNames}" AutomationProperties.Name="Saved configurations" />
+        <Button Grid.Column="1" Content="New" Command="{Binding NewCommand}" />
+        <Button Grid.Column="2" Content="Duplicate" Command="{Binding DuplicateCommand}" />
+        <Button Grid.Column="3" Content="Delete" Command="{Binding DeleteCommand}" />
+      </Grid>
+
+      <TextBlock Classes="body" IsVisible="{Binding !IsOpen}" Margin="0,8,0,0"
+                 Text="Open a saved configuration, or create a new one to set up an Amiga." />
+
+      <!-- The open configuration -->
+      <StackPanel Spacing="8" IsVisible="{Binding IsOpen}">
+        <Border Classes="warning"
+                IsVisible="{Binding WarningText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <TextBlock Text="{Binding WarningText}" />
+        </Border>
+
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="detail" Text="Name" />
+            <TextBox Text="{Binding Name}" AutomationProperties.Name="Name" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="4">
+            <TextBlock Classes="detail" Text="Description" />
+            <TextBox Text="{Binding Description}" AutomationProperties.Name="Description" />
+          </StackPanel>
+        </Grid>
+
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+          <controls:SettingCard Icon="fa-solid fa-computer" Title="Model"
+                                ToolTip.Tip="Sets the CPU, RAM, accelerator and graphics card to what the model was sold with.">
+            <ContentControl Content="{Binding Model}" HorizontalContentAlignment="Stretch" />
+          </controls:SettingCard>
+          <controls:SettingCard Grid.Column="1" Icon="fa-solid fa-power-off" Title="Kickstart rom">
+            <ContentControl Content="{Binding KickstartRom}" HorizontalContentAlignment="Stretch" />
+          </controls:SettingCard>
+
+          <controls:SettingCard Grid.Row="1" Icon="fa-solid fa-microchip" Title="CPU">
+            <ContentControl Content="{Binding Cpu}" HorizontalContentAlignment="Stretch" />
+          </controls:SettingCard>
+          <controls:SettingCard Grid.Row="1" Grid.Column="1" Icon="fa-solid fa-calculator" Title="FPU">
+            <ContentControl Content="{Binding Fpu}" HorizontalContentAlignment="Stretch" />
+          </controls:SettingCard>
+
+          <controls:SettingCard Grid.Row="2" Icon="fa-solid fa-bolt" Title="JIT"
+                                ToolTip.Tip="Translates Amiga code to run much faster. Needs a 68020 or better, but not a 68EC020.">
+            <ContentControl Content="{Binding Jit}" HorizontalContentAlignment="Stretch" />
+          </controls:SettingCard>
+          <controls:SettingCard Grid.Row="2" Grid.Column="1" Icon="fa-solid fa-gauge-high" Title="CPU speed">
+            <ContentControl Content="{Binding Speed}" HorizontalContentAlignment="Stretch" />
+          </controls:SettingCard>
+        </Grid>
+
+        <controls:SettingCard Icon="fa-solid fa-memory" Title="RAM">
+          <ItemsControl ItemsSource="{Binding Memory}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="4" ColumnSpacing="8" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:ConfigurationChoiceViewModel">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="detail" Text="{Binding Title}" />
+                  <controls:OptionComboBox Options="{Binding Options}" SelectCommand="{Binding SelectCommand}"
+                                           IsEnabled="{Binding CanChange}" HorizontalAlignment="Stretch"
+                                           AutomationProperties.Name="{Binding Title}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </controls:SettingCard>
+
+        <controls:SettingCard Icon="fa-solid fa-rocket" Title="Accelerator">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="detail" Text="Board" />
+                <ContentControl Content="{Binding Accelerator}" HorizontalContentAlignment="Stretch" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4" IsVisible="{Binding HasAccelerator}">
+                <TextBlock Classes="detail" Text="RAM" />
+                <ContentControl Content="{Binding AcceleratorMemory}" HorizontalContentAlignment="Stretch" />
+              </StackPanel>
+            </Grid>
+            <StackPanel Spacing="4" IsVisible="{Binding HasAccelerator}">
+              <TextBlock Classes="detail" Text="Rom" />
+              <ContentControl Content="{Binding AcceleratorRom}" HorizontalContentAlignment="Stretch" />
+            </StackPanel>
+          </StackPanel>
+        </controls:SettingCard>
+
+        <controls:SettingCard Icon="fa-solid fa-display" Title="Graphics card">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="detail" Text="Card" />
+                <ContentControl Content="{Binding GraphicsCard}" HorizontalContentAlignment="Stretch" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4" IsVisible="{Binding HasGraphicsCard}">
+                <TextBlock Classes="detail" Text="RAM" />
+                <ContentControl Content="{Binding GraphicsCardMemory}" HorizontalContentAlignment="Stretch" />
+              </StackPanel>
+            </Grid>
+            <StackPanel Spacing="4" IsVisible="{Binding GraphicsCardRom.IsUsed}">
+              <TextBlock Classes="detail" Text="Rom" />
+              <ContentControl Content="{Binding GraphicsCardRom}" HorizontalContentAlignment="Stretch" />
+            </StackPanel>
+          </StackPanel>
+        </controls:SettingCard>
+
+        <controls:SettingCard Icon="fa-solid fa-floppy-disk" Title="Floppies">
+          <ItemsControl ItemsSource="{Binding Floppies}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:FloppyViewModel">
+                <Grid ColumnDefinitions="40,120,*" ColumnSpacing="8" Margin="0,0,0,4">
+                  <TextBlock Classes="body" Text="{Binding Drive.Title}" VerticalAlignment="Center" />
+                  <ContentControl Grid.Column="1" Content="{Binding Drive}" HorizontalContentAlignment="Stretch" />
+                  <ContentControl Grid.Column="2" Content="{Binding File}" IsVisible="{Binding HasDrive}"
+                                  HorizontalContentAlignment="Stretch" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </controls:SettingCard>
+
+        <controls:SettingCard Icon="fa-solid fa-hard-drive" Title="Disks">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="body" IsVisible="{Binding !Disks.Count}"
+                       Text="Add hard disk images, or directories to use as volumes on the Amiga." />
+            <ItemsControl ItemsSource="{Binding Disks}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:DiskViewModel">
+                  <Grid ColumnDefinitions="30,*,Auto,Auto" RowDefinitions="Auto,Auto" RowSpacing="4" Margin="0,0,0,8">
+                    <ia:Icon Value="{Binding Icon}" FontSize="16" HorizontalAlignment="Left"
+                             Foreground="{DynamicResource AppSecondaryForegroundBrush}"
+                             ToolTip.Tip="{Binding TypeText}" />
+                    <TextBlock Grid.Column="1" Classes="status" Text="{Binding Path}" ToolTip.Tip="{Binding Path}" />
+                    <CheckBox Grid.Column="2" Content="Read only" IsChecked="{Binding ReadOnly}" Margin="8,0" />
+                    <Button Grid.Column="3" Classes="icon" Command="{Binding RemoveCommand}"
+                            ToolTip.Tip="Remove the disk from the configuration. Its files are not deleted."
+                            AutomationProperties.Name="Remove disk">
+                      <ia:Icon Value="fa-solid fa-xmark" FontSize="14" />
+                    </Button>
+                    <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" ColumnDefinitions="Auto,*,Auto,Auto"
+                          ColumnSpacing="8" IsVisible="{Binding IsDirectory}">
+                      <TextBlock Classes="detail" Text="Volume name" VerticalAlignment="Center" />
+                      <TextBox Grid.Column="1" Text="{Binding VolumeName}" AutomationProperties.Name="Volume name" />
+                      <TextBlock Grid.Column="2" Classes="detail" Text="Boot priority" VerticalAlignment="Center" />
+                      <NumericUpDown Grid.Column="3" Value="{Binding BootPriority}" Width="130" FormatString="0"
+                                     Minimum="-128"
+                                     Maximum="127"
+                                     AutomationProperties.Name="Boot priority" />
+                    </Grid>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="Add image" Command="{Binding AddImageCommand}" />
+              <Button Content="Add directory" Command="{Binding AddDirectoryCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </controls:SettingCard>
+
+        <controls:SettingCard Icon="fa-solid fa-compact-disc" Title="CD-ROMs">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="body" IsVisible="{Binding !CdRoms.Count}"
+                       Text="Add cd-rom images. Each one is in its own drive." />
+            <ItemsControl ItemsSource="{Binding CdRoms}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:CdRomViewModel">
+                  <Grid ColumnDefinitions="30,*,Auto,Auto" Margin="0,0,0,4">
+                    <ia:Icon Value="fa-solid fa-compact-disc" FontSize="16" HorizontalAlignment="Left"
+                             Foreground="{DynamicResource AppSecondaryForegroundBrush}" />
+                    <TextBlock Grid.Column="1" Classes="status" Text="{Binding Text}" ToolTip.Tip="{Binding File.Path}" />
+                    <Button Grid.Column="2" Classes="icon" Command="{Binding File.BrowseCommand}"
+                            ToolTip.Tip="Select another image" AutomationProperties.Name="Select another image">
+                      <ia:Icon Value="fa-solid fa-folder-open" FontSize="14" />
+                    </Button>
+                    <Button Grid.Column="3" Classes="icon" Command="{Binding RemoveCommand}"
+                            ToolTip.Tip="Remove the drive from the configuration. Its image is not deleted."
+                            AutomationProperties.Name="Remove cd-rom drive">
+                      <ia:Icon Value="fa-solid fa-xmark" FontSize="14" />
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="Add image" Command="{Binding AddCdRomCommand}" />
+              <Button Content="Add empty drive" Command="{Binding AddEmptyCdRomCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </controls:SettingCard>
+      </StackPanel>
+    </StackPanel>
+  </controls:PageLayout>
 </UserControl>
