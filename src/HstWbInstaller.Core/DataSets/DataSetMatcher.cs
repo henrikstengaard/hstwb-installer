@@ -8,9 +8,12 @@ public static class DataSetMatcher
     public static IReadOnlyList<DataSetMatch> Match(IEnumerable<DataSet> dataSets,
         IReadOnlyCollection<ScannedFile> scannedFiles)
     {
+        // an encrypted rom matches both data sets with original roms and with roms from Cloanto Amiga Forever
         var filesByChecksum = scannedFiles
-            .Where(file => file.Md5Checksum is not null)
-            .ToLookup(file => file.Md5Checksum!, StringComparer.OrdinalIgnoreCase);
+            .SelectMany(file => new[] { file.Md5Checksum, file.EncryptedMd5Checksum }
+                .OfType<string>()
+                .Select(checksum => (Checksum: checksum, File: file)))
+            .ToLookup(item => item.Checksum, item => item.File, StringComparer.OrdinalIgnoreCase);
         var filesByFilename = scannedFiles
             .ToLookup(file => Path.GetFileName(file.Path), StringComparer.OrdinalIgnoreCase);
 

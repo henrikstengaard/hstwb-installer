@@ -95,6 +95,23 @@ public class DataSetMatcherTests
         Assert.Equal("a.adf", Path.GetFileName(match.Files[0].ScannedFile?.Path));
     }
 
+    [Theory]
+    [InlineData(Md5A)]
+    [InlineData(Md5B)]
+    public void EncryptedRomMatchesChecksumOfDecryptedRomAndFile(string md5)
+    {
+        var dataSet = new DataSet
+        {
+            Id = "test", Title = "Test", Type = DataSetType.Rom, Files = [CreateFile("kick.rom", true, md5)]
+        };
+
+        var match = DataSetMatcher.Match([dataSet],
+            [new ScannedFile("renamed.rom", Md5A, EncryptedMd5Checksum: Md5B)]).Single();
+
+        Assert.Equal(DataSetStatus.Valid, match.Status);
+        Assert.Equal(FileMatchType.Checksum, match.Files[0].MatchType);
+    }
+
     private static DataSetFile CreateFile(string filename, bool required, params string[] md5Checksums) =>
         new() { Id = filename, Filenames = [filename], Md5Checksums = md5Checksums, Required = required };
 

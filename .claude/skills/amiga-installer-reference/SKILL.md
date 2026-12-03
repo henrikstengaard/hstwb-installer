@@ -30,7 +30,7 @@ Files: `data/amiga-os-entries.csv`, `data/kickstart-entries.csv`. `;` separated,
 | `InstallAmigaOsPrefs` | Prefs file name used by the Amiga install scripts. |
 | `Comment` | Free text. |
 
-`kickstart-entries.csv` columns: `Name`, `Required`, `Set`, `Model`, `KickstartVersion`, `AmigaOsVersionsSupported` (comma separated), `RunSupported` (rom can boot the emulator for install), `Md5Hash` (of the decrypted rom), `Encrypted`, `Filename`, `CopyFile`, `PrefsFile`, `Comment`.
+`kickstart-entries.csv` columns: `Name`, `Required`, `Set`, `Model`, `KickstartVersion`, `AmigaOsVersionsSupported` (comma separated), `RunSupported` (rom can boot the emulator for install), `Md5Hash` (of the encrypted file in the Cloanto sets), `Encrypted`, `Filename`, `CopyFile`, `PrefsFile`, `Comment`.
 
 ## Detecting Amiga OS files
 
@@ -52,7 +52,7 @@ Code: `FindMatchingKickstartFileHashes` in `modules/data.psm1`. Scans only the t
 - A rom is **encrypted** if it starts with the 11 ASCII bytes `AMIROMTYPE1` (Cloanto Amiga Forever).
 - The key is `rom.key` in the same directory.
 - To decrypt: drop the 11 header bytes, then XOR each byte with the key, repeating the key: `rom[i] ^= key[i % key.Length]`.
-- The MD5 is taken of the decrypted bytes, so `Md5Hash` in the CSV is the same for encrypted and plain dumps.
+- PowerShell takes the MD5 of the decrypted bytes, but `Md5Hash` of both Cloanto Amiga Forever sets in the CSV is of the encrypted files, so they never match by MD5. The rewrite matches both checksums, see `docs/data-sets.md`.
 - Encrypted roms are skipped if `rom.key` is missing.
 - When installing an encrypted rom, `rom.key` must be copied too.
 

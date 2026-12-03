@@ -78,14 +78,17 @@ public sealed class DataScannerTests : IDisposable
     [Theory]
     [InlineData("rom.key")]
     [InlineData("ROM.KEY")]
-    public async Task EncryptedRomHasChecksumOfDecryptedRom(string keyFilename)
+    public async Task EncryptedRomHasChecksumsOfDecryptedRomAndFile(string keyFilename)
     {
-        var path = _directory.Write(Encrypt(Rom), "kick.rom");
+        var encryptedRom = Encrypt(Rom);
+        var path = _directory.Write(encryptedRom, "kick.rom");
         _directory.Write(RomKey, keyFilename);
 
         var result = await _scanner.ScanAsync([_directory.Path]);
 
-        Assert.Equal(TemporaryDirectory.GetMd5(Rom), result.Files.Single(file => file.Path == path).Md5Checksum);
+        var file = result.Files.Single(file => file.Path == path);
+        Assert.Equal(TemporaryDirectory.GetMd5(Rom), file.Md5Checksum);
+        Assert.Equal(TemporaryDirectory.GetMd5(encryptedRom), file.EncryptedMd5Checksum);
     }
 
     [Fact]
@@ -100,7 +103,8 @@ public sealed class DataScannerTests : IDisposable
 
         _directory.Write(RomKey, "roms", "rom.key");
         result = await _scanner.ScanAsync([_directory.GetPath("roms")]);
-        Assert.Contains(new ScannedFile(path, TemporaryDirectory.GetMd5(Rom)), result.Files);
+        Assert.Contains(new ScannedFile(path, TemporaryDirectory.GetMd5(Rom),
+            EncryptedMd5Checksum: TemporaryDirectory.GetMd5(Encrypt(Rom))), result.Files);
     }
 
     [Fact]

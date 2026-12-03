@@ -38,7 +38,7 @@ Each data set is a `.json` file:
 | `files[].models` | Optional list of the Amiga models a Kickstart rom is for, for example `["A500", "A600", "A2000"]`. |
 | `files[].boards` | Optional list of the accelerators or graphics cards a rom is for, for example `["picasso4"]`. |
 | `files[].filenames` | One or more filenames the file is known by. |
-| `files[].md5` | Optional MD5 checksums, one for each known version of the file. For encrypted Kickstart roms it's the checksum of the decrypted rom. |
+| `files[].md5` | Optional MD5 checksums, one for each known version of the file. For encrypted Kickstart roms it's the checksum of the decrypted rom or of the encrypted file. |
 | `files[].required` | `true`, if the set isn't valid without the file. |
 
 ### Rom models and boards
@@ -98,9 +98,9 @@ The local application data directory is `%LOCALAPPDATA%` on Windows, `~/.local/s
 
 - A file is scanned once, also when directories overlap.
 - Links to directories are not followed, as they can loop.
-- A directory that is missing or a file that can't be read is reported as an error, and the scan continues. Subdirectories without access are skipped.
+- A directory that is missing or a file that can't be read is reported as an error, and the scan continues. Subdirectories without access are skipped. A subdirectory that can't be read for other reasons, for example on a damaged disc, is reported, and the other directories are still scanned.
 - Files larger than 1 GB can only match by filename.
-- Kickstart roms from Cloanto Amiga Forever are encrypted and start with `AMIROMTYPE1`. They are decrypted with `rom.key` from the same directory before the checksum is calculated. Without the key they can only match by filename. See `KickstartRom`.
+- Kickstart roms from Cloanto Amiga Forever are encrypted and start with `AMIROMTYPE1`. They are decrypted with `rom.key` from the same directory, and have two checksums: of the decrypted rom and of the encrypted file. Without the key they have no checksums and can only match by filename, as they can't be used. See `KickstartRom`.
 - Checksums are kept in memory by path, size and modified time, so only new and changed files are read in the next scan.
 
 ## Match
@@ -109,7 +109,7 @@ The local application data directory is `%LOCALAPPDATA%` on Windows, `~/.local/s
 
 | Match | When |
 |-------|------|
-| `Checksum` | A file has one of the MD5 checksums, whatever its name is. Also when the filename matches and the set has no checksums for the file. |
+| `Checksum` | A file has one of the MD5 checksums, whatever its name is. Also when the filename matches and the set has no checksums for the file. For an encrypted rom, either of its checksums can match. |
 | `Filename` | A file has one of the filenames, but its checksum doesn't match or isn't known. |
 | `Missing` | Neither matches. |
 
@@ -120,6 +120,8 @@ The status of the data set comes from its files:
 | `Valid` | All files that are found match by checksum. | Green check |
 | `ValidWithWarning` | One or more files only match by filename. | Yellow triangle, `!` in the TUI |
 | `Invalid` | A required file is missing, or none of the files are found. | Red error |
+
+The Cloanto Amiga Forever sets have checksums of the encrypted files, which tell the versions of Amiga Forever apart. The decrypted roms are the same as the original ones, so encrypted roms also match the "Kickstart Original" set.
 
 Missing files that aren't required are ignored. A set without required files is valid when at least one file is found.
 

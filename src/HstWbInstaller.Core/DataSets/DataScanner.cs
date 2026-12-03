@@ -44,24 +44,17 @@ public class DataScanner
 
         foreach (var directory in directories)
         {
-            try
+            foreach (var path in EnumerateFiles(directory, errors))
             {
-                foreach (var path in EnumerateFiles(directory))
+                cancellationToken.ThrowIfCancellationRequested();
+
+                // the same file is found more than once, when directories overlap
+                if (knownPaths.Add(path))
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
-
-                    // the same file is found more than once, when directories overlap
-                    if (knownPaths.Add(path))
-                    {
-                        paths.Add(path);
-                    }
-
-                    Report(0, 0, path);
+                    paths.Add(path);
                 }
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                errors.Add($"Failed to read directory '{directory}': {e.Message}");
+
+                Report(0, 0, path);
             }
         }
 
@@ -97,33 +90,61 @@ public class DataScanner
         }
     }
 
-    private static IEnumerable<string> EnumerateFiles(string directory)
+    private static IEnumerable<string> EnumerateFiles(string directory, List<string> errors)
     {
-        var fullPath = Path.GetFullPath(directory);
+        var rootPath = Path.GetFullPath(directory);
+        var directories = new Queue<string>([rootPath]);
 
-        // subdirectories without access are skipped, but fail if it's the directory itself
-        using (var entries = Directory.EnumerateFileSystemEntries(fullPath).GetEnumerator())
+        // read one directory at a time, so one that can't be read doesn't stop the others. Discs can have damaged ones
+        while (directories.TryDequeue(out var path))
         {
-            entries.MoveNext();
-        }
+            var isRoot = path == rootPath;
+            var files = new List<string>();
+            try
+            {
+                foreach (var (entryPath, isDirectory) in EnumerateEntries(path, !isRoot))
+                {
+                    if (isDirectory)
+                    {
+                        directories.Enqueue(entryPath);
+                    }
+                    else
+                    {
+                        files.Add(entryPath);
+                    }
+                }
+            }
+            catch (DirectoryNotFoundException) when (!isRoot)
+            {
+                // deleted during the scan
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                errors.Add($"Failed to read directory '{path}': {e.Message}");
+            }
 
-        return new FileSystemEnumerable<string>(fullPath,
-            (ref FileSystemEntry entry) => entry.ToFullPath(),
+            foreach (var file in files)
+            {
+                yield return file;
+            }
+        }
+    }
+
+    private static FileSystemEnumerable<(string Path, bool IsDirectory)> EnumerateEntries(string directory,
+        bool ignoreInaccessible) =>
+        new(directory, (ref FileSystemEntry entry) => (entry.ToFullPath(), entry.IsDirectory),
             new EnumerationOptions
             {
-                RecurseSubdirectories = true,
-                IgnoreInaccessible = true,
+                IgnoreInaccessible = ignoreInaccessible,
                 AttributesToSkip = FileAttributes.None
             })
         {
-            ShouldIncludePredicate = (ref FileSystemEntry entry) => !entry.IsDirectory,
-
             // links can loop. Not all reparse points are links, for example directories in OneDrive
-            ShouldRecursePredicate = (ref FileSystemEntry entry) =>
+            ShouldIncludePredicate = (ref FileSystemEntry entry) =>
+                !entry.IsDirectory ||
                 (entry.Attributes & FileAttributes.ReparsePoint) == 0 ||
                 new DirectoryInfo(entry.ToFullPath()).LinkTarget is null
         };
-    }
 
     private async Task<ScannedFile> ScanFileAsync(string path, CancellationToken cancellationToken)
     {
@@ -151,7 +172,8 @@ public class DataScanner
             if (KickstartRom.IsEncrypted(bytes))
             {
                 return await ReadRomKeyAsync(path, cancellationToken) is { } romKey
-                    ? new ScannedFile(path, GetChecksum(KickstartRom.Decrypt(bytes, romKey)))
+                    ? new ScannedFile(path, GetChecksum(KickstartRom.Decrypt(bytes, romKey)),
+                        EncryptedMd5Checksum: GetChecksum(bytes))
                     : new ScannedFile(path, null, ChecksumState.RomKeyMissing);
             }
 
