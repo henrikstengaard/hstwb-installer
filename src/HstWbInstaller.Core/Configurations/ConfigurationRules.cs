@@ -398,7 +398,10 @@ public static class ConfigurationRules
     private static bool HasZorro2(AmigaConfiguration configuration) =>
         configuration.Memory.Chip <= MaxChipWithZorro2;
 
-    private static bool IsZorro2Card(AmigaConfiguration configuration) => configuration.GraphicsCard.Type switch
+    /// <summary>
+    /// True, if the graphics card uses the Zorro II address space.
+    /// </summary>
+    public static bool IsZorro2Card(AmigaConfiguration configuration) => configuration.GraphicsCard.Type switch
     {
         GraphicsCardType.None or GraphicsCardType.UaeGfxZorro3 => false,
 

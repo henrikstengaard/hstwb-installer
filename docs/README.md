@@ -9,5 +9,6 @@ These documents describe how the C# rewrite in [`src`](../src/README.md) is buil
 | [tui.md](tui.md) | TUI structure, navigation and how to add a main view. |
 | [data-sets.md](data-sets.md) | Data sets with Amiga OS and rom files: json format, scan, match and settings. |
 | [configurations.md](configurations.md) | Amiga configurations: json format, rules for what hardware fits together, and files. |
+| [emulators.md](emulators.md) | Convert configurations to WinUAE and FS-UAE: options, disks and what isn't supported. |
 
 Keep these documents up to date. Update them in the same change as the code they describe.

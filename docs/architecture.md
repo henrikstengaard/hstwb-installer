@@ -38,7 +38,7 @@ The GUI and TUI have the same main views:
 | Guide me | Guide the user through setup of Amiga OS and packages with a series of questions. |
 | About | Version, description and links. |
 
-Data scans directories, and iso files in them, for Amiga OS and rom files, see [data-sets.md](data-sets.md). Emulators are not added yet. Configuration edits Amiga configurations, see [configurations.md](configurations.md). Run, Install and Guide me only show a title and a short description for now.
+Data scans directories, and iso files in them, for Amiga OS and rom files, see [data-sets.md](data-sets.md). Emulators are not added yet. Configuration edits Amiga configurations, see [configurations.md](configurations.md). Core can convert them for WinUAE and FS-UAE, see [emulators.md](emulators.md). Run, Install and Guide me only show a title and a short description for now.
 
 ## Application info
 

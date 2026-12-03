@@ -33,6 +33,7 @@ Amiga OS and Kickstart roms are licensed and are never shipped with the project.
 | `docs/tui.md` | TUI structure, navigation and how to add a main view. |
 | `docs/data-sets.md` | Data sets with Amiga OS and rom files: json format, scan, match and settings. |
 | `docs/configurations.md` | Amiga configurations: json format, rules for what hardware fits together, and files. |
+| `docs/emulators.md` | Convert configurations to WinUAE and FS-UAE: options, disks and what isn't supported. |
 
 Maintain `docs` in the same change as the code:
 
@@ -55,7 +56,7 @@ HstWbInstaller.Gui ──┐
 HstWbInstaller.Tui ──┘
 ```
 
-The projects are at an early stage. Core has application info, restart as administrator, settings, data sets with Amiga OS and rom files, and Amiga configurations. The GUI and TUI have navigation between the main views (Start, Data, Configuration, Run, Install, Guide me and About). Start has shortcuts to the other views. Data scans directories for data sets. Configuration edits Amiga configurations, which are not converted to emulator configurations yet. Run, Install and Guide me only show a title and a short description for now.
+The projects are at an early stage. Core has application info, restart as administrator, settings, data sets with Amiga OS and rom files, Amiga configurations, and conversion of them to WinUAE and FS-UAE configurations. The GUI and TUI have navigation between the main views (Start, Data, Configuration, Run, Install, Guide me and About). Start has shortcuts to the other views. Data scans directories for data sets. Configuration edits Amiga configurations. Finding and starting emulators is not implemented yet. Run, Install and Guide me only show a title and a short description for now.
 
 Only the projects in `HstWbInstaller.sln` are part of the build. Other `HstWbInstaller.*` directories in `src` (for example `HstWbInstaller.Imager.*`, `HstWbInstaller.ConsoleApp`) only hold leftover `bin`/`obj` output from removed projects and are not tracked by git. Ignore them.
 

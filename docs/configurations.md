@@ -4,7 +4,7 @@ A configuration describes an Amiga to run in an emulator or install to. It only 
 
 The code is in `src/HstWbInstaller.Core/Configurations`.
 
-Configurations are not converted to the configuration of an emulator yet. That will be done when an emulator is started.
+See [emulators.md](emulators.md) for how a configuration is converted to the configuration of an emulator.
 
 ## Classes
 
@@ -117,3 +117,4 @@ The Configuration view calls `DataLibrary.EnsureScannedAsync` when it's shown, a
 2. Add its options to `ConfigurationRules`, and correct it in `Normalize` if it depends on other settings.
 3. Add it to `ConfigurationChoices`, and to `GetChoices` in `ConfigurationRulesTests`.
 4. Add it to the Configuration view in the GUI, with an icon, and in the TUI.
+5. Convert it for each emulator. See [emulators.md](emulators.md).
