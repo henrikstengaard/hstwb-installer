@@ -6,6 +6,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="LTRData.DiscUtils.Iso9660" Version="1.0.91" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="data-sets\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

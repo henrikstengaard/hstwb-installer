@@ -38,7 +38,7 @@ The GUI and TUI have the same main views:
 | Guide me | Guide the user through setup of Amiga OS and packages with a series of questions. |
 | About | Version, description and links. |
 
-Data scans directories for Amiga OS and rom files, see [data-sets.md](data-sets.md). Emulators are not added yet. Configuration edits Amiga configurations, see [configurations.md](configurations.md). Run, Install and Guide me only show a title and a short description for now.
+Data scans directories, and iso files in them, for Amiga OS and rom files, see [data-sets.md](data-sets.md). Emulators are not added yet. Configuration edits Amiga configurations, see [configurations.md](configurations.md). Run, Install and Guide me only show a title and a short description for now.
 
 ## Application info
 
@@ -46,7 +46,7 @@ Data scans directories for Amiga OS and rom files, see [data-sets.md](data-sets.
 
 ## Settings
 
-`SettingsStore` in Core loads and saves `AppSettings` as json. `AppPaths` has the paths of the settings, data sets and configurations. See [data-sets.md](data-sets.md#settings).
+`SettingsStore` in Core loads and saves `AppSettings` as json. `AppPaths` has the paths of the settings, data sets, configurations and copied roms. See [data-sets.md](data-sets.md#settings).
 
 ## Restart as administrator
 

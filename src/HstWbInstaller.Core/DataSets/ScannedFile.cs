@@ -19,7 +19,7 @@ public enum ChecksumState
 /// <summary>
 /// File found in one of the data directories.
 /// </summary>
-/// <param name="Path">Full path of the file.</param>
+/// <param name="Path">Full path of the file, or its path inside the iso file.</param>
 /// <param name="Md5Checksum">
 /// Lower case hex MD5 checksum, of the decrypted rom if it's an encrypted Kickstart rom. Null, if it isn't known.
 /// </param>
@@ -27,8 +27,15 @@ public enum ChecksumState
 /// <param name="EncryptedMd5Checksum">
 /// Lower case hex MD5 checksum of the file itself, if it's an encrypted Kickstart rom that is decrypted. Otherwise null.
 /// </param>
+/// <param name="ImagePath">Full path of the iso file the file is inside. Null, if it's a normal file.</param>
 public record ScannedFile(string Path, string? Md5Checksum, ChecksumState ChecksumState = ChecksumState.Calculated,
-    string? EncryptedMd5Checksum = null);
+    string? EncryptedMd5Checksum = null, string? ImagePath = null)
+{
+    /// <summary>
+    /// Path to show to the user.
+    /// </summary>
+    public string DisplayPath => ImagePath is null ? Path : $"{ImagePath} > {Path}";
+}
 
 /// <summary>
 /// Files found in the data directories, and the directories and files that could not be read.

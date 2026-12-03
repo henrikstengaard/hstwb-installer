@@ -9,7 +9,7 @@ See [docs/architecture.md](../../docs/architecture.md) for the rules on what bel
 - Application name, version and links
 - Detect administrator privileges and restart as administrator
 - Load and save settings
-- Scan directories for data sets with Amiga OS and rom files. See [docs/data-sets.md](../../docs/data-sets.md).
+- Scan directories and iso files for data sets with Amiga OS and rom files. See [docs/data-sets.md](../../docs/data-sets.md).
 - Load, edit and save Amiga configurations. See [docs/configurations.md](../../docs/configurations.md).
 
 ## Planned responsibilities

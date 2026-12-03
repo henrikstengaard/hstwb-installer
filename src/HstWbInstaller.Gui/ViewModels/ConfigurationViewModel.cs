@@ -203,8 +203,20 @@ public class ConfigurationViewModel : ViewModelBase
     private ConfigurationRomViewModel CreateRom(ConfigurationRom rom)
     {
         var file = CreateFile(rom.Title, rom.FileType, rom.GetPath, SetPath);
-        return new ConfigurationRomViewModel(rom, _library, file, () => _editor.Configuration,
-            path => Change(() => SetPath(path)));
+        return new ConfigurationRomViewModel(rom, _library, file, () => _editor.Configuration, Select);
+
+        void Select(RomOption option)
+        {
+            if (Try(option.CopyFromImage))
+            {
+                Change(() => SetPath(option.Path));
+            }
+            else
+            {
+                // the list has the option selected
+                RefreshSettings();
+            }
+        }
 
         void SetPath(string? path) => _editor.Update(configuration => rom.SetPath(configuration, path));
     }

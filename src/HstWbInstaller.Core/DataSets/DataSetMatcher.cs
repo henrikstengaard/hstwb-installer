@@ -32,13 +32,19 @@ public static class DataSetMatcher
         var checksumMatches = file.Md5Checksums.SelectMany(checksum => filesByChecksum[checksum]).ToList();
         if (checksumMatches.Count > 0)
         {
-            // the same file can be found more than once, so prefer one with a matching filename
-            var scannedFile = checksumMatches.FirstOrDefault(match =>
-                file.Filenames.Contains(Path.GetFileName(match.Path), StringComparer.OrdinalIgnoreCase));
-            return new DataSetFileMatch(file, FileMatchType.Checksum, scannedFile ?? checksumMatches[0]);
+            // the same file can be found more than once, so prefer one outside iso files and with a matching filename
+            var scannedFile = checksumMatches
+                .OrderBy(match => match.ImagePath is not null)
+                .ThenByDescending(match =>
+                    file.Filenames.Contains(Path.GetFileName(match.Path), StringComparer.OrdinalIgnoreCase))
+                .First();
+            return new DataSetFileMatch(file, FileMatchType.Checksum, scannedFile);
         }
 
-        var filenameMatch = file.Filenames.SelectMany(filename => filesByFilename[filename]).FirstOrDefault();
+        var filenameMatch = file.Filenames
+            .SelectMany(filename => filesByFilename[filename])
+            .OrderBy(match => match.ImagePath is not null)
+            .FirstOrDefault();
         if (filenameMatch is null)
         {
             return new DataSetFileMatch(file, FileMatchType.Missing, null);

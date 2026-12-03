@@ -330,6 +330,11 @@ public class ConfigurationView : PageView
                     return;
                 }
 
+                if (index < options.Count && !Try(options[index].CopyFromImage))
+                {
+                    return;
+                }
+
                 var newPath = index < options.Count ? options[index].Path
                     : index == options.Count ? AskPath(rom.FileType)
                     : null;

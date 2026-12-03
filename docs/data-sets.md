@@ -103,6 +103,17 @@ The local application data directory is `%LOCALAPPDATA%` on Windows, `~/.local/s
 - Kickstart roms from Cloanto Amiga Forever are encrypted and start with `AMIROMTYPE1`. They are decrypted with `rom.key` from the same directory, and have two checksums: of the decrypted rom and of the encrypted file. Without the key they have no checksums and can only match by filename, as they can't be used. See `KickstartRom`.
 - Checksums are kept in memory by path, size and modified time, so only new and changed files are read in the next scan.
 
+### Iso files
+
+The files inside `.iso` files are also scanned, without mounting or unpacking them. `IsoImage` reads them with the `LTRData.DiscUtils.Iso9660` package, a maintained fork of DiscUtils.
+
+- The iso file itself is also scanned, as Amiga OS 3.9 is matched by the checksum of the iso file.
+- `ScannedFile.ImagePath` is the path of the iso file, and `Path` is the path inside it with `/` on all operating systems. Show `DisplayPath` to the user. A file with an `ImagePath` can't be opened by its path.
+- Encrypted Kickstart roms need `rom.key` in the same directory inside the iso file.
+- Files that can't be read in an iso file are reported as one error, as there can be many in a damaged one. Such an iso file is read again in the next scan. Other iso files are only read again when they have changed.
+- A damaged iso file can make DiscUtils throw any type of exception, so all of them are caught.
+- Only ISO 9660 is supported, with Joliet or Rock Ridge for long filenames. UDF, bin/cue and iso files inside iso files are not.
+
 ## Match
 
 `DataSetMatcher` finds the best match for each file in a data set:
@@ -112,6 +123,8 @@ The local application data directory is `%LOCALAPPDATA%` on Windows, `~/.local/s
 | `Checksum` | A file has one of the MD5 checksums, whatever its name is. Also when the filename matches and the set has no checksums for the file. For an encrypted rom, either of its checksums can match. |
 | `Filename` | A file has one of the filenames, but its checksum doesn't match or isn't known. |
 | `Missing` | Neither matches. |
+
+When several files match, one outside iso files is preferred, and then one with a matching filename.
 
 The status of the data set comes from its files:
 
