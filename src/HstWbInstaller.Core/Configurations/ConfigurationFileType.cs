@@ -1,11 +1,12 @@
 namespace HstWbInstaller.Core.Configurations;
 
 /// <summary>
-/// Type of file to select for a configuration.
+/// Type of file to select for a configuration, or to run it.
 /// </summary>
 /// <param name="Title">What to select.</param>
 /// <param name="Name">Name of the type.</param>
-/// <param name="Extensions">File extensions with a dot in lower case. Other files can be selected too.</param>
+/// <param name="Extensions">File extensions with a dot in lower case. Other files can be selected too.
+/// None, if it can be any file.</param>
 public record ConfigurationFileType(string Title, string Name, IReadOnlyList<string> Extensions)
 {
     public static ConfigurationFileType KickstartRom { get; } =
@@ -25,4 +26,10 @@ public record ConfigurationFileType(string Title, string Name, IReadOnlyList<str
 
     public static ConfigurationFileType CdRom { get; } =
         new("Select cd-rom image", "Cd-rom images", [".iso", ".cue", ".ccd", ".mds", ".nrg", ".chd"]);
+
+    /// <summary>
+    /// An executable file only has an extension on Windows.
+    /// </summary>
+    public static ConfigurationFileType Emulator { get; } =
+        new("Select WinUAE or FS-UAE", "Applications", OperatingSystem.IsWindows() ? [".exe"] : []);
 }

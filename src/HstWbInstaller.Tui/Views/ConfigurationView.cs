@@ -452,39 +452,6 @@ public class ConfigurationView : PageView
     }
 
     /// <summary>
-    /// Ask the user for one of the options. Returns null, if the user cancels.
-    /// </summary>
-    private int? Choose(string title, IReadOnlyList<string> options, int selectedIndex, string? text = null)
-    {
-        using var dialog = new Dialog { Title = title, Width = Dim.Percent(70) };
-        var list = new ListView
-        {
-            Width = Dim.Fill(),
-            Height = Math.Min(options.Count, 12)
-        };
-        if (text is not null)
-        {
-            var label = CreateTextView(text);
-            dialog.Add(label);
-            list.Y = Pos.Bottom(label) + 1;
-        }
-
-        list.SetSource(new ObservableCollection<string>(options));
-        list.SelectedItem = Math.Max(0, selectedIndex);
-
-        int? result = null;
-        list.Accepting += (_, e) =>
-        {
-            e.Handled = true;
-            result = list.SelectedItem;
-            App!.RequestStop(dialog);
-        };
-
-        dialog.Add(list);
-        return RunDialog(dialog, list) ? list.SelectedItem : result;
-    }
-
-    /// <summary>
     /// Ask the user for a text. Returns null, if the user cancels.
     /// </summary>
     private string? AskText(string title, string text)
@@ -495,44 +462,6 @@ public class ConfigurationView : PageView
 
         // the text field doesn't handle Enter, so it presses the default button
         return RunDialog(dialog, textField) ? textField.Text : null;
-    }
-
-    /// <summary>
-    /// Run a dialog with Cancel and OK. Returns true, if the user selects OK.
-    /// </summary>
-    private bool RunDialog(Dialog dialog, View focusedView)
-    {
-        // last button is the default
-        dialog.AddButton(new Button { Text = "_Cancel" });
-        dialog.AddButton(new Button { Text = "_OK" });
-        focusedView.SetFocus();
-
-        App!.Run(dialog);
-        return dialog.Result == 1;
-    }
-
-    /// <summary>
-    /// Ask the user for a file, or for a directory without a file type. Returns null, if the user cancels.
-    /// </summary>
-    private string? AskPath(ConfigurationFileType? fileType)
-    {
-        using var dialog = new OpenDialog
-        {
-            Title = fileType?.Title ?? "Select directory",
-            OpenMode = fileType is null ? OpenMode.Directory : OpenMode.File,
-            MustExist = true
-        };
-        if (fileType is not null)
-        {
-            dialog.AllowedTypes =
-            [
-                new AllowedType(fileType.Name, [.. fileType.Extensions]),
-                new AllowedTypeAny()
-            ];
-        }
-
-        App!.Run(dialog);
-        return dialog.Canceled || dialog.FilePaths.Count == 0 ? null : Path.GetFullPath(dialog.FilePaths[0]);
     }
 
     /// <summary>

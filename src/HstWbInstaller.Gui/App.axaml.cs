@@ -1,8 +1,11 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using HstWbInstaller.Core;
 using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
+using HstWbInstaller.Core.Emulators;
+using HstWbInstaller.Core.Settings;
 using HstWbInstaller.Gui.ViewModels;
 using HstWbInstaller.Gui.Views;
 
@@ -20,8 +23,11 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var mainWindow = new MainWindow();
-            mainWindow.DataContext = new MainWindowViewModel(new DataLibrary(), new ConfigurationEditor(),
-                mainWindow, mainWindow.CloseWithoutConfirm);
+            var settingsStore = new SettingsStore(AppPaths.SettingsFile);
+            var configurationEditor = new ConfigurationEditor();
+            mainWindow.DataContext = new MainWindowViewModel(new DataLibrary(settingsStore), configurationEditor,
+                new ConfigurationRunner(settingsStore, configurationEditor), mainWindow,
+                mainWindow.CloseWithoutConfirm);
             desktop.MainWindow = mainWindow;
         }
 

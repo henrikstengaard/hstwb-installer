@@ -2,9 +2,58 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HstWbInstaller.Gui.ViewModels"
              xmlns:controls="using:HstWbInstaller.Gui.Controls"
+             xmlns:ia="clr-namespace:Optris.Icons.Avalonia;assembly=Optris.Icons.Avalonia"
              x:Class="HstWbInstaller.Gui.Views.RunView"
              x:DataType="vm:RunViewModel">
 
   <controls:PageLayout Title="Run"
-                       Description="Run a configuration in an Amiga emulator." />
+                       Description="Run a configuration in an Amiga emulator.">
+    <controls:PageLayout.Actions>
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Margin="16,0,0,0" Content="Run" Classes="accent"
+                Command="{Binding RunCommand}" />
+        <TextBlock Classes="status" Text="{Binding StatusText}" ToolTip.Tip="{Binding StatusText}" />
+      </DockPanel>
+    </controls:PageLayout.Actions>
+
+    <StackPanel Spacing="8">
+      <Border Classes="warning"
+              IsVisible="{Binding ErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <TextBlock Text="{Binding ErrorText}" />
+      </Border>
+
+      <controls:SettingCard Icon="fa-solid fa-computer" Title="Configuration">
+        <StackPanel Spacing="8">
+          <controls:OptionComboBox Options="{Binding Configurations}"
+                                   SelectCommand="{Binding SelectConfigurationCommand}"
+                                   IsEnabled="{Binding HasConfigurations}" PlaceholderText="No saved configurations"
+                                   HorizontalAlignment="Stretch" AutomationProperties.Name="Configuration" />
+          <TextBlock Classes="detail" IsVisible="{Binding !HasConfigurations}"
+                     Text="Create a configuration on the Configuration page and save it." />
+        </StackPanel>
+      </controls:SettingCard>
+
+      <controls:SettingCard Icon="fa-solid fa-gamepad" Title="Emulator">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto">
+            <controls:OptionComboBox Options="{Binding Emulators}" SelectCommand="{Binding SelectEmulatorCommand}"
+                                     IsEnabled="{Binding HasEmulators}" PlaceholderText="No emulators found"
+                                     HorizontalAlignment="Stretch" AutomationProperties.Name="Emulator" />
+            <Button Grid.Column="1" Classes="icon" Command="{Binding BrowseEmulatorCommand}"
+                    ToolTip.Tip="Select another emulator" AutomationProperties.Name="Select another emulator">
+              <ia:Icon Value="fa-solid fa-folder-open" FontSize="14" />
+            </Button>
+          </Grid>
+          <TextBlock Classes="detail" IsVisible="{Binding HasEmulators}" Text="{Binding EmulatorPath}" />
+          <TextBlock Classes="detail" IsVisible="{Binding !HasEmulators}"
+                     Text="Install WinUAE or FS-UAE, or select where it is." />
+        </StackPanel>
+      </controls:SettingCard>
+
+      <Border Classes="warning"
+              IsVisible="{Binding WarningText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <TextBlock Text="{Binding WarningText}" />
+      </Border>
+    </StackPanel>
+  </controls:PageLayout>
 </UserControl>

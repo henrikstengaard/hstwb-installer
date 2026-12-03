@@ -8,7 +8,7 @@
              x:Name="Root">
 
   <controls:PageLayout Title="Data"
-                       Description="Set up Amiga OS and rom sources and emulators.">
+                       Description="Set up Amiga OS and rom sources.">
     <controls:PageLayout.Actions>
       <DockPanel>
         <Panel DockPanel.Dock="Right" Margin="16,0,0,0">

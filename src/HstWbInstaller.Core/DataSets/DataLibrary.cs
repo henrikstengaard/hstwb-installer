@@ -16,16 +16,15 @@ public class DataLibrary
     private readonly IReadOnlyList<string> _dataSetDirectories;
     private readonly DataScanner _scanner = new();
     private readonly Lock _scanLock = new();
-    private AppSettings _settings;
     private int _startedScans;
     private int _runningScans;
     private int _lastScan;
 
     /// <summary>
-    /// Create a data library with the settings and data sets of the application and the current user.
+    /// Create a data library with the data sets of the application and the current user.
     /// </summary>
-    public DataLibrary()
-        : this(new SettingsStore(AppPaths.SettingsFile), [AppPaths.DataSetsDirectory, AppPaths.UserDataSetsDirectory])
+    public DataLibrary(SettingsStore settingsStore)
+        : this(settingsStore, [AppPaths.DataSetsDirectory, AppPaths.UserDataSetsDirectory])
     {
     }
 
@@ -33,24 +32,14 @@ public class DataLibrary
     {
         _settingsStore = settingsStore;
         _dataSetDirectories = dataSetDirectories;
-
-        try
-        {
-            _settings = settingsStore.Load();
-        }
-        catch (IOException e)
-        {
-            _settings = new AppSettings();
-            SettingsError = e.Message;
-        }
     }
 
     /// <summary>
     /// Why the settings could not be loaded.
     /// </summary>
-    public string? SettingsError { get; }
+    public string? SettingsError => _settingsStore.LoadError;
 
-    public IReadOnlyList<string> Directories => _settings.DataDirectories;
+    public IReadOnlyList<string> Directories => _settingsStore.Current.DataDirectories;
 
     /// <summary>
     /// Data sets matched in the last scan that completed. Empty before the first one.
@@ -67,7 +56,7 @@ public class DataLibrary
     /// </summary>
     /// <exception cref="IOException">The settings can't be saved. The directories are still added.</exception>
     public void AddDirectories(IEnumerable<string> directories) =>
-        SetDirectories(_settings.DataDirectories
+        SetDirectories(Directories
             .Concat(directories.Select(directory => Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory))))
             .Distinct(AppPaths.PathComparer)
             .ToList());
@@ -77,7 +66,7 @@ public class DataLibrary
     /// </summary>
     /// <exception cref="IOException">The settings can't be saved. The directory is still removed.</exception>
     public void RemoveDirectory(string directory) =>
-        SetDirectories(_settings.DataDirectories.Where(existing => existing != directory).ToList());
+        SetDirectories(Directories.Where(existing => existing != directory).ToList());
 
     public DataSetLoadResult LoadDataSets() => DataSetLoader.Load(_dataSetDirectories);
 
@@ -142,9 +131,6 @@ public class DataLibrary
         await ScanAsync();
     }
 
-    private void SetDirectories(IReadOnlyList<string> directories)
-    {
-        _settings = _settings with { DataDirectories = directories };
-        _settingsStore.Save(_settings);
-    }
+    private void SetDirectories(IReadOnlyList<string> directories) =>
+        _settingsStore.Update(settings => settings with { DataDirectories = directories });
 }

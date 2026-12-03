@@ -158,14 +158,12 @@ public class ConfigurationViewModel : ViewModelBase
     public ReactiveCommand<Unit, Unit> AddEmptyCdRomCommand { get; }
 
     /// <summary>
-    /// Update what can have changed outside the application since the page was shown last, and find roms to select.
+    /// Update what can have changed outside the page since it was shown last, and find roms to select.
     /// </summary>
     public void OnShown()
     {
         ErrorText = null;
-        RefreshNames();
-        this.RaisePropertyChanged(nameof(WarningText));
-        this.RaisePropertyChanged(nameof(StatusText));
+        RefreshAll();
 
         // errors are shown on the data page
         _ = _library.EnsureScannedAsync();

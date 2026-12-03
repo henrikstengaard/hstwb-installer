@@ -41,4 +41,29 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(text, File.ReadAllText(path + ".bak"));
         Assert.Equal(["a"], store.Load().DataDirectories);
     }
+
+    [Fact]
+    public void UpdateKeepsOtherSettings()
+    {
+        var path = _directory.GetPath("settings.json");
+        var store = new SettingsStore(path);
+
+        store.Update(settings => settings with { DataDirectories = ["a"] });
+        store.Update(settings => settings with { Emulator = "b" });
+
+        var loaded = new SettingsStore(path).Current;
+        Assert.Equal(["a"], loaded.DataDirectories);
+        Assert.Equal("b", loaded.Emulator);
+        Assert.Null(store.LoadError);
+    }
+
+    [Fact]
+    public void CurrentIsDefaultsWhenFileIsBroken()
+    {
+        var path = _directory.Write("{ broken", "settings.json");
+        var store = new SettingsStore(path);
+
+        Assert.Contains(path, store.LoadError);
+        Assert.Empty(store.Current.DataDirectories);
+    }
 }

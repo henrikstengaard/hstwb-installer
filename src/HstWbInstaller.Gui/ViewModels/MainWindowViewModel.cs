@@ -2,6 +2,7 @@ using System.Reactive;
 using HstWbInstaller.Core;
 using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
+using HstWbInstaller.Core.Emulators;
 using ReactiveUI;
 using ReactiveUI.Reactive;
 
@@ -21,10 +22,11 @@ public class MainWindowViewModel : ViewModelBase
 
     /// <param name="dataLibrary">Directories and data sets for the data page, and roms for the configuration page.</param>
     /// <param name="configurationEditor">Configurations for the configuration page.</param>
+    /// <param name="configurationRunner">Configurations and emulators for the run page.</param>
     /// <param name="dialogs">Dialogs of the window.</param>
     /// <param name="exit">Exits the application, after it's started again as administrator.</param>
-    public MainWindowViewModel(DataLibrary dataLibrary, ConfigurationEditor configurationEditor, IDialogs dialogs,
-        Action exit)
+    public MainWindowViewModel(DataLibrary dataLibrary, ConfigurationEditor configurationEditor,
+        ConfigurationRunner configurationRunner, IDialogs dialogs, Action exit)
     {
         _dialogs = dialogs;
         _exit = exit;
@@ -33,7 +35,7 @@ public class MainWindowViewModel : ViewModelBase
         IReadOnlyList<NavItemViewModel> shortcuts =
         [
             new("Data", "Data", "fa-file",
-                "Set up Amiga OS and rom sources and emulators."),
+                "Set up Amiga OS and rom sources."),
             new(ConfigurationPage, "Configuration", "fa-tools",
                 "Edit Amiga configurations for running in an emulator or installing packages."),
             new("Run", "Run", "fa-play",
@@ -50,7 +52,7 @@ public class MainWindowViewModel : ViewModelBase
             ["Start"] = new StartViewModel(shortcuts, NavigateTo),
             ["Data"] = new DataViewModel(dataLibrary, dialogs),
             [ConfigurationPage] = _configuration,
-            ["Run"] = new RunViewModel(),
+            ["Run"] = new RunViewModel(configurationRunner, configurationEditor, dialogs),
             ["Install"] = new InstallViewModel(),
             ["GuideMe"] = new GuideMeViewModel(),
             ["About"] = new AboutViewModel()
@@ -108,6 +110,7 @@ public class MainWindowViewModel : ViewModelBase
         CurrentPage = viewModel;
         (viewModel as DataViewModel)?.OnShown();
         (viewModel as ConfigurationViewModel)?.OnShown();
+        (viewModel as RunViewModel)?.OnShown();
 
         foreach (var navItem in NavItems.Concat(FooterNavItems))
         {

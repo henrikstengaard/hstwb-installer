@@ -13,7 +13,48 @@ public class SettingsStore(string path)
         RespectNullableAnnotations = true
     };
 
+    private AppSettings? _current;
+    private string? _loadError;
     private bool _isLoadFailed;
+
+    /// <summary>
+    /// The settings in use. They are loaded the first time, and are the defaults if that fails.
+    /// </summary>
+    public AppSettings Current
+    {
+        get
+        {
+            if (_current is null)
+            {
+                try
+                {
+                    _current = Load();
+                }
+                catch (IOException e)
+                {
+                    _current = new AppSettings();
+                    _loadError = e.Message;
+                }
+            }
+
+            return _current;
+        }
+    }
+
+    /// <summary>
+    /// Why <see cref="Current"/> could not be loaded.
+    /// </summary>
+    public string? LoadError => Current is null ? null : _loadError;
+
+    /// <summary>
+    /// Change the settings in use and save them.
+    /// </summary>
+    /// <exception cref="IOException">The file can't be written. The settings in use are still changed.</exception>
+    public void Update(Func<AppSettings, AppSettings> change)
+    {
+        _current = change(Current);
+        Save(_current);
+    }
 
     /// <summary>
     /// Load the settings. Returns default settings, if the file doesn't exist.
