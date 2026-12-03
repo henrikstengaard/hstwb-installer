@@ -8,10 +8,11 @@
 |------|-------------|
 | `Program.cs` | Entry point. Creates and runs the Terminal.Gui application with `MainWindow`. Runs the application again with `sudo` when requested. |
 | `MainWindow.cs` | Main window with the menu on the left and the content area on the right. |
-| `Views/PageView.cs` | Base class for main views. A `FrameView` with the title in the border and a word-wrapped description. Place page content below `DescriptionView`. |
+| `Views/PageView.cs` | Base class for main views. A `FrameView` with the title in the border and a word-wrapped description. Place page content below `DescriptionView`. It also has the dialogs to choose an option or a file. |
 | `Views/StartView.cs` | Start page with a button and a description for each shortcut. |
 | `Views/DataView.cs` | Data page with directories and a tree of data sets. |
 | `Views/ConfigurationView.cs` | Configuration page with buttons and a list of settings. |
+| `Views/RunView.cs` | Run page with the configuration and emulator to run. |
 | `Views/DataTreeNode.cs` | Nodes in the tree with their text and status. |
 | `Views/*View.cs` | Main views. |
 
@@ -48,6 +49,13 @@ Terminal.Gui has no icons, so the menu shows text only.
 - The dialog of a rom has the roms from the last scan that fit, and then the actions to select another file or remove it.
 - Files are shown without their directory. The dialog of a file or disk shows the whole path.
 - `Update` creates the rows again after each change, as one setting can change others. The same row stays selected.
+
+## Run page
+
+`RunView` shows the configuration and emulator that are selected in `ConfigurationRunner` in Core. See [emulators.md](emulators.md#run).
+
+- The list has a row for the configuration and one for the emulator. `Enter` selects another one in a dialog.
+- Warnings are below the Run button. The status at the bottom tells if the emulator is running or has exited.
 
 ## Restart as administrator
 

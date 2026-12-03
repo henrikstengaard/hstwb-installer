@@ -38,20 +38,22 @@ public partial class MainWindow : Window, IDialogs
 
     public async Task<string?> PickFileAsync(ConfigurationFileType fileType)
     {
+        List<FilePickerFileType> filters = [FilePickerFileTypes.All];
+        if (fileType.Extensions.Count > 0)
+        {
+            filters.Insert(0, new FilePickerFileType(fileType.Name)
+            {
+                // upper and lower case are different on Linux
+                Patterns = fileType.Extensions
+                    .SelectMany(extension => new[] { $"*{extension}", $"*{extension.ToUpperInvariant()}" })
+                    .ToList()
+            });
+        }
+
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = fileType.Title,
-            FileTypeFilter =
-            [
-                new FilePickerFileType(fileType.Name)
-                {
-                    // upper and lower case are different on Linux
-                    Patterns = fileType.Extensions
-                        .SelectMany(extension => new[] { $"*{extension}", $"*{extension.ToUpperInvariant()}" })
-                        .ToList()
-                },
-                FilePickerFileTypes.All
-            ]
+            FileTypeFilter = filters
         });
 
         return files.Count == 0 ? null : files[0].TryGetLocalPath();

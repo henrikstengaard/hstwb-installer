@@ -33,6 +33,11 @@ public static class AppPaths
     public static string UserConfigurationsDirectory { get; } = Path.Combine(UserDirectory, "configurations");
 
     /// <summary>
+    /// Directory with the configurations that are written for emulators, when they are started.
+    /// </summary>
+    public static string UserEmulatorsDirectory { get; } = Path.Combine(UserDirectory, "emulators");
+
+    /// <summary>
     /// Directory with roms that are copied from iso files, so emulators can read them.
     /// </summary>
     public static string UserRomsDirectory { get; } = Path.Combine(UserDirectory, "roms");

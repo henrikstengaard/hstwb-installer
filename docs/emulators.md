@@ -1,20 +1,51 @@
 # Emulators
 
-A [configuration](configurations.md) doesn't depend on the emulator. It's converted to the format of the emulator when it's needed.
+A [configuration](configurations.md) doesn't depend on the emulator. It's converted to the format of the emulator when it's run.
 
-The code is in `src/HstWbInstaller.Core/Emulators`. Nothing in the GUI and TUI uses it yet. Finding and starting emulators is not implemented yet.
+The code is in `src/HstWbInstaller.Core/Emulators`. The Run view in the GUI and TUI uses it.
 
 ## Classes
 
 | Class | Description |
 |-------|-------------|
 | `EmulatorType` | The emulators: WinUAE and FS-UAE. |
+| `Emulator` | An installed emulator with its type, executable file and name. It also has how to start it. |
+| `EmulatorFinder` | Finds installed emulators. |
+| `ConfigurationRunner` | The selected configuration and emulator, and runs them. The Run views show it. |
 | `EmulatorConfiguration` | The converted configuration: `Create` converts, `Save` writes the file, and `Warnings` has what the emulator doesn't support. |
 | `WinUaeConfiguration` | Converts to a `.uae` file. |
 | `FsUaeConfiguration` | Converts to a `.fs-uae` file. |
 | `UaeHardware` | Hardware options that both emulators have. |
 
 `EmulatorConfiguration.Create` corrects the configuration with `ConfigurationRules.Normalize` first. What an emulator doesn't support is left out, and there is a warning about it. Show the warnings to the user. Missing files are not checked here, as `ConfigurationRules.GetWarnings` does that.
+
+## Find emulators
+
+`EmulatorFinder` looks for files where the emulators are normally installed. The paths are in groups, and the first file that exists in each group is used. So only the 64-bit version of WinUAE is found, when the 32-bit version is in the same directory.
+
+| Operating system | Paths |
+|------------------|-------|
+| Windows | `WinUAE` and `Cloanto\Amiga Forever\WinUAE` in both program files directories. `FS-UAE` in the documents, user and local application data directories. |
+| macOS | `FS-UAE.app` in `/Applications` and `~/Applications`, and `fs-uae` in `PATH` and the Homebrew directories. |
+| Linux | `fs-uae` in `PATH`, `/usr/local/bin`, `/usr/bin`, `/usr/games` and `/snap/bin`. |
+
+The user can also select any other file. `Emulator.Create` knows the type from the filename, or from the product name in a Windows executable. The version is only known on Windows. WinUAE can only be used on Windows.
+
+## Run
+
+`ConfigurationRunner` runs a saved configuration:
+
+1. `Refresh` finds the emulators and the saved configurations. A configuration that is opened on the Configuration page since the last time is selected. The GUI and TUI call it each time the page is shown.
+2. `GetWarnings` has the warnings of the configuration and of the emulator. They don't prevent it from running.
+3. `RunAsync` writes the converted configuration to `emulators` in the [user directory](data-sets.md#settings), starts the emulator and waits until it exits.
+
+- The filename is the name of the configuration, as FS-UAE has saved states for each filename. The file is written again each time, so changes to it are lost.
+- Only one emulator runs at a time, as two can't use the same disks.
+- The emulator keeps running, if HstWB Installer is closed.
+- With `HasUnsavedChanges`, the GUI and TUI ask to save the configuration first. It's otherwise run as it's saved.
+- On macOS and Linux the emulator is started with `sh`, which sends its output to `/dev/null`. The log of FS-UAE would otherwise be written on top of the TUI.
+
+The selected emulator and configuration are `emulator` and `runConfiguration` in `settings.json`.
 
 ## Hardware
 
@@ -58,6 +89,7 @@ The options are from FS-UAE 3.2.35.
 - JIT also needs `jit_compiler = 1`. FS-UAE otherwise ignores `uae_cachesize` and shows a warning.
 - There can be 10 disks and 1 cd-rom drive.
 - A disk with a comma in its path can't be used.
+- FS-UAE doesn't write to floppy images. It saves the changes in its own directory.
 - A path with a space before a semicolon can't be used, as the rest of it is read as a comment.
 - PPC accelerators need the `qemu-uae` plugin, version 3.8 or later. FS-UAE doesn't include it, and the one in Amiga Forever is too old. Without it, FS-UAE crashes when a Blizzard PPC starts. A CyberStorm PPC starts, until something uses the PPC.
 
@@ -69,6 +101,6 @@ WinUAE opens flash roms for writing, for example CyberStorm, Blizzard PPC and Pi
 
 ## Add an emulator
 
-1. Add it to `EmulatorType` and to `EmulatorConfiguration`.
+1. Add it to `EmulatorType`, `EmulatorConfiguration`, `Emulator` and `EmulatorFinder`.
 2. Add a class that converts to its format. Use `UaeHardware`, if it's based on UAE.
 3. Add it to the tests in `EmulatorConfigurationTests`, and start the emulator with the converted configurations.

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using HstWbInstaller.Core;
 using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
+using HstWbInstaller.Core.Emulators;
 using HstWbInstaller.Tui.Views;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
@@ -20,7 +21,8 @@ public class MainWindow : Window
     private readonly ConfigurationView _configurationView;
     private bool _isRestarting;
 
-    public MainWindow(DataLibrary dataLibrary, ConfigurationEditor configurationEditor)
+    public MainWindow(DataLibrary dataLibrary, ConfigurationEditor configurationEditor,
+        ConfigurationRunner configurationRunner)
     {
         Title = Elevation.IsAdministrator ? $"{AppInfo.Name} ({AdministratorName})" : AppInfo.Name;
 
@@ -48,7 +50,7 @@ public class MainWindow : Window
         [
             new DataView(dataLibrary),
             _configurationView,
-            new RunView(),
+            new RunView(configurationRunner, configurationEditor),
             new InstallView(),
             new GuideMeView()
         ];

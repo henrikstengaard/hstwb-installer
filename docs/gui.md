@@ -82,7 +82,7 @@ Each main view is a `UserControl` with a `PageLayout` as its root. Set `Title` a
 
 `ConfigurationViewModel` shows the configuration that is open in `ConfigurationEditor` in Core. See [configurations.md](configurations.md).
 
-- The list at the top has the saved configurations. Selecting one opens it. `OnShown` reads the list again.
+- The list at the top has the saved configurations. Selecting one opens it. `OnShown` reads the list again, and shows what is saved from the Run page.
 - With unsaved changes, opening another configuration, New and Duplicate ask to save or discard them first.
 - The view models of the settings have no state of their own. After each change, `RefreshSettings` updates all of them, as one setting can change others.
 - Use `OptionComboBox` for options that change, and not a two-way binding of the selection in a `ComboBox`. The combo box changes its selection when the items are replaced, and the binding can then skip the next change by the user. It also scrolls the page with the mouse wheel instead of changing the option.
@@ -105,6 +105,18 @@ Each type of setting is a `SettingCard` with an icon:
 | Floppies | `fa-floppy-disk` |
 | Disks | `fa-hard-drive` |
 | CD-ROMs | `fa-compact-disc` |
+
+## Run page
+
+`RunViewModel` shows the configuration and emulator that are selected in `ConfigurationRunner` in Core. See [emulators.md](emulators.md#run).
+
+- `OnShown` finds the emulators and the saved configurations again.
+- The status in the action bar tells if the emulator is running or has exited. Run is disabled until it exits.
+
+| Setting | Icon |
+|---------|------|
+| Configuration | `fa-computer` |
+| Emulator | `fa-gamepad` |
 
 ## Styles and colors
 

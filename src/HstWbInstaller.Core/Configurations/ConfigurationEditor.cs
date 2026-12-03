@@ -46,6 +46,12 @@ public class ConfigurationEditor(ConfigurationStore store)
     public IReadOnlyList<string> GetSavedNames() => store.GetNames();
 
     /// <summary>
+    /// Load a saved configuration without opening it. It isn't normalized.
+    /// </summary>
+    /// <exception cref="IOException">The configuration can't be loaded.</exception>
+    public AmigaConfiguration Load(string name) => store.Load(name);
+
+    /// <summary>
     /// Open a new configuration. Changes in the current one are lost.
     /// </summary>
     /// <exception cref="IOException">The directory can't be read. The current one is still open.</exception>

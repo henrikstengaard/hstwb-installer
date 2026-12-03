@@ -152,4 +152,4 @@ The data directories are saved in `settings.json` in `HstWB Installer` in the lo
 }
 ```
 
-`SettingsStore` loads and saves it. A file that isn't valid is reported, and kept as `settings.json.bak` the next time the settings are saved. The ini files from the PowerShell version are not read.
+The Run view has its settings in the same file, see [emulators.md](emulators.md#run). `SettingsStore` loads and saves it. A file that isn't valid is reported, and kept as `settings.json.bak` the next time the settings are saved. The ini files from the PowerShell version are not read.

@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+using HstWbInstaller.Core.Configurations;
 using Terminal.Gui.Text;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
@@ -46,6 +48,77 @@ public abstract class PageView : FrameView
         // Dim.Auto keeps the old height when the terminal gets narrower, so count the wrapped lines in each layout
         textView.Height = Dim.Func(_ => CountLines(text, (textView.SuperView?.Viewport.Width ?? 0) - indent));
         return textView;
+    }
+
+    /// <summary>
+    /// Ask the user for one of the options. Returns null, if the user cancels.
+    /// </summary>
+    protected int? Choose(string title, IReadOnlyList<string> options, int selectedIndex, string? text = null)
+    {
+        using var dialog = new Dialog { Title = title, Width = Dim.Percent(70) };
+        var list = new ListView
+        {
+            Width = Dim.Fill(),
+            Height = Math.Min(options.Count, 12)
+        };
+        if (text is not null)
+        {
+            var label = CreateTextView(text);
+            dialog.Add(label);
+            list.Y = Pos.Bottom(label) + 1;
+        }
+
+        list.SetSource(new ObservableCollection<string>(options));
+        list.SelectedItem = Math.Max(0, selectedIndex);
+
+        int? result = null;
+        list.Accepting += (_, e) =>
+        {
+            e.Handled = true;
+            result = list.SelectedItem;
+            App!.RequestStop(dialog);
+        };
+
+        dialog.Add(list);
+        return RunDialog(dialog, list) ? list.SelectedItem : result;
+    }
+
+    /// <summary>
+    /// Run a dialog with Cancel and OK. Returns true, if the user selects OK.
+    /// </summary>
+    protected bool RunDialog(Dialog dialog, View focusedView)
+    {
+        // last button is the default
+        dialog.AddButton(new Button { Text = "_Cancel" });
+        dialog.AddButton(new Button { Text = "_OK" });
+        focusedView.SetFocus();
+
+        App!.Run(dialog);
+        return dialog.Result == 1;
+    }
+
+    /// <summary>
+    /// Ask the user for a file, or for a directory without a file type. Returns null, if the user cancels.
+    /// </summary>
+    protected string? AskPath(ConfigurationFileType? fileType)
+    {
+        using var dialog = new OpenDialog
+        {
+            Title = fileType?.Title ?? "Select directory",
+            OpenMode = fileType is null ? OpenMode.Directory : OpenMode.File,
+            MustExist = true
+        };
+        if (fileType is { Extensions.Count: > 0 })
+        {
+            dialog.AllowedTypes =
+            [
+                new AllowedType(fileType.Name, [.. fileType.Extensions]),
+                new AllowedTypeAny()
+            ];
+        }
+
+        App!.Run(dialog);
+        return dialog.Canceled || dialog.FilePaths.Count == 0 ? null : Path.GetFullPath(dialog.FilePaths[0]);
     }
 
     private static int CountLines(string text, int width) =>
