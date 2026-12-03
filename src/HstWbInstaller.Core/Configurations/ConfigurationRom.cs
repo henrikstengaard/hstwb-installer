@@ -3,11 +3,6 @@ using HstWbInstaller.Core.DataSets;
 namespace HstWbInstaller.Core.Configurations;
 
 /// <summary>
-/// Rom file to choose for a configuration.
-/// </summary>
-public record RomOption(string Name, string Path);
-
-/// <summary>
 /// Setting with the path of a rom file. Roms found in the data directories can be chosen, if they fit the hardware.
 /// </summary>
 public class ConfigurationRom
@@ -78,13 +73,16 @@ public class ConfigurationRom
             .Where(match => match.DataSet.Type == DataSetType.Rom)
             .SelectMany(match => match.Files)
             .Where(file => file is { MatchType: FileMatchType.Checksum, ScannedFile: not null })
-            .Select(file => (file.File, Option: new RomOption(file.File.DisplayName, file.ScannedFile!.Path)))
+            // a rom in an iso file is copied to a path with its checksum
+            .Where(file => file.ScannedFile is { ImagePath: null } or { Md5Checksum: not null })
+            .Select(file => (file.File, Option: RomOption.Create(file.File.DisplayName, file.ScannedFile!)))
             .ToList();
 
         // the same rom can be in several data sets and directories, so prefer the one in the configuration
         var options = roms
             .Where(rom => _isMatching(configuration, rom.File))
             .OrderByDescending(rom => IsCurrent(rom.Option))
+            .ThenBy(rom => rom.Option.ImageFile is not null)
             .DistinctBy(rom => rom.File.Id, StringComparer.OrdinalIgnoreCase)
             .Select(rom => rom.Option)
             .DistinctBy(option => option.Path, AppPaths.PathComparer)

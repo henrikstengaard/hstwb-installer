@@ -22,15 +22,15 @@ public class ConfigurationRomViewModel : ViewModelBase
     /// <param name="library">Roms found in the data directories.</param>
     /// <param name="file">Selects any other file, and removes it.</param>
     /// <param name="getConfiguration">Gets the open configuration.</param>
-    /// <param name="setPath">Sets the path in the configuration.</param>
+    /// <param name="select">Sets the rom in the configuration.</param>
     public ConfigurationRomViewModel(ConfigurationRom rom, DataLibrary library, ConfigurationFileViewModel file,
-        Func<AmigaConfiguration?> getConfiguration, Action<string?> setPath)
+        Func<AmigaConfiguration?> getConfiguration, Action<RomOption> select)
     {
         _rom = rom;
         _library = library;
         _getConfiguration = getConfiguration;
         File = file;
-        SelectCommand = ReactiveCommand.Create<int>(index => setPath(_roms[index].Path));
+        SelectCommand = ReactiveCommand.Create<int>(index => select(_roms[index]));
     }
 
     public ConfigurationFileViewModel File { get; }

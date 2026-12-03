@@ -80,7 +80,7 @@ public class DataTreeNode : TreeNode
         var children = new List<DataTreeNode> { CreateText($"{key}/result", GetResultText(file, match)) };
         if (match?.ScannedFile is { } scannedFile)
         {
-            children.Add(CreateText($"{key}/path", $"Found at: {scannedFile.Path}"));
+            children.Add(CreateText($"{key}/path", $"Found at: {scannedFile.DisplayPath}"));
         }
 
         children.AddRange(file.Filenames.Select((name, i) => CreateText($"{key}/filename/{i}", $"Filename: {name}")));

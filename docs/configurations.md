@@ -14,6 +14,7 @@ Configurations are not converted to the configuration of an emulator yet. That w
 | `ConfigurationRules` | What hardware fits together: defaults of each model, valid options, corrections and warnings. |
 | `ConfigurationChoices` | The settings with options to choose from, with the names shown to the user. Both UIs use them. |
 | `ConfigurationRom` | The rom files of the Kickstart, accelerator and graphics card, and which found roms fit. Both UIs use it. |
+| `RomOption` | A found rom to choose. Copies it, if it's inside an iso file. |
 | `ConfigurationFileType` | Types of files to select, with their file extensions. |
 | `ConfigurationStore` | Loads, saves, renames and deletes the files. |
 | `ConfigurationEditor` | The open configuration and if it has unsaved changes. Both UIs use it. |
@@ -100,6 +101,13 @@ The options are roms from data sets that are found in the data directories. See 
 - The rom must match by checksum, or by filename if the data set has no checksums for it. The rest of the data set can be missing, as only the rom is used.
 - A rom that is found more than once is only shown once.
 - The rom in the configuration is always an option, also when it isn't found or is for other hardware. It's kept when the model changes.
+
+Emulators can't read a rom inside an iso file. `RomOption.CopyFromImage` copies it when the user selects it, and the configuration has the path of the copy.
+
+- The copy is `HstWB Installer/roms/<MD5 of the file>/<filename>` in the local application data directory. The path is the same each time, so it's only copied once and the option is found again.
+- `rom.key` is copied to the same directory, if the rom is encrypted.
+- The rom isn't copied if it has changed since the scan.
+- Copies are not deleted with the configuration, as other configurations can use them.
 
 The Configuration view calls `DataLibrary.EnsureScannedAsync` when it's shown, and updates the options when `DataLibrary.Scanned` is raised.
 

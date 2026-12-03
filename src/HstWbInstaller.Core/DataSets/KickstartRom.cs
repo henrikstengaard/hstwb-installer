@@ -5,9 +5,17 @@ namespace HstWbInstaller.Core.DataSets;
 /// </summary>
 public static class KickstartRom
 {
+    public const string KeyFilename = "rom.key";
+
     private static ReadOnlySpan<byte> EncryptedHeader => "AMIROMTYPE1"u8;
 
     public static bool IsEncrypted(ReadOnlySpan<byte> bytes) => bytes.StartsWith(EncryptedHeader);
+
+    /// <summary>
+    /// Find rom.key in the files of a directory. The name can be in upper case, which matters on Linux.
+    /// </summary>
+    public static string? FindKey(IEnumerable<string> paths) => paths.FirstOrDefault(path =>
+        Path.GetFileName(path).Equals(KeyFilename, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Decrypt an encrypted rom with the bytes of rom.key.

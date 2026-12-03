@@ -33,6 +33,11 @@ public static class AppPaths
     public static string UserConfigurationsDirectory { get; } = Path.Combine(UserDirectory, "configurations");
 
     /// <summary>
+    /// Directory with roms that are copied from iso files, so emulators can read them.
+    /// </summary>
+    public static string UserRomsDirectory { get; } = Path.Combine(UserDirectory, "roms");
+
+    /// <summary>
     /// Compares paths the way the file system of the operating system does by default.
     /// </summary>
     internal static StringComparer PathComparer { get; } = OperatingSystem.IsLinux()

@@ -26,7 +26,7 @@ public class DataSetFileViewModel(DataSetFile file, DataSetFileMatch? match)
     };
 
     public string ResultText { get; } = GetResultText(file, match);
-    public string? FoundPath { get; } = match?.ScannedFile?.Path;
+    public string? FoundPath { get; } = match?.ScannedFile?.DisplayPath;
 
     private static string GetResultText(DataSetFile file, DataSetFileMatch? match) => match switch
     {
