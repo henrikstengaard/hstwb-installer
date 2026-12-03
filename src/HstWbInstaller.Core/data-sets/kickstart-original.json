@@ -1,7 +1,7 @@
 {
   "id": "kickstart-original",
   "title": "Kickstart Original",
-  "type": "kickstart",
+  "type": "rom",
   "description": "Kickstart roms dumped from original Amiga computers.",
   "files": [
     {

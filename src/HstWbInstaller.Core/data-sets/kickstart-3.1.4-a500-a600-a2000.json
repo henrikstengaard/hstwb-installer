@@ -1,7 +1,7 @@
 {
   "id": "kickstart-3.1.4-a500-a600-a2000",
   "title": "Kickstart 3.1.4 (A500, A600, A2000)",
-  "type": "kickstart",
+  "type": "rom",
   "description": "Kickstart 3.1.4 rom for Amiga 500, 600 and 2000 from Hyperion Entertainment.",
   "files": [
     {

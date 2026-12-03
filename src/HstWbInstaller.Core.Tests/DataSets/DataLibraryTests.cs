@@ -56,6 +56,33 @@ public sealed class DataLibraryTests : IDisposable
         Assert.Equal(2, result.Errors.Count);
     }
 
+    [Fact]
+    public async Task MatchesAreKeptFromTheLastCompletedScan()
+    {
+        _directory.Write("a", "data", "a.adf");
+        _directory.Write("""
+                         {
+                           "id": "a", "title": "A", "type": "amigaos",
+                           "files": [{ "id": "a", "filenames": ["a.adf"], "required": true }]
+                         }
+                         """, "data-sets", "a.json");
+        var library = CreateLibrary();
+        library.AddDirectories([_directory.GetPath("data")]);
+        var scans = 0;
+        library.Scanned += () => scans++;
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            library.ScanAsync(cancellationToken: new CancellationToken(true)));
+        Assert.Empty(library.Matches);
+        Assert.Equal(0, scans);
+
+        // a cancelled scan doesn't count, and the second call has nothing to do
+        await library.EnsureScannedAsync();
+        await library.EnsureScannedAsync();
+        Assert.Equal(DataSetStatus.Valid, Assert.Single(library.Matches).Status);
+        Assert.Equal(1, scans);
+    }
+
     private DataLibrary CreateLibrary() =>
         new(new SettingsStore(_directory.GetPath("settings.json")), [_directory.GetPath("data-sets")]);
 }

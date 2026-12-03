@@ -1,7 +1,7 @@
 {
   "id": "kickstart-3.1.4-a1200",
   "title": "Kickstart 3.1.4 (A1200)",
-  "type": "kickstart",
+  "type": "rom",
   "description": "Kickstart 3.1.4 rom for Amiga 1200 from Hyperion Entertainment.",
   "files": [
     {

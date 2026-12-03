@@ -1,5 +1,6 @@
 using System.Reactive;
 using HstWbInstaller.Core;
+using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
 using ReactiveUI;
 using ReactiveUI.Reactive;
@@ -8,24 +9,32 @@ namespace HstWbInstaller.Gui.ViewModels;
 
 public class MainWindowViewModel : ViewModelBase
 {
+    private const string ConfigurationPage = "Configuration";
+
+    private readonly IDialogs _dialogs;
     private readonly Action _exit;
+    private readonly ConfigurationViewModel _configuration;
     private readonly Dictionary<string, ViewModelBase> _pages;
     private ViewModelBase _currentPage;
     private bool _isSidebarExpanded = true;
     private string? _restartError;
 
-    /// <param name="dataLibrary">Directories and data sets for the data page.</param>
-    /// <param name="pickDirectories">Asks the user for directories.</param>
+    /// <param name="dataLibrary">Directories and data sets for the data page, and roms for the configuration page.</param>
+    /// <param name="configurationEditor">Configurations for the configuration page.</param>
+    /// <param name="dialogs">Dialogs of the window.</param>
     /// <param name="exit">Exits the application, after it's started again as administrator.</param>
-    public MainWindowViewModel(DataLibrary dataLibrary, Func<Task<IReadOnlyList<string>>> pickDirectories, Action exit)
+    public MainWindowViewModel(DataLibrary dataLibrary, ConfigurationEditor configurationEditor, IDialogs dialogs,
+        Action exit)
     {
+        _dialogs = dialogs;
         _exit = exit;
+        _configuration = new ConfigurationViewModel(configurationEditor, dataLibrary, dialogs);
 
         IReadOnlyList<NavItemViewModel> shortcuts =
         [
             new("Data", "Data", "fa-file",
-                "Set up Amiga OS and Kickstart rom sources and emulators."),
-            new("Configuration", "Configuration", "fa-tools",
+                "Set up Amiga OS and rom sources and emulators."),
+            new(ConfigurationPage, "Configuration", "fa-tools",
                 "Edit Amiga configurations for running in an emulator or installing packages."),
             new("Run", "Run", "fa-play",
                 "Run a configuration in an Amiga emulator."),
@@ -39,8 +48,8 @@ public class MainWindowViewModel : ViewModelBase
         _pages = new Dictionary<string, ViewModelBase>
         {
             ["Start"] = new StartViewModel(shortcuts, NavigateTo),
-            ["Data"] = new DataViewModel(dataLibrary, pickDirectories),
-            ["Configuration"] = new ConfigurationViewModel(),
+            ["Data"] = new DataViewModel(dataLibrary, dialogs),
+            [ConfigurationPage] = _configuration,
             ["Run"] = new RunViewModel(),
             ["Install"] = new InstallViewModel(),
             ["GuideMe"] = new GuideMeViewModel(),
@@ -98,6 +107,7 @@ public class MainWindowViewModel : ViewModelBase
 
         CurrentPage = viewModel;
         (viewModel as DataViewModel)?.OnShown();
+        (viewModel as ConfigurationViewModel)?.OnShown();
 
         foreach (var navItem in NavItems.Concat(FooterNavItems))
         {
@@ -105,9 +115,33 @@ public class MainWindowViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Ask to quit, or what to do with unsaved changes. Returns true, if the application can be closed.
+    /// </summary>
+    public async Task<bool> ConfirmQuitAsync() => _configuration.IsModified
+        ? await ConfirmUnsavedChangesAsync()
+        : await _dialogs.AskAsync("Quit", $"Do you want to quit {AppInfo.Name}?", "Quit", "Cancel") == 0;
+
+    private async Task<bool> ConfirmUnsavedChangesAsync()
+    {
+        if (!_configuration.IsModified)
+        {
+            return true;
+        }
+
+        // show the changes, and the error if they can't be saved
+        NavigateTo(ConfigurationPage);
+        return await _configuration.ConfirmUnsavedChangesAsync();
+    }
+
     private async Task RestartAsAdministratorAsync()
     {
         RestartError = null;
+
+        if (!await ConfirmUnsavedChangesAsync())
+        {
+            return;
+        }
 
         try
         {

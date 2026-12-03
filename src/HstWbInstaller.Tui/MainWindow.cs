@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using HstWbInstaller.Core;
+using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
 using HstWbInstaller.Tui.Views;
 using Terminal.Gui.ViewBase;
@@ -15,9 +16,11 @@ public class MainWindow : Window
     private static readonly string AdministratorName = OperatingSystem.IsWindows() ? "Administrator" : "root";
 
     private readonly PageView[] _pages;
+    private readonly ListView _menuList;
+    private readonly ConfigurationView _configurationView;
     private bool _isRestarting;
 
-    public MainWindow(DataLibrary dataLibrary)
+    public MainWindow(DataLibrary dataLibrary, ConfigurationEditor configurationEditor)
     {
         Title = Elevation.IsAdministrator ? $"{AppInfo.Name} ({AdministratorName})" : AppInfo.Name;
 
@@ -34,34 +37,31 @@ public class MainWindow : Window
             Height = Dim.Fill()
         };
 
-        var menuList = new ListView
+        _menuList = new ListView
         {
             Width = Dim.Fill(),
             Height = Dim.Fill()
         };
 
+        _configurationView = new ConfigurationView(configurationEditor, dataLibrary);
         PageView[] shortcuts =
         [
             new DataView(dataLibrary),
-            new ConfigurationView(),
+            _configurationView,
             new RunView(),
             new InstallView(),
             new GuideMeView()
         ];
-        var startView = new StartView(shortcuts, page =>
-        {
-            menuList.SetFocus();
-            menuList.SelectedItem = Array.IndexOf(_pages!, page);
-        });
+        var startView = new StartView(shortcuts, SelectPage);
         _pages = [startView, .. shortcuts, new AboutView()];
 
-        menuList.SetSource(new ObservableCollection<string>(_pages.Select(page => page.Title)));
-        menuList.ValueChanged += (_, e) => ShowPage(e.NewValue);
-        menu.Add(menuList);
+        _menuList.SetSource(new ObservableCollection<string>(_pages.Select(page => page.Title)));
+        _menuList.ValueChanged += (_, e) => ShowPage(e.NewValue);
+        menu.Add(_menuList);
 
         if (!Elevation.IsAdministrator)
         {
-            menuList.Height = Dim.Fill(1);
+            _menuList.Height = Dim.Fill(1);
 
             // short text without decorations to fit the width of the menu
             var restartButton = new Button
@@ -91,7 +91,7 @@ public class MainWindow : Window
 
         Add(menu, content);
 
-        menuList.SelectedItem = 0;
+        _menuList.SelectedItem = 0;
         ShowPage(0);
     }
 
@@ -111,8 +111,21 @@ public class MainWindow : Window
     }
 
     // last button is the default
-    private bool ConfirmQuit() =>
-        MessageBox.Query(App!, "Quit", $"Do you want to quit {AppInfo.Name}?", "_Cancel", "_Quit") == 1;
+    private bool ConfirmQuit() => _configurationView.IsModified
+        ? ConfirmUnsavedChanges()
+        : MessageBox.Query(App!, "Quit", $"Do you want to quit {AppInfo.Name}?", "_Cancel", "_Quit") == 1;
+
+    private bool ConfirmUnsavedChanges()
+    {
+        if (!_configurationView.IsModified)
+        {
+            return true;
+        }
+
+        // show the changes
+        SelectPage(_configurationView);
+        return _configurationView.ConfirmUnsavedChanges();
+    }
 
     private void RestartAsAdministrator()
     {
@@ -121,7 +134,8 @@ public class MainWindow : Window
             : $"Restart {AppInfo.Name} as root with sudo?";
 
         // last button is the default
-        if (MessageBox.Query(App!, AdministratorName, question, "_Cancel", "_Restart") != 1)
+        if (MessageBox.Query(App!, AdministratorName, question, "_Cancel", "_Restart") != 1 ||
+            !ConfirmUnsavedChanges())
         {
             return;
         }
@@ -147,6 +161,12 @@ public class MainWindow : Window
         {
             ShowRestartError(e.Message);
         }
+    }
+
+    private void SelectPage(PageView page)
+    {
+        _menuList.SetFocus();
+        _menuList.SelectedItem = Array.IndexOf(_pages, page);
     }
 
     private void ShowPage(int? index)

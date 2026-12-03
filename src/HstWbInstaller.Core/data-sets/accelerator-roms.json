@@ -1,0 +1,175 @@
+{
+  "id": "accelerator-roms",
+  "title": "Accelerator roms",
+  "type": "rom",
+  "description": "Roms of accelerators from phase 5. CyberStorm and Blizzard PPC roms are different on each board, so they are only found by filename.",
+  "files": [
+    {
+      "id": "accelerator-blizzard-1230-iv",
+      "name": "Blizzard 1230 IV Rom",
+      "boards": ["blizzard1230iv"],
+      "filenames": ["blizzard-1230-iv.rom"],
+      "md5": ["cca49fe3ad8a323193214d6a4d2604c1"],
+      "required": false
+    },
+    {
+      "id": "accelerator-blizzard-1260",
+      "name": "Blizzard 1240/1260 Rom",
+      "boards": ["blizzard1260"],
+      "filenames": ["blizzard-1240-1260.rom"],
+      "md5": ["8dfc0f578633dd96c301c8d9bde26eaa"],
+      "required": false
+    },
+    {
+      "id": "accelerator-blizzard-2060-7.25",
+      "name": "Blizzard 2060 (7.25) Rom",
+      "version": "7.25",
+      "boards": ["blizzard2060"],
+      "filenames": ["blizzard-2060-v7.25.rom"],
+      "md5": ["e793c052f9185f83379578c734442da8"],
+      "required": false
+    },
+    {
+      "id": "accelerator-blizzard-2060-8.2",
+      "name": "Blizzard 2060 (8.2) Rom",
+      "version": "8.2",
+      "boards": ["blizzard2060"],
+      "filenames": ["blizzard-2060-v8.2.rom"],
+      "md5": ["1f60fe21f7a4daa005db4b18eb8aa130"],
+      "required": false
+    },
+    {
+      "id": "accelerator-blizzard-2060-8.5",
+      "name": "Blizzard 2060 (8.5) Rom",
+      "version": "8.5",
+      "boards": ["blizzard2060"],
+      "filenames": ["blizzard-2060-v8.5.rom"],
+      "md5": ["3e81c33e836d6aca84e31dc07c0e5911"],
+      "required": false
+    },
+    {
+      "id": "accelerator-blizzard-ppc-68040-44.67",
+      "name": "Blizzard PPC 68040 (44.67) Rom",
+      "version": "44.67",
+      "boards": ["blizzardppc"],
+      "filenames": ["blizzardppc_040_44.67.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-blizzard-ppc-68040-44.69",
+      "name": "Blizzard PPC 68040 (44.69) Rom",
+      "version": "44.69",
+      "boards": ["blizzardppc"],
+      "filenames": ["blizzardppc_040_44.69.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-blizzard-ppc-68040-44.71",
+      "name": "Blizzard PPC 68040 (44.71) Rom",
+      "version": "44.71",
+      "boards": ["blizzardppc"],
+      "filenames": ["blizzardppc_040_44.71.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-blizzard-ppc-68040",
+      "name": "Blizzard PPC 68040 Rom",
+      "boards": ["blizzardppc"],
+      "filenames": ["blizzardppc_040.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-blizzard-ppc-68060-44.67",
+      "name": "Blizzard PPC 68060 (44.67) Rom",
+      "version": "44.67",
+      "boards": ["blizzardppc"],
+      "filenames": ["blizzardppc_060_44.67.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-blizzard-ppc-68060-44.69",
+      "name": "Blizzard PPC 68060 (44.69) Rom",
+      "version": "44.69",
+      "boards": ["blizzardppc"],
+      "filenames": ["blizzardppc_060_44.69.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-blizzard-ppc-68060-44.71",
+      "name": "Blizzard PPC 68060 (44.71) Rom",
+      "version": "44.71",
+      "boards": ["blizzardppc"],
+      "filenames": ["blizzardppc_060_44.71.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-blizzard-ppc-68060",
+      "name": "Blizzard PPC 68060 Rom",
+      "boards": ["blizzardppc"],
+      "filenames": ["blizzardppc_060.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-cyberstorm-mk3-44.67",
+      "name": "CyberStorm MK III (44.67) Rom",
+      "version": "44.67",
+      "boards": ["cyberstormmk3"],
+      "filenames": ["cyberstormmk3_44.67.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-cyberstorm-mk3-44.69",
+      "name": "CyberStorm MK III (44.69) Rom",
+      "version": "44.69",
+      "boards": ["cyberstormmk3"],
+      "filenames": ["cyberstormmk3_44.69.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-cyberstorm-mk3-44.71",
+      "name": "CyberStorm MK III (44.71) Rom",
+      "version": "44.71",
+      "boards": ["cyberstormmk3"],
+      "filenames": ["cyberstormmk3_44.71.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-cyberstorm-mk3",
+      "name": "CyberStorm MK III Rom",
+      "boards": ["cyberstormmk3"],
+      "filenames": ["cyberstormmk3.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-cyberstorm-ppc-44.67",
+      "name": "CyberStorm PPC (44.67) Rom",
+      "version": "44.67",
+      "boards": ["cyberstormppc"],
+      "filenames": ["cyberstormppc_44.67.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-cyberstorm-ppc-44.69",
+      "name": "CyberStorm PPC (44.69) Rom",
+      "version": "44.69",
+      "boards": ["cyberstormppc"],
+      "filenames": ["cyberstormppc_44.69.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-cyberstorm-ppc-44.71",
+      "name": "CyberStorm PPC (44.71) Rom",
+      "version": "44.71",
+      "boards": ["cyberstormppc"],
+      "filenames": ["cyberstormppc_44.71.rom"],
+      "required": false
+    },
+    {
+      "id": "accelerator-cyberstorm-ppc",
+      "name": "CyberStorm PPC Rom",
+      "boards": ["cyberstormppc"],
+      "filenames": ["cyberstormppc.rom"],
+      "required": false
+    }
+  ]
+}

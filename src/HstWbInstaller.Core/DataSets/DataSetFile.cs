@@ -18,7 +18,7 @@ public record DataSetFile
     public string Name { get; init; } = string.Empty;
 
     /// <summary>
-    /// Kickstart version of a rom, for example 3.1. Null for other files.
+    /// Version of a rom, for example 3.1. Null, if it isn't known and for other files.
     /// </summary>
     public string? Version { get; init; }
 
@@ -26,6 +26,12 @@ public record DataSetFile
     /// Amiga models a Kickstart rom is for, for example A1200. Empty for other files.
     /// </summary>
     public IReadOnlyList<string> Models { get; init; } = [];
+
+    /// <summary>
+    /// Accelerators or graphics cards a rom is for, with the same names as in configurations, for example picasso4.
+    /// Empty for other files.
+    /// </summary>
+    public IReadOnlyList<string> Boards { get; init; } = [];
 
     /// <summary>
     /// Filenames the file is known by. Has at least one.

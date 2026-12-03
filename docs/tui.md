@@ -11,6 +11,7 @@
 | `Views/PageView.cs` | Base class for main views. A `FrameView` with the title in the border and a word-wrapped description. Place page content below `DescriptionView`. |
 | `Views/StartView.cs` | Start page with a button and a description for each shortcut. |
 | `Views/DataView.cs` | Data page with directories and a tree of data sets. |
+| `Views/ConfigurationView.cs` | Configuration page with buttons and a list of settings. |
 | `Views/DataTreeNode.cs` | Nodes in the tree with their text and status. |
 | `Views/*View.cs` | Main views. |
 
@@ -20,7 +21,7 @@
 - The "Menu" `FrameView` is 20 columns wide and holds a `ListView` with the page titles.
 - When the `ListView` selection changes (`ValueChanged`), `ShowPage` makes the selected page visible and hides the others.
 - Start is selected on start. Its buttons select the page in the menu. `Tab` moves between the menu and the page. `Esc` quits.
-- `MainWindow` handles `IsRunningChanging` to ask before it quits. `Enter` quits and `Esc` cancels. It doesn't ask when restarting as administrator.
+- `MainWindow` handles `IsRunningChanging` to ask before it quits. `Enter` quits and `Esc` cancels. It doesn't ask when restarting as administrator. With unsaved changes in the configuration it shows the configuration page and asks to save or discard them instead.
 - The content area has `CanFocus` set. Without it, buttons and links on the pages can't get focus.
 - The menu and the pages set `TabStop` to `TabBehavior.TabStop`. A `FrameView` is a tab group by default, and `Tab` doesn't leave a tab group.
 - The start page fits an 80x24 terminal exactly, so its buttons have no shadow.
@@ -38,11 +39,21 @@ Terminal.Gui has no icons, so the menu shows text only.
 - The tree is built again after each scan and when the filter changes. `DataTreeNode.Key` is used to keep nodes expanded and selected.
 - The scan runs in the background. Its progress and result are shown with `App.Invoke`, which runs in the main loop.
 
+## Configuration page
+
+`ConfigurationView` shows the configuration that is open in `ConfigurationEditor` in Core. See [configurations.md](configurations.md).
+
+- The buttons open, create, copy, save and delete configurations. With unsaved changes, opening another one asks to save or discard them first.
+- The list has a row for each setting, so it fits an 80x24 terminal. `Enter` edits the selected one in a dialog.
+- The dialog of a rom has the roms from the last scan that fit, and then the actions to select another file or remove it.
+- Files are shown without their directory. The dialog of a file or disk shows the whole path.
+- `Update` creates the rows again after each change, as one setting can change others. The same row stays selected.
+
 ## Restart as administrator
 
 The bottom of the menu has a "Restart as admin" button, or "Restart as root" on macOS and Linux. It is hidden when the application already runs as administrator or root, and the window title then says so. The button works as in Hst Commander:
 
-- It asks first, with Restart and Cancel.
+- It asks first, with Restart and Cancel. It then asks what to do with unsaved changes in the configuration.
 - On Windows it shows the UAC prompt and quits when the new instance is started. The TUI stays open if the user declines.
 - On macOS and Linux `MainWindow` sets `IsSudoRequested` and stops. `Program.cs` then disposes the Terminal.Gui application to release the terminal, and calls `Elevation.RunWithSudo`. If `sudo` fails, the same `MainWindow` is run again in a new Terminal.Gui application and shows the error. The pages keep their state.
 

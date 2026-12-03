@@ -1,0 +1,17 @@
+{
+  "id": "graphics-card-roms",
+  "title": "Graphics card roms",
+  "type": "rom",
+  "description": "Roms of graphics cards.",
+  "files": [
+    {
+      "id": "graphics-card-picasso-iv-7.4",
+      "name": "Picasso IV (7.4) Rom",
+      "version": "7.4",
+      "boards": ["picasso4"],
+      "filenames": ["villagetronic-picasso-iv-74.rom", "picasso_iv_flash.rom"],
+      "md5": ["61bfbac58b9b7927b9d0c759258ce21d"],
+      "required": false
+    }
+  ]
+}

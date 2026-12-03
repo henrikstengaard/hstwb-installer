@@ -3,5 +3,9 @@ namespace HstWbInstaller.Core.DataSets;
 public enum DataSetType
 {
     AmigaOs,
-    Kickstart
+
+    /// <summary>
+    /// Kickstart, accelerator and graphics card roms.
+    /// </summary>
+    Rom
 }

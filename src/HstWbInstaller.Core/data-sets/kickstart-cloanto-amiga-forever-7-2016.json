@@ -1,7 +1,7 @@
 {
   "id": "kickstart-cloanto-amiga-forever-7-2016",
   "title": "Kickstart Cloanto Amiga Forever 7/2016",
-  "type": "kickstart",
+  "type": "rom",
   "description": "Encrypted Kickstart roms from Cloanto Amiga Forever 7 and 2016. They need rom.key in the same directory.",
   "files": [
     {

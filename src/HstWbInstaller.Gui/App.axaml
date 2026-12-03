@@ -76,6 +76,29 @@
           </ControlTemplate>
         </Setter>
       </ControlTheme>
+
+      <!-- Card with an icon and a title above a setting -->
+      <ControlTheme x:Key="{x:Type controls:SettingCard}" TargetType="controls:SettingCard">
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Classes="card" Padding="12">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
+                  <Panel Width="22">
+                    <ia:Icon Value="{TemplateBinding Icon}" FontSize="18"
+                             Foreground="{DynamicResource AppPrimaryBackgroundBrush}" />
+                  </Panel>
+                  <TextBlock Text="{TemplateBinding Title}" FontWeight="SemiBold" VerticalAlignment="Center"
+                             Foreground="{DynamicResource AppStrongForegroundBrush}" />
+                </StackPanel>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
+              </DockPanel>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
     </ResourceDictionary>
   </Application.Resources>
 
@@ -195,6 +218,9 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Foreground" Value="{DynamicResource AppSecondaryForegroundBrush}" />
       <Setter Property="Padding" Value="8" />
+    </Style>
+    <Style Selector="Button.icon:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
     </Style>
 
     <Style Selector="Button.data-set">

@@ -94,6 +94,7 @@ public static class DataSetLoader
             Check(file.Filenames.Count > 0 && !file.Filenames.Any(string.IsNullOrWhiteSpace),
                 $"File {i + 1} has no filenames or an empty filename.");
             Check(!file.Models.Any(string.IsNullOrWhiteSpace), $"File {i + 1} has an empty model.");
+            Check(!file.Boards.Any(string.IsNullOrWhiteSpace), $"File {i + 1} has an empty board.");
             Check(file.Md5Checksums.All(IsMd5), $"File {i + 1} has an MD5 checksum that isn't 32 hex characters.");
         }
 

@@ -31,7 +31,8 @@ Amiga OS and Kickstart roms are licensed and are never shipped with the project.
 | `docs/architecture.md` | Projects, dependencies, what goes where, main views and shared build settings. |
 | `docs/gui.md` | GUI structure, navigation, pages, styles and how to add a main view. |
 | `docs/tui.md` | TUI structure, navigation and how to add a main view. |
-| `docs/data-sets.md` | Data sets with Amiga OS and Kickstart rom files: json format, scan, match and settings. |
+| `docs/data-sets.md` | Data sets with Amiga OS and rom files: json format, scan, match and settings. |
+| `docs/configurations.md` | Amiga configurations: json format, rules for what hardware fits together, and files. |
 
 Maintain `docs` in the same change as the code:
 
@@ -54,7 +55,7 @@ HstWbInstaller.Gui ──┐
 HstWbInstaller.Tui ──┘
 ```
 
-The projects are at an early stage. Core has application info, restart as administrator, settings and data sets with Amiga OS and Kickstart rom files. The GUI and TUI have navigation between the main views (Start, Data, Configuration, Run, Install, Guide me and About). Start has shortcuts to the other views. Data scans directories for data sets. Configuration, Run, Install and Guide me only show a title and a short description for now.
+The projects are at an early stage. Core has application info, restart as administrator, settings, data sets with Amiga OS and rom files, and Amiga configurations. The GUI and TUI have navigation between the main views (Start, Data, Configuration, Run, Install, Guide me and About). Start has shortcuts to the other views. Data scans directories for data sets. Configuration edits Amiga configurations, which are not converted to emulator configurations yet. Run, Install and Guide me only show a title and a short description for now.
 
 Only the projects in `HstWbInstaller.sln` are part of the build. Other `HstWbInstaller.*` directories in `src` (for example `HstWbInstaller.Imager.*`, `HstWbInstaller.ConsoleApp`) only hold leftover `bin`/`obj` output from removed projects and are not tracked by git. Ignore them.
 

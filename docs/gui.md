@@ -17,16 +17,20 @@
 | Path | Description |
 |------|-------------|
 | `Program.cs` | Entry point. Registers the icon provider and ReactiveUI, and starts the application. |
-| `App.axaml` / `App.axaml.cs` | Fluent theme, light and dark color brushes, the `PageLayout` control theme and styles. Creates the main window with `MainWindowViewModel` and gives it an action to close the window without asking. |
+| `App.axaml` / `App.axaml.cs` | Fluent theme, light and dark color brushes, the `PageLayout` and `SettingCard` control themes and styles. Creates the main window with `MainWindowViewModel` and gives it the dialogs and an action to close the window without asking. |
 | `Controls/PageLayout.cs` | Page layout with a title, a description, scrollable content and an optional action bar. |
+| `Controls/SettingCard.cs` | Card with an icon and a title above a setting. |
+| `Controls/OptionComboBox.cs` | Combo box for options that change. |
 | `Controls/StatusIcon.cs` | Icon with the color of a status: valid, warning, error or none. |
 | `ViewModels/ViewModelBase.cs` | Base class for view models. |
+| `ViewModels/IDialogs.cs` | Dialogs for the view models: select directories or a file, and ask a question. `MainWindow` implements it. |
 | `ViewModels/NavItemViewModel.cs` | Sidebar item with page key, title, icon, description and active state. |
 | `ViewModels/MainWindowViewModel.cs` | Navigation items, page view models, the current page, the sidebar state and restart as administrator. |
 | `ViewModels/*ViewModel.cs` | View model for each main view. |
 | `ViewModels/DataSetViewModel.cs`, `ViewModels/DataSetFileViewModel.cs` | Data set on the data page, and a file in its details. |
+| `ViewModels/ConfigurationChoiceViewModel.cs`, `ViewModels/ConfigurationRomViewModel.cs`, `ViewModels/ConfigurationFileViewModel.cs`, `ViewModels/FloppyViewModel.cs`, `ViewModels/DiskViewModel.cs`, `ViewModels/CdRomViewModel.cs` | Settings on the configuration page. |
 | `Views/MainWindow.axaml` | Main window with the sidebar and the content area. |
-| `Views/QuitDialog.axaml` | Dialog asking to quit. |
+| `Views/ConfirmDialog.axaml` | Dialog asking a question, with a button for each answer. |
 | `Views/*View.axaml` | Main views. |
 
 ## Navigation
@@ -52,13 +56,13 @@ FontAwesome Free has no lighthouse icon, so Guide me uses `fa-life-ring`.
 
 ## Restart as administrator
 
-The sidebar shows "Restart as administrator" above About when the application doesn't run as administrator. `RestartAsAdministratorCommand` calls `Elevation.StartAsAdministratorAsync` in Core and exits when the new instance is started. Nothing happens if the user declines. If it fails, `RestartError` is shown above the page. See [architecture.md](architecture.md#restart-as-administrator).
+The sidebar shows "Restart as administrator" above About when the application doesn't run as administrator. `RestartAsAdministratorCommand` first asks what to do with unsaved changes in the configuration. It then calls `Elevation.StartAsAdministratorAsync` in Core and exits when the new instance is started. Nothing happens if the user declines. If it fails, `RestartError` is shown above the page. See [architecture.md](architecture.md#restart-as-administrator).
 
 When running as administrator, the item is hidden and the window title ends with "(Administrator)".
 
 ## Quit
 
-`MainWindow.OnClosing` cancels closing and shows `QuitDialog`. The window is closed again when the user confirms. It doesn't ask when the operating system shuts down or when restarting as administrator, which uses `CloseWithoutConfirm`.
+`MainWindow.OnClosing` cancels closing and calls `MainWindowViewModel.ConfirmQuitAsync`, which asks to quit. With unsaved changes it shows the configuration page and asks to save or discard them instead. The window is closed again when the user confirms. It doesn't ask when the operating system shuts down or when restarting as administrator, which uses `CloseWithoutConfirm`.
 
 ## Pages
 
@@ -70,9 +74,37 @@ Each main view is a `UserControl` with a `PageLayout` as its root. Set `Title` a
 
 - It scans the first time the page is shown, when directories are added or removed, and with the Scan button. `MainWindowViewModel.NavigateTo` calls `OnShown`.
 - A new scan cancels the current one. The sets from the last complete scan are kept when a scan is cancelled.
-- `MainWindow.PickDirectoriesAsync` shows the folder picker. The view model gets it as a function, so it doesn't depend on the window.
+- `IDialogs.PickDirectoriesAsync` shows the folder picker.
 - The view models of the data sets are created again after each scan. Expanded sets are kept by id.
 - `DataSetViewModel.Files` is empty when the set is collapsed, so controls are only created for files that are shown.
+
+## Configuration page
+
+`ConfigurationViewModel` shows the configuration that is open in `ConfigurationEditor` in Core. See [configurations.md](configurations.md).
+
+- The list at the top has the saved configurations. Selecting one opens it. `OnShown` reads the list again.
+- With unsaved changes, opening another configuration, New and Duplicate ask to save or discard them first.
+- The view models of the settings have no state of their own. After each change, `RefreshSettings` updates all of them, as one setting can change others.
+- Use `OptionComboBox` for options that change, and not a two-way binding of the selection in a `ComboBox`. The combo box changes its selection when the items are replaced, and the binding can then skip the next change by the user. It also scrolls the page with the mouse wheel instead of changing the option.
+
+A rom is a combo box with the roms from the last scan that fit, and a button to select another file. See [configurations.md](configurations.md#roms). The page starts a scan when it's shown, if there hasn't been one.
+
+Each type of setting is a `SettingCard` with an icon:
+
+| Setting | Icon |
+|---------|------|
+| Model | `fa-computer` |
+| Kickstart rom | `fa-power-off` |
+| CPU | `fa-microchip` |
+| FPU | `fa-calculator` |
+| JIT | `fa-bolt` |
+| CPU speed | `fa-gauge-high` |
+| RAM | `fa-memory` |
+| Accelerator | `fa-rocket` |
+| Graphics card | `fa-display` |
+| Floppies | `fa-floppy-disk` |
+| Disks | `fa-hard-drive` |
+| CD-ROMs | `fa-compact-disc` |
 
 ## Styles and colors
 

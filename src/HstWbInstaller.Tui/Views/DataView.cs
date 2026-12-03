@@ -29,7 +29,7 @@ public class DataView : PageView
     private CancellationTokenSource? _scanCancellation;
     private bool _isScanStarted;
 
-    public DataView(DataLibrary library) : base("Data", "Set up Amiga OS and Kickstart rom sources and emulators.")
+    public DataView(DataLibrary library) : base("Data", "Set up Amiga OS and rom sources and emulators.")
     {
         _library = library;
         _settingsError = library.SettingsError;
