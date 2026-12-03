@@ -24,7 +24,11 @@ public enum ChecksumState
 /// Lower case hex MD5 checksum, of the decrypted rom if it's an encrypted Kickstart rom. Null, if it isn't known.
 /// </param>
 /// <param name="ChecksumState">Tells why the checksum isn't known.</param>
-public record ScannedFile(string Path, string? Md5Checksum, ChecksumState ChecksumState = ChecksumState.Calculated);
+/// <param name="EncryptedMd5Checksum">
+/// Lower case hex MD5 checksum of the file itself, if it's an encrypted Kickstart rom that is decrypted. Otherwise null.
+/// </param>
+public record ScannedFile(string Path, string? Md5Checksum, ChecksumState ChecksumState = ChecksumState.Calculated,
+    string? EncryptedMd5Checksum = null);
 
 /// <summary>
 /// Files found in the data directories, and the directories and files that could not be read.
