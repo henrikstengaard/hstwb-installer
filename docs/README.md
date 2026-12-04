@@ -10,5 +10,6 @@ These documents describe how the C# rewrite in [`src`](../src/README.md) is buil
 | [data-sets.md](data-sets.md) | Data sets with Amiga OS and rom files: json format, scan, match and settings. |
 | [configurations.md](configurations.md) | Amiga configurations: json format, rules for what hardware fits together, and files. |
 | [emulators.md](emulators.md) | Find and run WinUAE and FS-UAE, and convert configurations to them: options, disks and what isn't supported. |
+| [install-scripts.md](install-scripts.md) | Install scripts in JavaScript: files, functions, how to write them and convert AmigaDOS scripts, and install to a disk image. |
 
 Keep these documents up to date. Update them in the same change as the code they describe.

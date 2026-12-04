@@ -118,6 +118,22 @@ Each type of setting is a `SettingCard` with an icon:
 | Configuration | `fa-computer` |
 | Emulator | `fa-gamepad` |
 
+## Install page
+
+`InstallViewModel` shows the script, options, configuration and disk that are selected in `Installer` in Core. See [install-scripts.md](install-scripts.md#install).
+
+- `OnShown` reads the scripts, the saved configurations and the disk again. It also scans for data sets, if it isn't done.
+- What prevents installing and the warnings are shown below the settings. Install is disabled until there is nothing that prevents it.
+- The settings are disabled and Install is replaced with Cancel while installing. The log is shown at the top until something else is selected or the page is shown again.
+- `ConfirmStopAsync` asks to stop the installation when quitting and restarting as administrator. It waits until the disk is closed.
+
+| Setting | Icon |
+|---------|------|
+| Log | `fa-list-ul` |
+| Install | `fa-download` |
+| Configuration | `fa-computer` |
+| Disk | `fa-hard-drive` |
+
 ## Styles and colors
 
 `App.axaml` defines brushes for the `Dark` and `Light` theme variants. The theme follows the operating system. Use the `App*Brush` resources with `DynamicResource` instead of hard-coded colors. Add a new brush to both variants.

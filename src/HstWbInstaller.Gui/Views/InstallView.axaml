@@ -6,5 +6,65 @@
              x:DataType="vm:InstallViewModel">
 
   <controls:PageLayout Title="Install"
-                       Description="Install Amiga OS or packages to a configuration." />
+                       Description="Install Amiga OS or packages to a configuration.">
+    <controls:PageLayout.Actions>
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Margin="16,0,0,0" Content="Install" Classes="accent"
+                Command="{Binding InstallCommand}" IsVisible="{Binding !IsInstalling}" />
+        <Button DockPanel.Dock="Right" Margin="16,0,0,0" Content="Cancel"
+                Command="{Binding CancelCommand}" IsVisible="{Binding IsInstalling}" />
+        <TextBlock Classes="status" Text="{Binding StatusText}" ToolTip.Tip="{Binding StatusText}" />
+      </DockPanel>
+    </controls:PageLayout.Actions>
+
+    <StackPanel Spacing="8">
+      <Border Classes="warning"
+              IsVisible="{Binding ErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <TextBlock Text="{Binding ErrorText}" />
+      </Border>
+
+      <controls:SettingCard Icon="fa-solid fa-list-ul" Title="Log"
+                            IsVisible="{Binding LogText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <TextBlock Classes="detail" Text="{Binding LogText}" />
+      </controls:SettingCard>
+
+      <controls:SettingCard Icon="fa-solid fa-download" Title="Install" IsEnabled="{Binding !IsInstalling}">
+        <StackPanel Spacing="8">
+          <controls:OptionComboBox Options="{Binding Scripts}" SelectCommand="{Binding SelectScriptCommand}"
+                                   HorizontalAlignment="Stretch" AutomationProperties.Name="Install" />
+          <TextBlock Classes="detail" Text="{Binding ScriptDescription}"
+                     IsVisible="{Binding ScriptDescription, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <ItemsControl ItemsSource="{Binding Options}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:InstallOptionViewModel">
+                <StackPanel Spacing="4" Margin="0,0,0,8">
+                  <TextBlock Text="{Binding Title}" />
+                  <controls:OptionComboBox Options="{Binding Choices}" SelectCommand="{Binding SelectCommand}"
+                                           HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Title}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </controls:SettingCard>
+
+      <controls:SettingCard Icon="fa-solid fa-computer" Title="Configuration" IsEnabled="{Binding !IsInstalling}">
+        <controls:OptionComboBox Options="{Binding Configurations}"
+                                 SelectCommand="{Binding SelectConfigurationCommand}"
+                                 IsEnabled="{Binding HasConfigurations}" PlaceholderText="No saved configurations"
+                                 HorizontalAlignment="Stretch" AutomationProperties.Name="Configuration" />
+      </controls:SettingCard>
+
+      <controls:SettingCard Icon="fa-solid fa-hard-drive" Title="Disk" IsEnabled="{Binding !IsInstalling}">
+        <controls:OptionComboBox Options="{Binding Disks}" SelectCommand="{Binding SelectDiskCommand}"
+                                 IsEnabled="{Binding HasDisks}" PlaceholderText="No hard disk images"
+                                 HorizontalAlignment="Stretch" AutomationProperties.Name="Disk" />
+      </controls:SettingCard>
+
+      <Border Classes="warning"
+              IsVisible="{Binding WarningText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <TextBlock Text="{Binding WarningText}" />
+      </Border>
+    </StackPanel>
+  </controls:PageLayout>
 </UserControl>

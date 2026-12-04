@@ -3,6 +3,7 @@ using HstWbInstaller.Core;
 using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
 using HstWbInstaller.Core.Emulators;
+using HstWbInstaller.Core.Installation;
 using ReactiveUI;
 using ReactiveUI.Reactive;
 
@@ -15,6 +16,7 @@ public class MainWindowViewModel : ViewModelBase
     private readonly IDialogs _dialogs;
     private readonly Action _exit;
     private readonly ConfigurationViewModel _configuration;
+    private readonly InstallViewModel _install;
     private readonly Dictionary<string, ViewModelBase> _pages;
     private ViewModelBase _currentPage;
     private bool _isSidebarExpanded = true;
@@ -23,14 +25,16 @@ public class MainWindowViewModel : ViewModelBase
     /// <param name="dataLibrary">Directories and data sets for the data page, and roms for the configuration page.</param>
     /// <param name="configurationEditor">Configurations for the configuration page.</param>
     /// <param name="configurationRunner">Configurations and emulators for the run page.</param>
+    /// <param name="installer">What to install and where for the install page.</param>
     /// <param name="dialogs">Dialogs of the window.</param>
     /// <param name="exit">Exits the application, after it's started again as administrator.</param>
     public MainWindowViewModel(DataLibrary dataLibrary, ConfigurationEditor configurationEditor,
-        ConfigurationRunner configurationRunner, IDialogs dialogs, Action exit)
+        ConfigurationRunner configurationRunner, Installer installer, IDialogs dialogs, Action exit)
     {
         _dialogs = dialogs;
         _exit = exit;
         _configuration = new ConfigurationViewModel(configurationEditor, dataLibrary, dialogs);
+        _install = new InstallViewModel(installer, dataLibrary, dialogs);
 
         IReadOnlyList<NavItemViewModel> shortcuts =
         [
@@ -53,7 +57,7 @@ public class MainWindowViewModel : ViewModelBase
             ["Data"] = new DataViewModel(dataLibrary, dialogs),
             [ConfigurationPage] = _configuration,
             ["Run"] = new RunViewModel(configurationRunner, configurationEditor, dialogs),
-            ["Install"] = new InstallViewModel(),
+            ["Install"] = _install,
             ["GuideMe"] = new GuideMeViewModel(),
             ["About"] = new AboutViewModel()
         };
@@ -111,6 +115,7 @@ public class MainWindowViewModel : ViewModelBase
         (viewModel as DataViewModel)?.OnShown();
         (viewModel as ConfigurationViewModel)?.OnShown();
         (viewModel as RunViewModel)?.OnShown();
+        (viewModel as InstallViewModel)?.OnShown();
 
         foreach (var navItem in NavItems.Concat(FooterNavItems))
         {
@@ -119,10 +124,10 @@ public class MainWindowViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Ask to quit, or what to do with unsaved changes. Returns true, if the application can be closed.
+    /// Ask to quit, or what to do with unsaved changes and an installation that isn't done. Returns true, if the application can be closed.
     /// </summary>
-    public async Task<bool> ConfirmQuitAsync() => _configuration.IsModified
-        ? await ConfirmUnsavedChangesAsync()
+    public async Task<bool> ConfirmQuitAsync() => _configuration.IsModified || _install.IsInstalling
+        ? await ConfirmUnsavedChangesAsync() && await _install.ConfirmStopAsync()
         : await _dialogs.AskAsync("Quit", $"Do you want to quit {AppInfo.Name}?", "Quit", "Cancel") == 0;
 
     private async Task<bool> ConfirmUnsavedChangesAsync()
@@ -141,7 +146,7 @@ public class MainWindowViewModel : ViewModelBase
     {
         RestartError = null;
 
-        if (!await ConfirmUnsavedChangesAsync())
+        if (!await ConfirmUnsavedChangesAsync() || !await _install.ConfirmStopAsync())
         {
             return;
         }

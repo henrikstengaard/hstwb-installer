@@ -12,6 +12,7 @@ See [docs/architecture.md](../../docs/architecture.md) for the rules on what bel
 - Scan directories and iso files for data sets with Amiga OS and rom files. See [docs/data-sets.md](../../docs/data-sets.md).
 - Load, edit and save Amiga configurations. See [docs/configurations.md](../../docs/configurations.md).
 - Find WinUAE and FS-UAE, and run configurations in them. See [docs/emulators.md](../../docs/emulators.md).
+- Install Amiga OS to disk images with install scripts. See [docs/install-scripts.md](../../docs/install-scripts.md).
 
 ## Planned responsibilities
 

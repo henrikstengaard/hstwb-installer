@@ -38,7 +38,7 @@ The GUI and TUI have the same main views:
 | Guide me | Guide the user through setup of Amiga OS and packages with a series of questions. |
 | About | Version, description and links. |
 
-Data scans directories, and iso files in them, for Amiga OS and rom files, see [data-sets.md](data-sets.md). Configuration edits Amiga configurations, see [configurations.md](configurations.md). Run finds the installed emulators and runs configurations in them, see [emulators.md](emulators.md). Install and Guide me only show a title and a short description for now.
+Data scans directories, and iso files in them, for Amiga OS and rom files, see [data-sets.md](data-sets.md). Configuration edits Amiga configurations, see [configurations.md](configurations.md). Run finds the installed emulators and runs configurations in them, see [emulators.md](emulators.md). Install installs Amiga OS to a disk image with scripts, see [install-scripts.md](install-scripts.md). Guide me only shows a title and a short description for now.
 
 ## Application info
 
@@ -46,7 +46,7 @@ Data scans directories, and iso files in them, for Amiga OS and rom files, see [
 
 ## Settings
 
-`SettingsStore` in Core loads and saves `AppSettings` as json. There is one store for the application. Use `Current` to read the settings and `Update` to change some of them, so the others are kept. `AppPaths` has the paths of the settings, data sets, configurations, copied roms and the files written for emulators. See [data-sets.md](data-sets.md#settings).
+`SettingsStore` in Core loads and saves `AppSettings` as json. There is one store for the application. Use `Current` to read the settings and `Update` to change some of them, so the others are kept. `AppPaths` has the paths of the settings, data sets, install scripts, configurations, copied roms and the files written for emulators. See [data-sets.md](data-sets.md#settings).
 
 ## Restart as administrator
 

@@ -47,6 +47,11 @@ public class DataLibrary
     public IReadOnlyList<DataSetMatch> Matches { get; private set; } = [];
 
     /// <summary>
+    /// True, when a scan has completed.
+    /// </summary>
+    public bool IsScanned => _lastScan > 0;
+
+    /// <summary>
     /// Raised when <see cref="Matches"/> has changed. It can be on any thread.
     /// </summary>
     public event Action? Scanned;

@@ -2,6 +2,7 @@ using HstWbInstaller.Core;
 using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
 using HstWbInstaller.Core.Emulators;
+using HstWbInstaller.Core.Installation;
 using HstWbInstaller.Core.Settings;
 using Terminal.Gui.App;
 
@@ -13,8 +14,10 @@ internal static class Program
     {
         var settingsStore = new SettingsStore(AppPaths.SettingsFile);
         var configurationEditor = new ConfigurationEditor();
-        using var mainWindow = new MainWindow(new DataLibrary(settingsStore), configurationEditor,
-            new ConfigurationRunner(settingsStore, configurationEditor));
+        var dataLibrary = new DataLibrary(settingsStore);
+        var configurationRunner = new ConfigurationRunner(settingsStore, configurationEditor);
+        using var mainWindow = new MainWindow(dataLibrary, configurationEditor, configurationRunner,
+            new Installer(settingsStore, configurationEditor, dataLibrary, configurationRunner));
         string? restartError = null;
 
         while (true)
