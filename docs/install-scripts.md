@@ -172,7 +172,7 @@ The scripts in `amiga` are the reference. `amiga-os-3.1/install.js` is converted
 
 The selected configuration is `installConfiguration` in `settings.json`.
 
-All partitions on a disk image share one opened file in `AmigaVolumes`. It must not be closed before all of them are written. `VolumeFactory` in Hst Imager closes it with the first partition, so it's only used for adf files, archives and directories.
+All partitions on a disk image share one opened file in `AmigaVolumes`. `VolumeFactory` in Hst Imager opens it, and closes it when all of them are written. This needs `Hst.Imager.Core` 2.0.734 or later, as earlier versions close it with the first partition.
 
 ## Tests
 
