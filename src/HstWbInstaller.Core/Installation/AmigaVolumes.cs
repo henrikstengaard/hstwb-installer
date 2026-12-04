@@ -43,10 +43,6 @@ public sealed class AmigaVolumes : IDisposable
     private readonly VolumeFactory _volumeFactory;
     private readonly Dictionary<string, MountedVolume> _volumes = new(StringComparer.OrdinalIgnoreCase);
 
-    // partitions are on a disk that is only opened once, and can't be closed before all of them are written
-    private readonly Dictionary<string, Media> _disks = [];
-    private readonly Dictionary<(string Path, int Number), AmigaVolume> _partitions = [];
-
     private readonly Lazy<DirectoryInfo> _temporaryDirectory =
         new(() => Directory.CreateTempSubdirectory("hstwb-installer-"));
 
@@ -62,19 +58,10 @@ public sealed class AmigaVolumes : IDisposable
     {
         try
         {
-            foreach (var partition in _partitions.Values)
-            {
-                partition.Dispose();
-            }
+            _volumeFactory.Dispose();
         }
         finally
         {
-            foreach (var disk in _disks.Values)
-            {
-                disk.Dispose();
-            }
-
-            _volumeFactory.Dispose();
             _commandHelper.Dispose();
             _cache.Dispose();
             if (_temporaryDirectory.IsValueCreated)
@@ -95,24 +82,16 @@ public sealed class AmigaVolumes : IDisposable
     /// <param name="isReadOnly">True, if it can't be changed. It's the same for all partitions on a disk image.</param>
     public async Task MountPartitionAsync(string name, string path, int number, bool isReadOnly)
     {
-        path = Path.GetFullPath(path);
-        if (!_disks.TryGetValue(path, out var disk))
+        // the same volume is returned, if the partition is already mounted with another name
+        var (volume, root) = Check(await _volumeFactory.Open(
+            Path.Combine(Path.GetFullPath(path), "rdb", number.ToString()),
+            isReadOnly ? VolumeAccess.Read : VolumeAccess.Write));
+        if (volume is not AmigaVolume)
         {
-            disk = Check(isReadOnly
-                ? await _commandHelper.GetReadableFileMedia(path)
-                : await _commandHelper.GetWritableFileMedia(path));
-            _disks.Add(path, disk);
+            throw new IOException($"'{path}' isn't a disk image with Amiga partitions.");
         }
 
-        // a partition can have more than one name
-        if (!_partitions.TryGetValue((path, number), out var partition))
-        {
-            var (_, fileSystem) = Check(await new VolumeMounter().MountRdbFileSystemVolume(disk, number.ToString()));
-            partition = new AmigaVolume(disk, PartitionTableType.RigidDiskBlock, number, fileSystem, ownsMedia: false);
-            _partitions.Add((path, number), partition);
-        }
-
-        AddVolume(name, new MountedVolume(partition, [], isReadOnly, false));
+        AddVolume(name, new MountedVolume(volume, root, isReadOnly, false));
     }
 
     /// <summary>
