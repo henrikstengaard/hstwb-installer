@@ -13,6 +13,7 @@
 | `Views/DataView.cs` | Data page with directories and a tree of data sets. |
 | `Views/ConfigurationView.cs` | Configuration page with buttons and a list of settings. |
 | `Views/RunView.cs` | Run page with the configuration and emulator to run. |
+| `Views/InstallView.cs` | Install page with what to install and the disk to install it to. |
 | `Views/DataTreeNode.cs` | Nodes in the tree with their text and status. |
 | `Views/*View.cs` | Main views. |
 
@@ -56,6 +57,15 @@ Terminal.Gui has no icons, so the menu shows text only.
 
 - The list has a row for the configuration and one for the emulator. `Enter` selects another one in a dialog.
 - Warnings are below the Run button. The status at the bottom tells if the emulator is running or has exited.
+
+## Install page
+
+`InstallView` shows the script, options, configuration and disk that are selected in `Installer` in Core. See [install-scripts.md](install-scripts.md#install).
+
+- The list has a row for each setting, and then one for each option of the script. `Enter` selects another value in a dialog.
+- What prevents installing and the warnings are below the Install button. The log replaces them while installing, and shows the last lines that fit.
+- The button cancels while installing.
+- `ConfirmStop` asks to stop the installation when quitting and restarting as administrator. It blocks until the disk is closed.
 
 ## Restart as administrator
 

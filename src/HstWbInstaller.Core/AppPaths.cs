@@ -6,6 +6,7 @@ namespace HstWbInstaller.Core;
 public static class AppPaths
 {
     private const string DataSetsDirectoryName = "data-sets";
+    private const string InstallScriptsDirectoryName = "install-scripts";
 
     /// <summary>
     /// Directory with settings and data of the current user. It may not exist.
@@ -26,6 +27,18 @@ public static class AppPaths
     /// Directory with the user's own data sets.
     /// </summary>
     public static string UserDataSetsDirectory { get; } = Path.Combine(UserDirectory, DataSetsDirectoryName);
+
+    /// <summary>
+    /// Directory with the install scripts that come with the application.
+    /// </summary>
+    public static string InstallScriptsDirectory { get; } =
+        Path.Combine(AppContext.BaseDirectory, InstallScriptsDirectoryName);
+
+    /// <summary>
+    /// Directory with the user's own install scripts.
+    /// </summary>
+    public static string UserInstallScriptsDirectory { get; } =
+        Path.Combine(UserDirectory, InstallScriptsDirectoryName);
 
     /// <summary>
     /// Directory with the user's Amiga configurations.

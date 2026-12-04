@@ -62,6 +62,11 @@ public class ConfigurationRunner
     /// </summary>
     public bool IsRunning { get; private set; }
 
+    /// <summary>
+    /// True, while the installer writes to the disks of a configuration. They can't be used by an emulator then.
+    /// </summary>
+    public bool IsInstalling { get; internal set; }
+
     public bool CanRun => ConfigurationName is not null && Emulator is not null && !IsRunning;
 
     /// <summary>
@@ -155,12 +160,19 @@ public class ConfigurationRunner
     /// The emulator keeps running, if the application exits first.
     /// </summary>
     /// <returns>Exit code of the emulator.</returns>
-    /// <exception cref="IOException">The configuration can't be converted or the emulator can't be started.</exception>
+    /// <exception cref="IOException">
+    /// The configuration can't be converted, the emulator can't be started, or the installer is using the disks.
+    /// </exception>
     public async Task<int> RunAsync()
     {
         if (!CanRun)
         {
             throw new InvalidOperationException("There is nothing to run, or an emulator is already running.");
+        }
+
+        if (IsInstalling)
+        {
+            throw new IOException("Wait until the installation is done, as it uses the disks.");
         }
 
         IsRunning = true;

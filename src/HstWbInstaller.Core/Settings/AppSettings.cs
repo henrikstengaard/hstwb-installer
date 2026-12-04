@@ -19,4 +19,9 @@ public record AppSettings
     /// Name of the configuration to run. Null, if it isn't selected.
     /// </summary>
     public string? RunConfiguration { get; init; }
+
+    /// <summary>
+    /// Name of the configuration to install to. Null, if it isn't selected.
+    /// </summary>
+    public string? InstallConfiguration { get; init; }
 }

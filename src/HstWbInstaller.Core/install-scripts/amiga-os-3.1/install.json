@@ -1,0 +1,16 @@
+{
+  "id": "amiga-os-3.1",
+  "title": "Amiga OS 3.1",
+  "description": "Installs Amiga OS 3.1 from adf files, with 680x0 libraries for accelerators.",
+  "dataSet": "amiga-os-3.1",
+  "options": [
+    {
+      "id": "video",
+      "title": "Video",
+      "choices": [
+        { "id": "pal", "title": "PAL 640 x 256" },
+        { "id": "ntsc", "title": "NTSC 640 x 200" }
+      ]
+    }
+  ]
+}

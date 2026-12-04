@@ -4,6 +4,9 @@
 # unix forced line-endings
 /amiga/* text eol=lf
 
+# files copied to amiga disks as they are
+/src/HstWbInstaller.Core/install-scripts/*/files/** -text
+
 # archives
 *.lha binary
 *.lzx binary

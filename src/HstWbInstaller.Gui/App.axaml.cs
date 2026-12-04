@@ -5,6 +5,7 @@ using HstWbInstaller.Core;
 using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
 using HstWbInstaller.Core.Emulators;
+using HstWbInstaller.Core.Installation;
 using HstWbInstaller.Core.Settings;
 using HstWbInstaller.Gui.ViewModels;
 using HstWbInstaller.Gui.Views;
@@ -25,9 +26,11 @@ public partial class App : Application
             var mainWindow = new MainWindow();
             var settingsStore = new SettingsStore(AppPaths.SettingsFile);
             var configurationEditor = new ConfigurationEditor();
-            mainWindow.DataContext = new MainWindowViewModel(new DataLibrary(settingsStore), configurationEditor,
-                new ConfigurationRunner(settingsStore, configurationEditor), mainWindow,
-                mainWindow.CloseWithoutConfirm);
+            var dataLibrary = new DataLibrary(settingsStore);
+            var configurationRunner = new ConfigurationRunner(settingsStore, configurationEditor);
+            var installer = new Installer(settingsStore, configurationEditor, dataLibrary, configurationRunner);
+            mainWindow.DataContext = new MainWindowViewModel(dataLibrary, configurationEditor, configurationRunner,
+                installer, mainWindow, mainWindow.CloseWithoutConfirm);
             desktop.MainWindow = mainWindow;
         }
 

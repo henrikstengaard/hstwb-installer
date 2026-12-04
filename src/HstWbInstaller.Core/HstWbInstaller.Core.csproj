@@ -6,11 +6,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Hst.Amiga" Version="1.0.297" />
+    <PackageReference Include="Hst.Amiga.Vm" Version="1.0.297" />
+    <PackageReference Include="Hst.Imager.Core" Version="2.0.733" />
+    <PackageReference Include="Jint" Version="4.18.2" />
     <PackageReference Include="LTRData.DiscUtils.Iso9660" Version="1.0.91" />
   </ItemGroup>
 
   <ItemGroup>
     <None Update="data-sets\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="install-scripts\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

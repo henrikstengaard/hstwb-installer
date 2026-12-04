@@ -1,5 +1,298 @@
+using System.Collections.ObjectModel;
+using HstWbInstaller.Core.DataSets;
+using HstWbInstaller.Core.Installation;
+using Terminal.Gui.ViewBase;
+using Terminal.Gui.Views;
+
 namespace HstWbInstaller.Tui.Views;
 
-public class InstallView() : PageView(
-    "Install",
-    "Install Amiga OS or packages to a configuration.");
+/// <summary>
+/// What to install and the disk to install it to.
+/// </summary>
+public class InstallView : PageView
+{
+    private readonly Installer _installer;
+    private readonly DataLibrary _library;
+    private readonly ListView _settingList;
+    private readonly View _messageView;
+    private readonly Button _installButton;
+    private readonly Label _statusLabel;
+    private readonly List<string> _log = [];
+
+    private string? _refreshError;
+
+    public InstallView(Installer installer, DataLibrary library) : base(
+        "Install",
+        "Install Amiga OS or packages to a configuration.")
+    {
+        _installer = installer;
+        _library = library;
+
+        _settingList = new ListView
+        {
+            Y = Pos.Bottom(DescriptionView) + 1,
+            Width = Dim.Fill(),
+            Height = 3
+        };
+        _settingList.Accepting += (_, e) =>
+        {
+            e.Handled = true;
+            SelectSetting(_settingList.SelectedItem ?? 0);
+        };
+
+        _installButton = new Button
+        {
+            Text = "_Install",
+            Y = Pos.Bottom(_settingList) + 1,
+            ShadowStyle = null
+        };
+        _installButton.Accepting += (_, e) =>
+        {
+            e.Handled = true;
+            if (_installer.IsInstalling)
+            {
+                _ = _installer.StopAsync();
+            }
+            else
+            {
+                Install();
+            }
+        };
+
+        _messageView = new View
+        {
+            Y = Pos.Bottom(_installButton) + 1,
+            Width = Dim.Fill(),
+            Height = Dim.Fill(1)
+        };
+        _messageView.TextFormatter.WordWrap = true;
+
+        _statusLabel = new Label
+        {
+            Y = Pos.AnchorEnd(1),
+            Width = Dim.Fill(),
+            Height = 1
+        };
+
+        Add(_settingList, _installButton, _messageView, _statusLabel);
+
+        // scripts, configurations and the disk can have changed since the page was shown last
+        VisibleChanged += (_, _) =>
+        {
+            if (Visible && !_installer.IsInstalling)
+            {
+                Refresh();
+                _ = _library.EnsureScannedAsync();
+            }
+        };
+        _library.Scanned += () => App?.Invoke(Update);
+    }
+
+    public bool IsInstalling => _installer.IsInstalling;
+
+    /// <summary>
+    /// Ask to stop, if it's installing. Returns true when nothing is being installed.
+    /// </summary>
+    public bool ConfirmStop()
+    {
+        if (!_installer.IsInstalling)
+        {
+            return true;
+        }
+
+        // last button is the default
+        if (MessageBox.Query(App!, "Installing",
+                "Do you want to stop the installation?\nThe disk is then only partly installed.",
+                "_Cancel", "_Stop") != 1)
+        {
+            return false;
+        }
+
+        _installer.StopAsync().GetAwaiter().GetResult();
+        return true;
+    }
+
+    private void Refresh()
+    {
+        ClearResult();
+        _refreshError = null;
+        try
+        {
+            _installer.Refresh();
+        }
+        catch (IOException e)
+        {
+            _refreshError = e.Message;
+        }
+
+        Update();
+    }
+
+    private void Update()
+    {
+        var selectedIndex = _settingList.SelectedItem ?? 0;
+        List<string> settings =
+        [
+            FormatSetting("Install", _installer.Script?.Title ?? "No install scripts"),
+            FormatSetting("Configuration", _installer.ConfigurationName ?? "No saved configurations"),
+            FormatSetting("Disk", _installer.Disk?.Path ?? "No hard disk images")
+        ];
+        settings.AddRange((_installer.Script?.Options ?? []).Select(option =>
+            FormatSetting(option.Title, option.Choices[_installer.GetChoiceIndex(option)].Title)));
+
+        _settingList.SetSource(new ObservableCollection<string>(settings));
+        _settingList.Height = settings.Count;
+        _settingList.SelectedItem = Math.Clamp(selectedIndex, 0, settings.Count - 1);
+        _settingList.Enabled = !_installer.IsInstalling;
+        _installButton.Text = _installer.IsInstalling ? "_Cancel" : "_Install";
+        _installButton.Enabled = _installer.IsInstalling || _installer.CanInstall;
+        UpdateMessages();
+    }
+
+    private void UpdateMessages()
+    {
+        if (_log.Count > 0 || _installer.IsInstalling)
+        {
+            // the last lines, when there isn't room for all of them
+            _messageView.Text = string.Join("\n", _log.TakeLast(Math.Max(1, _messageView.Viewport.Height)));
+            return;
+        }
+
+        List<string> messages = _refreshError is null ? [] : [_refreshError];
+        messages.AddRange(_installer.GetProblems());
+        messages.AddRange(_installer.GetWarnings().Select(warning => $"! {warning}"));
+        _messageView.Text = string.Join("\n", messages);
+    }
+
+    private static string FormatSetting(string title, string value) => $"{title,-16} {value}";
+
+    private void SelectSetting(int setting)
+    {
+        if (_installer.IsInstalling)
+        {
+            return;
+        }
+
+        switch (setting)
+        {
+            case 0:
+                Select("Install", _installer.Scripts.Select(script => script.Title).ToList(),
+                    _installer.Scripts.ToList().FindIndex(script => script == _installer.Script),
+                    _installer.SelectScript);
+                break;
+            case 1:
+                Select("Configuration", _installer.ConfigurationNames,
+                    _installer.ConfigurationNames.ToList().FindIndex(name => name == _installer.ConfigurationName),
+                    index => _installer.SelectConfiguration(_installer.ConfigurationNames[index]));
+                break;
+            case 2:
+                Select("Disk", _installer.Disks.Select(disk => disk.Path).ToList(),
+                    _installer.Disks.ToList().FindIndex(disk => disk == _installer.Disk), _installer.SelectDisk);
+                break;
+            default:
+                var option = _installer.Script!.Options[setting - 3];
+                Select(option.Title, option.Choices.Select(choice => choice.Title).ToList(),
+                    _installer.GetChoiceIndex(option), index => _installer.SelectChoice(option, index));
+                break;
+        }
+    }
+
+    private void Select(string title, IReadOnlyList<string> options, int selectedIndex, Action<int> select)
+    {
+        if (options.Count == 0 || Choose(title, options, selectedIndex) is not { } index)
+        {
+            return;
+        }
+
+        string? error = null;
+        try
+        {
+            select(index);
+        }
+        catch (IOException e)
+        {
+            error = e.Message;
+        }
+
+        ClearResult();
+        Update();
+        if (error is not null)
+        {
+            ShowError(error);
+        }
+    }
+
+    private void Install()
+    {
+        if (!_installer.CanInstall)
+        {
+            return;
+        }
+
+        // last button is the default
+        if (_installer.Target?.SystemPartition is { HasFiles: true } partition &&
+            MessageBox.Query(App!, "Disk has files",
+                $"There are already files on {partition.DeviceName}. Do you want to install\n" +
+                "to it and replace the files with the same names?",
+                "_Cancel", "_Install") != 1)
+        {
+            return;
+        }
+
+        _ = InstallAsync();
+    }
+
+    private async Task InstallAsync()
+    {
+        var title = _installer.Script!.Title;
+        ClearResult();
+
+        var installation = _installer.InstallAsync(new InvokeProgress(line => App?.Invoke(() =>
+        {
+            _log.Add(line);
+            UpdateMessages();
+        })));
+        _statusLabel.Text = $"Installing {title}";
+        Update();
+
+        string status;
+        string? error = null;
+        try
+        {
+            await installation.ConfigureAwait(false);
+            status = $"{title} is installed. Run the configuration to start it.";
+        }
+        catch (OperationCanceledException)
+        {
+            status = "The installation is stopped. The disk is only partly installed.";
+        }
+        catch (IOException e)
+        {
+            status = "The installation failed";
+            error = e.Message;
+        }
+
+        App?.Invoke(() =>
+        {
+            _statusLabel.Text = status;
+            Update();
+            if (error is not null)
+            {
+                ShowError(error);
+            }
+        });
+    }
+
+    private void ClearResult()
+    {
+        _log.Clear();
+        _statusLabel.Text = string.Empty;
+    }
+
+    private void ShowError(string message) => MessageBox.ErrorQuery(App!, "Error", message, "_OK");
+
+    private class InvokeProgress(Action<string> report) : IProgress<string>
+    {
+        public void Report(string value) => report(value);
+    }
+}

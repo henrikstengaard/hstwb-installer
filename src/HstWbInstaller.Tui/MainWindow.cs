@@ -3,6 +3,7 @@ using HstWbInstaller.Core;
 using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
 using HstWbInstaller.Core.Emulators;
+using HstWbInstaller.Core.Installation;
 using HstWbInstaller.Tui.Views;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
@@ -19,10 +20,11 @@ public class MainWindow : Window
     private readonly PageView[] _pages;
     private readonly ListView _menuList;
     private readonly ConfigurationView _configurationView;
+    private readonly InstallView _installView;
     private bool _isRestarting;
 
     public MainWindow(DataLibrary dataLibrary, ConfigurationEditor configurationEditor,
-        ConfigurationRunner configurationRunner)
+        ConfigurationRunner configurationRunner, Installer installer)
     {
         Title = Elevation.IsAdministrator ? $"{AppInfo.Name} ({AdministratorName})" : AppInfo.Name;
 
@@ -46,12 +48,13 @@ public class MainWindow : Window
         };
 
         _configurationView = new ConfigurationView(configurationEditor, dataLibrary);
+        _installView = new InstallView(installer, dataLibrary);
         PageView[] shortcuts =
         [
             new DataView(dataLibrary),
             _configurationView,
             new RunView(configurationRunner, configurationEditor),
-            new InstallView(),
+            _installView,
             new GuideMeView()
         ];
         var startView = new StartView(shortcuts, SelectPage);
@@ -113,8 +116,8 @@ public class MainWindow : Window
     }
 
     // last button is the default
-    private bool ConfirmQuit() => _configurationView.IsModified
-        ? ConfirmUnsavedChanges()
+    private bool ConfirmQuit() => _configurationView.IsModified || _installView.IsInstalling
+        ? ConfirmUnsavedChanges() && _installView.ConfirmStop()
         : MessageBox.Query(App!, "Quit", $"Do you want to quit {AppInfo.Name}?", "_Cancel", "_Quit") == 1;
 
     private bool ConfirmUnsavedChanges()
@@ -137,7 +140,7 @@ public class MainWindow : Window
 
         // last button is the default
         if (MessageBox.Query(App!, AdministratorName, question, "_Cancel", "_Restart") != 1 ||
-            !ConfirmUnsavedChanges())
+            !ConfirmUnsavedChanges() || !_installView.ConfirmStop())
         {
             return;
         }
