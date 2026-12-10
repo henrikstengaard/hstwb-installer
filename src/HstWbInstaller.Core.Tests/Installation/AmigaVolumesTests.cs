@@ -251,6 +251,36 @@ public sealed class AmigaVolumesTests : IDisposable
         Assert.Equal("DH0 7", await ReadAsync("Copy", "DH1"));
     }
 
+    [Fact]
+    public async Task PathOfDiskImageCanLookLikePartition()
+    {
+        var path = _directory.GetPath("rdb", "1", "My größe, disk (1).hdf");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        await TestDisks.CreateImageAsync(path, TestDisks.Pfs3, ("DH0", 0, true), ("DH1", null, true));
+
+        using (var volumes = new AmigaVolumes())
+        {
+            await volumes.MountPartitionAsync("DH1", path, 2, false);
+            await volumes.WriteTextAsync("DH1:File", "text");
+        }
+
+        Assert.Empty(await TestDisks.ReadEntriesAsync(path, "DH0"));
+        Assert.Equal(["File"], (await TestDisks.ReadEntriesAsync(path, "DH1")).Keys);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task MissingDiskImageIsNotMounted(bool isReadOnly)
+    {
+        using var volumes = new AmigaVolumes();
+
+        await Assert.ThrowsAsync<IOException>(() => volumes.MountPartitionAsync("DH0", _imagePath, 1, isReadOnly));
+
+        Assert.False(volumes.IsMounted("DH0"));
+        Assert.False(Path.Exists(_imagePath));
+    }
+
     private async Task ChangeAsync(IReadOnlyList<TestFile> files, Func<AmigaVolumes, Task> change,
         string fileSystem = TestDisks.Dos3)
     {
