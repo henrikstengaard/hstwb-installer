@@ -13,6 +13,7 @@ See [docs/architecture.md](../../docs/architecture.md) for the rules on what bel
 - Load, edit and save Amiga configurations. See [docs/configurations.md](../../docs/configurations.md).
 - Find WinUAE and FS-UAE, and run configurations in them. See [docs/emulators.md](../../docs/emulators.md).
 - Install Amiga OS to disk images with install scripts. See [docs/install-scripts.md](../../docs/install-scripts.md).
+- Create, partition and format disk images for emulators and PiStorm. See [docs/disks.md](../../docs/disks.md).
 
 ## Planned responsibilities
 

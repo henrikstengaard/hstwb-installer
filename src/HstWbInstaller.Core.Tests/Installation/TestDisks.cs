@@ -22,6 +22,11 @@ internal static class TestDisks
     private const int PartitionSize = 10 * 1024 * 1024;
 
     /// <summary>
+    /// Made-up file system. A file system has to be a program with a version, and its size a multiple of 4.
+    /// </summary>
+    public static byte[] FileSystem => [0, 0, 3, 0xf3, .. "$VER: filesystem 1.0 (01/01/22)     "u8];
+
+    /// <summary>
     /// Create a disk image with a partition for each device name.
     /// </summary>
     /// <param name="path">Path of the disk image.</param>
@@ -38,8 +43,7 @@ internal static class TestDisks
 
         var rigidDiskBlock = RigidDiskBlock.Create(((long)size).ToUniversalSize());
 
-        // a file system has to be a program with a version, and its size a multiple of 4
-        rigidDiskBlock.AddFileSystem(dosType, [0, 0, 3, 0xf3, .. "$VER: filesystem 1.0 (01/01/22)     "u8]);
+        rigidDiskBlock.AddFileSystem(dosType, FileSystem);
         foreach (var partition in partitions)
         {
             rigidDiskBlock.AddPartition(partition.DeviceName, PartitionSize, bootable: partition.BootPriority is not null);

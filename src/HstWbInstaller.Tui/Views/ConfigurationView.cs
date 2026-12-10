@@ -452,19 +452,6 @@ public class ConfigurationView : PageView
     }
 
     /// <summary>
-    /// Ask the user for a text. Returns null, if the user cancels.
-    /// </summary>
-    private string? AskText(string title, string text)
-    {
-        using var dialog = new Dialog { Title = title, Width = Dim.Percent(70) };
-        var textField = new TextField { Text = text, Width = Dim.Fill() };
-        dialog.Add(textField);
-
-        // the text field doesn't handle Enter, so it presses the default button
-        return RunDialog(dialog, textField) ? textField.Text : null;
-    }
-
-    /// <summary>
     /// Row in the list of settings.
     /// </summary>
     private record Setting(string Title, string Value, Action Edit)

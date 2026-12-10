@@ -98,6 +98,54 @@ public abstract class PageView : FrameView
     }
 
     /// <summary>
+    /// Ask the user for a text. Returns null, if the user cancels.
+    /// </summary>
+    protected string? AskText(string title, string text)
+    {
+        using var dialog = new Dialog { Title = title, Width = Dim.Percent(70) };
+        var textField = new TextField { Text = text, Width = Dim.Fill() };
+        dialog.Add(textField);
+
+        // the text field doesn't handle Enter, so it presses the default button
+        return RunDialog(dialog, textField) ? textField.Text : null;
+    }
+
+    /// <summary>
+    /// Ask the user where to save a new file, and if an existing file can be replaced. Returns null, if the user cancels.
+    /// </summary>
+    protected string? AskSavePath(string title, ConfigurationFileType fileType)
+    {
+        using var dialog = new SaveDialog { Title = title };
+        if (fileType.Extensions.Count > 0)
+        {
+            dialog.AllowedTypes =
+            [
+                new AllowedType(fileType.Name, [.. fileType.Extensions]),
+                new AllowedTypeAny()
+            ];
+        }
+
+        App!.Run(dialog);
+        if (dialog.Canceled || string.IsNullOrWhiteSpace(dialog.Path))
+        {
+            return null;
+        }
+
+        var path = Path.GetFullPath(dialog.Path);
+        if (Path.GetExtension(path).Length == 0 && fileType.Extensions.Count > 0)
+        {
+            path += fileType.Extensions[0];
+        }
+
+        // last button is the default
+        return !File.Exists(path) ||
+               MessageBox.Query(App!, "Replace file", $"'{path}' already exists. Do you want to replace it?",
+                   "_Cancel", "_Replace") == 1
+            ? path
+            : null;
+    }
+
+    /// <summary>
     /// Ask the user for a file, or for a directory without a file type. Returns null, if the user cancels.
     /// </summary>
     protected string? AskPath(ConfigurationFileType? fileType)

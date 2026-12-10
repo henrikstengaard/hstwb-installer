@@ -103,6 +103,33 @@ public class ConfigurationEditor(ConfigurationStore store)
     });
 
     /// <summary>
+    /// Add a disk to a saved configuration and save it. If it's the open configuration, the disk is also added
+    /// to it, and its other changes are kept without being saved.
+    /// </summary>
+    /// <exception cref="IOException">The configuration can't be loaded or saved.</exception>
+    public void AddDiskToSaved(string name, Disk disk)
+    {
+        var saved = store.Load(name);
+        var changed = saved with { Disks = [.. saved.Disks, disk] };
+        store.Save(name, changed, name);
+
+        if (SavedName != name || Configuration is null)
+        {
+            return;
+        }
+
+        if (IsModified)
+        {
+            Configuration = ConfigurationRules.Normalize(Configuration with { Disks = [.. Configuration.Disks, disk] });
+            _unchangedJson = ConfigurationStore.Serialize(changed);
+        }
+        else
+        {
+            Set(Name, name, changed);
+        }
+    }
+
+    /// <summary>
     /// Remove a disk from the configuration. Its files are not deleted.
     /// </summary>
     public void RemoveDisk(int index) => Update(configuration => configuration with

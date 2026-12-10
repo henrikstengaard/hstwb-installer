@@ -165,7 +165,8 @@ The scripts in `amiga` are the reference. `amiga-os-3.1/install.js` is converted
 3. `InstallAsync` mounts the partitions and runs the script on another thread. `StopAsync` stops it and waits until the disk is closed.
 
 - The image must have a Rigid Disk Block and a formatted, bootable partition. The one with the highest boot priority is the system partition. Other partitions that aren't formatted are ignored.
-- Images can't be created, partitioned or formatted yet. Use one from `images`, or make one with Hst Imager. Directories can't be installed to.
+- The Rigid Disk Block can be at the start of the image, or in the first PiStorm RDB partition of a PiStorm disk with an MBR or GPT.
+- The Install page can create, partition and format an image, see [disks.md](disks.md). An image from `images`, or one made with Hst Imager, also works. Directories can't be installed to.
 - Nothing is deleted first. The GUI and TUI ask, when there are files on the system partition.
 - It can't be installed while an emulator started from the Run page is running, or the other way around, as both would write to the same disk. Other emulators are not detected.
 - Files are changed directly in the image. A disk that is only partly installed can be installed to again.

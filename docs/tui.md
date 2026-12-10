@@ -65,7 +65,11 @@ Terminal.Gui has no icons, so the menu shows text only.
 - The list has a row for each setting, and then one for each option of the script. `Enter` selects another value in a dialog.
 - What prevents installing and the warnings are below the Install button. The log replaces them while installing, and shows the last lines that fit.
 - The button cancels while installing.
-- `ConfirmStop` asks to stop the installation when quitting and restarting as administrator. It blocks until the disk is closed.
+- `ConfirmStop` asks to stop the installation or formatting when quitting and restarting as administrator. It blocks until the disk is closed.
+- "Partition disk" opens a dialog with rows for the type, the size in GB and the file system, the partitions the disk gets, and what prevents it. See [disks.md](disks.md).
+  - "Create disk" is the default button. It asks where to save the disk image with `AskSavePath`, creates it and adds it to the configuration.
+  - "Partition and format" asks first, and then partitions and formats the selected disk.
+  - Both show the log and the status as when installing, and the Install button cancels them.
 
 ## Restart as administrator
 

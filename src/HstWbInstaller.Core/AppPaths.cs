@@ -56,6 +56,11 @@ public static class AppPaths
     public static string UserRomsDirectory { get; } = Path.Combine(UserDirectory, "roms");
 
     /// <summary>
+    /// Directory with Amiga file systems that are downloaded, for example pfs3aio.lha.
+    /// </summary>
+    public static string UserFileSystemsDirectory { get; } = Path.Combine(UserDirectory, "file-systems");
+
+    /// <summary>
     /// Compares paths the way the file system of the operating system does by default.
     /// </summary>
     internal static StringComparer PathComparer { get; } = OperatingSystem.IsLinux()

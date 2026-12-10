@@ -125,7 +125,12 @@ Each type of setting is a `SettingCard` with an icon:
 - `OnShown` reads the scripts, the saved configurations and the disk again. It also scans for data sets, if it isn't done.
 - What prevents installing and the warnings are shown below the settings. Install is disabled until there is nothing that prevents it.
 - The settings are disabled and Install is replaced with Cancel while installing. The log is shown at the top until something else is selected or the page is shown again.
-- `ConfirmStopAsync` asks to stop the installation when quitting and restarting as administrator. It waits until the disk is closed.
+- `ConfirmStopAsync` asks to stop the installation or formatting when quitting and restarting as administrator. It waits until the disk is closed.
+- The "Partition and format" card has the type, the size in GB and the file system of a disk, the partitions it gets, and what prevents it. See [disks.md](disks.md).
+  - "Create disk…" asks where to save the disk image with `IDialogs.SaveFileAsync`, creates it and adds it to the configuration.
+  - "Partition and format…" asks first, and then partitions and formats the selected disk.
+  - Both show the log and the status, and Cancel stops them, as when installing.
+  - The size of the selected disk is used, until the user changes the settings.
 
 | Setting | Icon |
 |---------|------|
@@ -133,6 +138,7 @@ Each type of setting is a `SettingCard` with an icon:
 | Install | `fa-download` |
 | Configuration | `fa-computer` |
 | Disk | `fa-hard-drive` |
+| Partition and format | `fa-layer-group` |
 
 ## Styles and colors
 

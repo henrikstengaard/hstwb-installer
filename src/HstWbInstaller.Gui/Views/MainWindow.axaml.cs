@@ -38,6 +38,34 @@ public partial class MainWindow : Window, IDialogs
 
     public async Task<string?> PickFileAsync(ConfigurationFileType fileType)
     {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = fileType.Title,
+            FileTypeFilter = CreateFilters(fileType)
+        });
+
+        return files.Count == 0 ? null : files[0].TryGetLocalPath();
+    }
+
+    public async Task<string?> SaveFileAsync(string title, ConfigurationFileType fileType, string suggestedName)
+    {
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggestedName,
+            DefaultExtension = fileType.Extensions.FirstOrDefault()?.TrimStart('.'),
+            FileTypeChoices = CreateFilters(fileType),
+            ShowOverwritePrompt = true
+        });
+
+        return file?.TryGetLocalPath();
+    }
+
+    public Task<int?> AskAsync(string title, string message, params IReadOnlyList<string> buttons) =>
+        new ConfirmDialog(title, message, buttons).ShowDialog<int?>(this);
+
+    private static List<FilePickerFileType> CreateFilters(ConfigurationFileType fileType)
+    {
         List<FilePickerFileType> filters = [FilePickerFileTypes.All];
         if (fileType.Extensions.Count > 0)
         {
@@ -50,17 +78,8 @@ public partial class MainWindow : Window, IDialogs
             });
         }
 
-        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = fileType.Title,
-            FileTypeFilter = filters
-        });
-
-        return files.Count == 0 ? null : files[0].TryGetLocalPath();
+        return filters;
     }
-
-    public Task<int?> AskAsync(string title, string message, params IReadOnlyList<string> buttons) =>
-        new ConfirmDialog(title, message, buttons).ShowDialog<int?>(this);
 
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
