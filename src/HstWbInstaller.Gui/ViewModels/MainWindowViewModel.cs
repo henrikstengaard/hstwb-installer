@@ -2,6 +2,7 @@ using System.Reactive;
 using HstWbInstaller.Core;
 using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
+using HstWbInstaller.Core.Disks;
 using HstWbInstaller.Core.Emulators;
 using HstWbInstaller.Core.Installation;
 using ReactiveUI;
@@ -26,14 +27,16 @@ public class MainWindowViewModel : ViewModelBase
     /// <param name="configurationEditor">Configurations for the configuration page.</param>
     /// <param name="configurationRunner">Configurations and emulators for the run page.</param>
     /// <param name="installer">What to install and where for the install page.</param>
+    /// <param name="diskCreator">Creates and partitions disk images for the configuration page.</param>
     /// <param name="dialogs">Dialogs of the window.</param>
     /// <param name="exit">Exits the application, after it's started again as administrator.</param>
     public MainWindowViewModel(DataLibrary dataLibrary, ConfigurationEditor configurationEditor,
-        ConfigurationRunner configurationRunner, Installer installer, IDialogs dialogs, Action exit)
+        ConfigurationRunner configurationRunner, Installer installer, DiskCreator diskCreator, IDialogs dialogs,
+        Action exit)
     {
         _dialogs = dialogs;
         _exit = exit;
-        _configuration = new ConfigurationViewModel(configurationEditor, dataLibrary, dialogs);
+        _configuration = new ConfigurationViewModel(configurationEditor, dataLibrary, diskCreator, dialogs);
         _install = new InstallViewModel(installer, dataLibrary, dialogs);
 
         IReadOnlyList<NavItemViewModel> shortcuts =

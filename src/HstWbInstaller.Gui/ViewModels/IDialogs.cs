@@ -31,4 +31,9 @@ public interface IDialogs
     /// The first button is the default and the last cancels.
     /// </summary>
     Task<int?> AskAsync(string title, string message, params IReadOnlyList<string> buttons);
+
+    /// <summary>
+    /// Show a dialog that creates a disk image, or partitions and formats one, until the user closes it.
+    /// </summary>
+    Task ShowDiskFormatAsync(DiskFormatViewModel viewModel);
 }

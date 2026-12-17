@@ -28,6 +28,12 @@ public record ConfigurationFileType(string Title, string Name, IReadOnlyList<str
         new("Select cd-rom image", "Cd-rom images", [".iso", ".cue", ".ccd", ".mds", ".nrg", ".chd"]);
 
     /// <summary>
+    /// An Amiga file system, or an lha, adf or iso file with it.
+    /// </summary>
+    public static ConfigurationFileType FileSystem { get; } =
+        new("Select file with file system", "Amiga file systems", [".lha", ".adf", ".iso"]);
+
+    /// <summary>
     /// An executable file only has an extension on Windows.
     /// </summary>
     public static ConfigurationFileType Emulator { get; } =

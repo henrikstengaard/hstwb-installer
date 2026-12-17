@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using HstWbInstaller.Core;
 using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
+using HstWbInstaller.Core.Disks;
 using HstWbInstaller.Core.Emulators;
 using HstWbInstaller.Core.Installation;
 using HstWbInstaller.Tui.Views;
@@ -24,7 +25,7 @@ public class MainWindow : Window
     private bool _isRestarting;
 
     public MainWindow(DataLibrary dataLibrary, ConfigurationEditor configurationEditor,
-        ConfigurationRunner configurationRunner, Installer installer)
+        ConfigurationRunner configurationRunner, Installer installer, DiskCreator diskCreator)
     {
         Title = Elevation.IsAdministrator ? $"{AppInfo.Name} ({AdministratorName})" : AppInfo.Name;
 
@@ -47,7 +48,7 @@ public class MainWindow : Window
             Height = Dim.Fill()
         };
 
-        _configurationView = new ConfigurationView(configurationEditor, dataLibrary);
+        _configurationView = new ConfigurationView(configurationEditor, dataLibrary, diskCreator);
         _installView = new InstallView(installer, dataLibrary);
         PageView[] shortcuts =
         [

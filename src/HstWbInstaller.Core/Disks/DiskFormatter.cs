@@ -1,3 +1,4 @@
+using Hst.Amiga.VersionStrings;
 using Hst.Core;
 using Hst.Imager.Core.Commands;
 using Hst.Imager.Core.Commands.GptCommands;
@@ -84,12 +85,19 @@ public static class DiskFormatter
     /// <summary>
     /// Get the DOS type and name of the file system.
     /// </summary>
-    public static (string DosType, string Name) GetFileSystemInfo(AmigaFileSystem fileSystem) => fileSystem switch
-    {
-        AmigaFileSystem.Pfs3 => ("PDS3", "pfs3aio"),
-        AmigaFileSystem.Ffs => ("DOS3", "FastFileSystem"),
-        _ => throw new ArgumentOutOfRangeException(nameof(fileSystem), fileSystem, null)
-    };
+    public static (string DosType, string Name) GetFileSystemInfo(AmigaFileSystem fileSystem) =>
+        (DiskFormatTexts.GetTitle(fileSystem), fileSystem switch
+        {
+            _ when fileSystem.IsPfs3() => "pfs3aio",
+            AmigaFileSystem.Sfs0 => "SmartFilesystem",
+            _ when fileSystem.IsFfs() => "FastFileSystem",
+            _ => throw new ArgumentOutOfRangeException(nameof(fileSystem), fileSystem, null)
+        });
+
+    /// <summary>
+    /// True, if FastFileSystem of the version has long file names for DOS6 and DOS7: 46.13 from Amiga OS 3.1.4 or newer.
+    /// </summary>
+    public static bool HasLongFileNames(int version, int revision) => version > 46 || version == 46 && revision >= 13;
 
     private static void TryDelete(string path)
     {
@@ -122,15 +130,34 @@ public static class DiskFormatter
                 throw new IOException($"There is no {_fileSystem.Name} in '{fileSystemPath}'.");
             }
 
+            CheckVersion(result.Value.Item2);
+
             Directory.CreateDirectory(temporaryDirectory);
             var file = Path.Combine(temporaryDirectory, _fileSystem.Name);
             await File.WriteAllBytesAsync(file, result.Value.Item2, cancellationToken);
             return file;
         }
 
+        private void CheckVersion(byte[] data)
+        {
+            if (!format.FileSystem.HasLongFileNames())
+            {
+                return;
+            }
+
+            // a file system without a version string is used as it is
+            var version = VersionStringReader.Parse(VersionStringReader.Read(data));
+            if (version != null && !HasLongFileNames(version.Version, version.Revision))
+            {
+                throw new IOException(
+                    $"{_fileSystem.Name} {version.Version}.{version.Revision} doesn't have the long file names of " +
+                    $"{_fileSystem.DosType}. Select FastFileSystem from Amiga OS 3.1.4 or newer.");
+            }
+        }
+
         public async Task FormatAsync(string fileSystemFile)
         {
-            Report($"Creating disk image of {format.Size / DiskPartitioner.Gigabyte} GB");
+            Report($"Creating disk image of {DiskFormatTexts.FormatSize(format.Size)}");
             await RunAsync(new BlankCommand(NullLogger<BlankCommand>.Instance, helper, path,
                 new Size(format.Size, Unit.Bytes), false), "Failed to create the disk image");
 
@@ -151,7 +178,7 @@ public static class DiskFormatter
                 "Failed to create the Master Boot Record");
 
             var (rdbFirst, rdbLast) = DiskPartitioner.GetPiStormRdbSectors(format.Size);
-            Report($"Adding FAT32 partition of {DiskPartitioner.PiStormBootSize / DiskPartitioner.Gigabyte} GB");
+            Report($"Adding FAT32 partition of {DiskFormatTexts.FormatSize(DiskPartitioner.PiStormBootSize)}");
             await RunAsync(new MbrPartAddCommand(NullLogger<MbrPartAddCommand>.Instance, helper, [], path,
                     nameof(MbrPartType.Fat32Lba), new Size(), DiskPartitioner.FirstSector, rdbFirst - 1, active: true),
                 "Failed to add the FAT32 partition");
@@ -175,7 +202,7 @@ public static class DiskFormatter
                 "Failed to create the GUID Partition Table");
 
             var (rdbFirst, rdbLast) = DiskPartitioner.GetPiStormRdbSectors(format.Size);
-            Report($"Adding FAT32 partition of {DiskPartitioner.PiStormBootSize / DiskPartitioner.Gigabyte} GB");
+            Report($"Adding FAT32 partition of {DiskFormatTexts.FormatSize(DiskPartitioner.PiStormBootSize)}");
             await RunAsync(new GptPartAddCommand(NullLogger<GptPartAddCommand>.Instance, helper, [], path,
                     nameof(GptPartType.Fat32), "Boot", new Size(), DiskPartitioner.FirstSector, rdbFirst - 1),
                 "Failed to add the FAT32 partition");

@@ -7,7 +7,23 @@ namespace HstWbInstaller.Core.Disks;
 /// </summary>
 public static class DiskPartitioner
 {
+    public const long Megabyte = 1L << 20;
     public const long Gigabyte = 1L << 30;
+
+    /// <summary>
+    /// Smallest RDB disk.
+    /// </summary>
+    public const long MinRdbSize = 100 * Megabyte;
+
+    /// <summary>
+    /// Smallest Amiga partitions on a PiStorm disk.
+    /// </summary>
+    public const long MinPiStormRdbSize = 2 * Gigabyte;
+
+    /// <summary>
+    /// Disks smaller than this have one partition the Amiga boots from.
+    /// </summary>
+    public const long MinSplitSize = 2 * Gigabyte;
 
     /// <summary>
     /// Size of the FAT32 partition on a PiStorm disk.
@@ -23,6 +39,11 @@ public static class DiskPartitioner
     /// Most partitions in a Rigid Disk Block.
     /// </summary>
     public const int MaxPartitions = 32;
+
+    /// <summary>
+    /// Largest partition with the Smart File System and blocks of 512 bytes.
+    /// </summary>
+    public const long MaxSfsPartitionSize = 128 * Gigabyte;
 
     /// <summary>
     /// Largest PiStorm RDB partition, the same as Hst Imager makes.
@@ -56,13 +77,19 @@ public static class DiskPartitioner
     /// </summary>
     internal const long EndSectors = 100;
 
-    // gap of 10 cylinders with 16 heads and 63 sectors, so pfs3 partitions are smaller than its maximum size
-    private const long Pfs3Gap = 10L * 16 * 63 * SectorSize;
+    // gap of 10 cylinders with 16 heads and 63 sectors, so partitions are smaller than the maximum of the file system
+    private const long CylinderGap = 10L * 16 * 63 * SectorSize;
 
     /// <summary>
-    /// Smallest disk with the layout.
+    /// Smallest disk with the layout. A PiStorm disk has the FAT32 partition and about 2 GB for the Amiga partitions.
     /// </summary>
-    public static long GetMinSize(DiskLayout layout) => layout == DiskLayout.Rdb ? 2 * Gigabyte : 4 * Gigabyte;
+    public static long GetMinSize(DiskLayout layout) =>
+        layout == DiskLayout.Rdb ? MinRdbSize : PiStormBootSize + MinPiStormRdbSize;
+
+    /// <summary>
+    /// Get the size in bytes of a number of GB, in whole MB.
+    /// </summary>
+    public static long FromGigabytes(decimal gigabytes) => (long)Math.Round(gigabytes * 1024) * Megabyte;
 
     /// <summary>
     /// Largest disk with the layout and file system, in whole GB.
@@ -76,7 +103,7 @@ public static class DiskPartitioner
         }
 
         // the number of partitions only grows with the size, so search for the largest size in GB that fits
-        var low = GetMinSize(layout) / Gigabyte;
+        var low = Math.Max(1, GetMinSize(layout) / Gigabyte);
         var high = maxSize / Gigabyte;
         while (low < high)
         {
@@ -104,7 +131,9 @@ public static class DiskPartitioner
         var minSize = GetMinSize(format.Layout);
         if (format.Size < minSize)
         {
-            return [$"The disk must be at least {minSize / Gigabyte} GB."];
+            return format.Layout == DiskLayout.Rdb
+                ? [$"The disk must be at least {DiskFormatTexts.FormatSize(minSize)}."]
+                : [$"A PiStorm disk must be at least {DiskFormatTexts.FormatSize(minSize)}: {DiskFormatTexts.FormatSize(PiStormBootSize)} for the FAT32 partition and {DiskFormatTexts.FormatSize(MinPiStormRdbSize)} for the Amiga partitions."];
         }
 
         var maxSize = GetMaxSize(format.Layout, format.FileSystem);
@@ -113,13 +142,13 @@ public static class DiskPartitioner
             return [];
         }
 
-        if (format.FileSystem == AmigaFileSystem.Ffs &&
+        if (format.FileSystem.IsFfs() &&
             maxSize < GetMaxSize(format.Layout, AmigaFileSystem.Pfs3))
         {
             return
             [
-                $"With FFS the disk can be at most {maxSize / Gigabyte} GB, as FFS partitions can be at most " +
-                $"{MaxFfsPartitionSize / Gigabyte} GB and there can be {MaxPartitions} partitions. Use PFS3 for a larger disk."
+                $"With {DiskFormatTexts.GetTitle(format.FileSystem)} the disk can be at most {maxSize / Gigabyte} GB, as FFS partitions can be at most " +
+                $"{MaxFfsPartitionSize / Gigabyte} GB and there can be {MaxPartitions} partitions. Use PFS3, PDS3 or SFS0 for a larger disk."
             ];
         }
 
@@ -132,22 +161,23 @@ public static class DiskPartitioner
     /// Get what the user should know about the disk.
     /// </summary>
     public static IReadOnlyList<string> GetWarnings(DiskFormat format) =>
-        format.FileSystem == AmigaFileSystem.Ffs && GetRdbSize(format) > MaxFfsDiskSize
-            ? [$"FFS from Amiga OS 3.1 can't use what is after the first {MaxFfsDiskSize / Gigabyte} GB of the Amiga partitions on many Amigas. Use PFS3 for a larger disk."]
+        format.FileSystem.IsFfs() && GetRdbSize(format) > MaxFfsDiskSize
+            ? [$"FFS from Amiga OS 3.1 can't use what is after the first {MaxFfsDiskSize / Gigabyte} GB of the Amiga partitions on many Amigas. Use PFS3, PDS3 or SFS0 for a larger disk."]
             : [];
 
     /// <summary>
-    /// Get the Amiga partitions to create. The first is the one the Amiga boots from.
+    /// Get the Amiga partitions to create. The first is the one the Amiga boots from. Below 2 GB it's the only one.
     /// </summary>
     public static IReadOnlyList<PlannedPartition> GetPartitions(DiskFormat format)
     {
-        var partitions = new List<PlannedPartition> { new("DH0", "Workbench", WorkbenchSize, true) };
-
-        var rest = GetRdbSize(format) - WorkbenchSize;
-        if (rest <= 0)
+        var rdbSize = GetRdbSize(format);
+        if (format.Size < MinSplitSize)
         {
-            return partitions;
+            return [new PlannedPartition("DH0", "Workbench", rdbSize, true)];
         }
+
+        var partitions = new List<PlannedPartition> { new("DH0", "Workbench", WorkbenchSize, true) };
+        var rest = rdbSize - WorkbenchSize;
 
         foreach (var size in FileSystemHelper.CalculateRdbPartitionSizes(rest, GetMaxPartitionSize(format.FileSystem)))
         {
@@ -181,7 +211,10 @@ public static class DiskPartitioner
         return Math.Max(0, (last - first + 1) * SectorSize);
     }
 
-    private static long GetMaxPartitionSize(AmigaFileSystem fileSystem) => fileSystem == AmigaFileSystem.Ffs
-        ? MaxFfsPartitionSize
-        : FileSystemHelper.Pfs3MaxPartitionSize - Pfs3Gap;
+    private static long GetMaxPartitionSize(AmigaFileSystem fileSystem) => fileSystem switch
+    {
+        _ when fileSystem.IsFfs() => MaxFfsPartitionSize,
+        AmigaFileSystem.Sfs0 => MaxSfsPartitionSize - CylinderGap,
+        _ => FileSystemHelper.Pfs3MaxPartitionSize - CylinderGap
+    };
 }

@@ -207,79 +207,18 @@ public sealed class InstallerTests : IDisposable
     [InlineData(DiskLayout.Rdb)]
     [InlineData(DiskLayout.PiStormMbr)]
     [InlineData(DiskLayout.PiStormGpt)]
-    public async Task CreatedDiskIsAddedToConfigurationAndInstalledTo(DiskLayout layout)
+    public async Task CreatedDiskIsInstalledTo(DiskLayout layout)
     {
-        _directory.Write(TestDisks.FileSystem, "file-systems", "pfs3aio.lha");
-        await TestDisks.CreateImageAsync(_imagePath, TestDisks.Dos3, ("DH0", 0, true));
+        await DiskFormatter.FormatAsync(_imagePath, new DiskFormat(layout, 4 * DiskPartitioner.Gigabyte,
+                AmigaFileSystem.Pfs3), _directory.Write(TestDisks.FileSystem, "pfs3aio"), null, false,
+            CancellationToken.None);
         var installer = await CreateAsync("writeText('SYSTEMDIR:A', 'a');");
-        var path = _directory.GetPath("new.hdf");
-        var format = new DiskFormat(layout, 4 * DiskPartitioner.Gigabyte, AmigaFileSystem.Pfs3);
-        Assert.Empty(installer.GetFormatWarnings(format));
 
-        // the open configuration keeps its changes, which aren't saved
-        _editor.Open("Test");
-        _editor.Update(configuration => configuration with { Description = "Changed" });
-
-        await installer.CreateDiskAsync(path, format, _log);
-
-        Assert.Contains("Formatting Workbench (DH0)", _log);
-        Assert.Equal([_imagePath, path], installer.Disks.Select(disk => disk.Path));
-        Assert.Equal(path, installer.Disk!.Path);
-        Assert.Equal([_imagePath, path], _store.Load("Test").Disks.Select(disk => disk.Path));
-        Assert.Equal([_imagePath, path], _editor.Configuration!.Disks.Select(disk => disk.Path));
-        Assert.True(_editor.IsModified);
         Assert.Equal(layout != DiskLayout.Rdb, installer.Target!.IsPiStorm);
         Assert.Equal(layout != DiskLayout.Rdb, installer.GetWarnings().Any(warning => warning.Contains("PiStorm")));
-
         Assert.True(installer.CanInstall, string.Join("\n", installer.GetProblems()));
         await installer.InstallAsync();
         Assert.True(installer.Target!.SystemPartition.HasFiles);
-    }
-
-    [Fact]
-    public async Task SelectedDiskIsPartitionedAndFormatted()
-    {
-        _directory.Write(TestDisks.FileSystem, "file-systems", "pfs3aio.lha");
-        await TestDisks.CreateImageAsync(_imagePath, TestDisks.Dos3, ("DH0", 0, true));
-        var installer = await CreateAsync("writeText('SYSTEMDIR:A', 'a');");
-        await installer.InstallAsync();
-        Assert.True(installer.Target!.SystemPartition.HasFiles);
-        Assert.Equal(DiskPartitioner.Gigabyte, installer.GetDefaultFormat().Size);
-
-        await installer.FormatDiskAsync(new DiskFormat(DiskLayout.Rdb, 2 * DiskPartitioner.Gigabyte,
-            AmigaFileSystem.Pfs3));
-
-        Assert.Equal(2 * DiskPartitioner.Gigabyte, new FileInfo(_imagePath).Length);
-        Assert.Equal(["DH0", "DH1"], installer.Target!.Partitions.Select(partition => partition.DeviceName));
-        Assert.False(installer.Target!.SystemPartition.HasFiles);
-    }
-
-    [Fact]
-    public async Task DiskMustBeReadyForFormatting()
-    {
-        await TestDisks.CreateImageAsync(_imagePath, TestDisks.Dos3, ("DH0", 0, true));
-        var installer = await CreateAsync("");
-        var format = new DiskFormat(DiskLayout.Rdb, 2 * DiskPartitioner.Gigabyte, AmigaFileSystem.Pfs3);
-
-        Assert.Contains(installer.GetFormatWarnings(format), warning => warning.Contains("downloaded from Aminet"));
-        Assert.Contains("Install disk of Amiga OS 3.1",
-            Assert.Single(installer.GetFormatProblems(format with { FileSystem = AmigaFileSystem.Ffs })));
-        Assert.Contains("at least 2 GB", Assert.Single(installer.GetFormatProblems(format with { Size = 1 })));
-        var exception = await Assert.ThrowsAsync<IOException>(() =>
-            installer.CreateDiskAsync(_directory.GetPath("new.txt"), format));
-        Assert.Contains(".hdf", exception.Message);
-
-        _runner.Refresh();
-        var run = _runner.RunAsync();
-        await Assert.ThrowsAsync<IOException>(() => installer.FormatDiskAsync(format));
-        _process.SetResult(0);
-        await run;
-
-        Save(new Disk { Type = DiskType.Image, Path = _imagePath, ReadOnly = true });
-        installer.Refresh();
-        Assert.False(installer.CanFormatDisk);
-        await Assert.ThrowsAsync<IOException>(() => installer.FormatDiskAsync(format));
-        Assert.Single(installer.Target!.Partitions);
     }
 
     [Theory]
@@ -394,7 +333,7 @@ public sealed class InstallerTests : IDisposable
         await Library.ScanAsync();
 
         var installer = new Installer(_settingsStore, _editor, Library, _runner, _directory.GetPath("scripts"),
-            _directory.GetPath("user"), _directory.GetPath("file-systems"));
+            _directory.GetPath("user"));
         installer.Refresh();
         return installer;
     }

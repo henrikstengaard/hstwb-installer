@@ -23,14 +23,17 @@
 | `Controls/OptionComboBox.cs` | Combo box for options that change. |
 | `Controls/StatusIcon.cs` | Icon with the color of a status: valid, warning, error or none. |
 | `ViewModels/ViewModelBase.cs` | Base class for view models. |
-| `ViewModels/IDialogs.cs` | Dialogs for the view models: select directories or a file, and ask a question. `MainWindow` implements it. |
+| `ViewModels/IDialogs.cs` | Dialogs for the view models: select directories or a file, save a file, ask a question, and create or partition a disk. `WindowDialogs` implements it for a window, and `MainWindow` uses it. |
 | `ViewModels/NavItemViewModel.cs` | Sidebar item with page key, title, icon, description and active state. |
 | `ViewModels/MainWindowViewModel.cs` | Navigation items, page view models, the current page, the sidebar state and restart as administrator. |
 | `ViewModels/*ViewModel.cs` | View model for each main view. |
 | `ViewModels/DataSetViewModel.cs`, `ViewModels/DataSetFileViewModel.cs` | Data set on the data page, and a file in its details. |
 | `ViewModels/ConfigurationChoiceViewModel.cs`, `ViewModels/ConfigurationRomViewModel.cs`, `ViewModels/ConfigurationFileViewModel.cs`, `ViewModels/FloppyViewModel.cs`, `ViewModels/DiskViewModel.cs`, `ViewModels/CdRomViewModel.cs` | Settings on the configuration page. |
+| `ViewModels/DiskFormatViewModel.cs` | How to partition and format a disk, in the dialog that creates or partitions it. |
 | `Views/MainWindow.axaml` | Main window with the sidebar and the content area. |
 | `Views/ConfirmDialog.axaml` | Dialog asking a question, with a button for each answer. |
+| `Views/DiskFormatDialog.axaml` | Dialog that creates a disk image, or partitions and formats one. |
+| `Views/WindowDialogs.cs` | The dialogs of `IDialogs`, owned by a window. |
 | `Views/*View.axaml` | Main views. |
 
 ## Navigation
@@ -89,6 +92,15 @@ Each main view is a `UserControl` with a `PageLayout` as its root. Set `Title` a
 
 A rom is a combo box with the roms from the last scan that fit, and a button to select another file. See [configurations.md](configurations.md#roms). The page starts a scan when it's shown, if there hasn't been one.
 
+The Disks card can also create disk images, and partition and format them. See [disks.md](disks.md).
+
+- "Create image…" opens `DiskFormatDialog`. When the image is created, it's added to the open configuration as an unsaved change.
+- The `fa-layer-group` button of an image opens the dialog for it. It's disabled, when the disk is read only.
+- The dialog has the type, the size in GB and the file system (`PFS3`, `PDS3`, `SFS0` and `DOS3` to `DOS7`, each with a short label), the partitions the disk gets, and what prevents it. PFS3, PDS3 and SFS0 have a "Download from Aminet" check box. Without it, and for FFS, a file with the file system can be selected.
+- The dialog has its own `WindowDialogs`, so the file dialogs and questions are owned by it. Create asks where to save the image, and Partition and format asks first.
+- The dialog shows the log and the status while it works. The settings and the start button are disabled meanwhile. Cancel and closing the dialog stop it, and the dialog stays open until the disk is closed.
+- When it's done, the dialog stays open with the log and the status, so the user can read them. The settings and the start button stay disabled, and Cancel becomes Close. `ConfigurationViewModel` checks `DiskFormatViewModel.CreatedPath` when the dialog is closed.
+
 Each type of setting is a `SettingCard` with an icon:
 
 | Setting | Icon |
@@ -125,12 +137,7 @@ Each type of setting is a `SettingCard` with an icon:
 - `OnShown` reads the scripts, the saved configurations and the disk again. It also scans for data sets, if it isn't done.
 - What prevents installing and the warnings are shown below the settings. Install is disabled until there is nothing that prevents it.
 - The settings are disabled and Install is replaced with Cancel while installing. The log is shown at the top until something else is selected or the page is shown again.
-- `ConfirmStopAsync` asks to stop the installation or formatting when quitting and restarting as administrator. It waits until the disk is closed.
-- The "Partition and format" card has the type, the size in GB and the file system of a disk, the partitions it gets, and what prevents it. See [disks.md](disks.md).
-  - "Create disk…" asks where to save the disk image with `IDialogs.SaveFileAsync`, creates it and adds it to the configuration.
-  - "Partition and format…" asks first, and then partitions and formats the selected disk.
-  - Both show the log and the status, and Cancel stops them, as when installing.
-  - The size of the selected disk is used, until the user changes the settings.
+- `ConfirmStopAsync` asks to stop the installation when quitting and restarting as administrator. It waits until the disk is closed.
 
 | Setting | Icon |
 |---------|------|
@@ -138,7 +145,6 @@ Each type of setting is a `SettingCard` with an icon:
 | Install | `fa-download` |
 | Configuration | `fa-computer` |
 | Disk | `fa-hard-drive` |
-| Partition and format | `fa-layer-group` |
 
 ## Styles and colors
 

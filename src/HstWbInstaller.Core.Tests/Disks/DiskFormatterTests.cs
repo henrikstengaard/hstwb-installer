@@ -38,7 +38,7 @@ public sealed class DiskFormatterTests : IDisposable
             var rigidDiskBlock = await RigidDiskBlockReader.Read(stream);
             Assert.Equal("pfs3aio", Assert.Single(rigidDiskBlock.FileSystemHeaderBlocks).FileSystemName);
             Assert.Equal(["DH0", "DH1"], rigidDiskBlock.PartitionBlocks.Select(block => block.DriveName));
-            Assert.All(rigidDiskBlock.PartitionBlocks, block => Assert.Equal("PDS\u0003", Encoding.ASCII.GetString(block.DosType)));
+            Assert.All(rigidDiskBlock.PartitionBlocks, block => Assert.Equal("PFS\u0003", Encoding.ASCII.GetString(block.DosType)));
             Assert.True(rigidDiskBlock.PartitionBlocks.First().Bootable);
             Assert.False(rigidDiskBlock.PartitionBlocks.Last().Bootable);
             Assert.InRange(rigidDiskBlock.PartitionBlocks.First().PartitionSize, Gb, Gb + 1024 * 1024);
@@ -87,7 +87,7 @@ public sealed class DiskFormatterTests : IDisposable
         var adfPath = _directory.GetPath("install.adf");
         await TestDisks.CreateAdfAsync(adfPath, new TestFile("L/FastFileSystem", TestDisks.FileSystem));
 
-        await DiskFormatter.FormatAsync(_imagePath, new DiskFormat(DiskLayout.Rdb, 4 * Gb, AmigaFileSystem.Ffs),
+        await DiskFormatter.FormatAsync(_imagePath, new DiskFormat(DiskLayout.Rdb, 4 * Gb, AmigaFileSystem.Dos3),
             adfPath, null, false, CancellationToken.None);
 
         await using var stream = File.OpenRead(_imagePath);
@@ -95,6 +95,80 @@ public sealed class DiskFormatterTests : IDisposable
         Assert.Equal("FastFileSystem", Assert.Single(rigidDiskBlock.FileSystemHeaderBlocks).FileSystemName);
         Assert.Equal(["DH0", "DH1", "DH2"], rigidDiskBlock.PartitionBlocks.Select(block => block.DriveName));
         Assert.All(rigidDiskBlock.PartitionBlocks, block => Assert.Equal("DOS\u0003", Encoding.ASCII.GetString(block.DosType)));
+    }
+
+    [Theory]
+    [InlineData(AmigaFileSystem.Pfs3, "PFS\u0003")]
+    [InlineData(AmigaFileSystem.Pds3, "PDS\u0003")]
+    [InlineData(AmigaFileSystem.Sfs0, "SFS\u0000")]
+    [InlineData(AmigaFileSystem.Dos3, "DOS\u0003")]
+    [InlineData(AmigaFileSystem.Dos4, "DOS\u0004")]
+    [InlineData(AmigaFileSystem.Dos5, "DOS\u0005")]
+    [InlineData(AmigaFileSystem.Dos6, "DOS\u0006")]
+    [InlineData(AmigaFileSystem.Dos7, "DOS\u0007")]
+    public async Task PartitionsHaveDosTypeOfFileSystem(AmigaFileSystem fileSystem, string dosType)
+    {
+        var name = DiskFormatter.GetFileSystemInfo(fileSystem).Name;
+        var fileSystemPath = _directory.Write(CreateFileSystem("46.13"), name);
+
+        await DiskFormatter.FormatAsync(_imagePath,
+            new DiskFormat(DiskLayout.Rdb, 512 * DiskPartitioner.Megabyte, fileSystem), fileSystemPath, null, false,
+            CancellationToken.None);
+
+        await using var stream = File.OpenRead(_imagePath);
+        var rigidDiskBlock = await RigidDiskBlockReader.Read(stream);
+        Assert.Equal(name, Assert.Single(rigidDiskBlock.FileSystemHeaderBlocks).FileSystemName);
+        Assert.Equal(dosType, Encoding.ASCII.GetString(Assert.Single(rigidDiskBlock.PartitionBlocks).DosType));
+    }
+
+    [Theory]
+    [InlineData(AmigaFileSystem.Dos6)]
+    [InlineData(AmigaFileSystem.Dos7)]
+    public async Task LongFileNamesNeedFfsFromAmigaOs314(AmigaFileSystem fileSystem)
+    {
+        var fileSystemPath = _directory.Write(CreateFileSystem("40.1"), "FastFileSystem");
+
+        var exception = await Assert.ThrowsAsync<IOException>(() => DiskFormatter.FormatAsync(_imagePath,
+            new DiskFormat(DiskLayout.Rdb, 512 * DiskPartitioner.Megabyte, fileSystem), fileSystemPath, null, true,
+            CancellationToken.None));
+        Assert.Contains("FastFileSystem 40.1 doesn't have the long file names", exception.Message);
+        Assert.False(File.Exists(_imagePath));
+        Assert.False(DiskFormatter.HasLongFileNames(46, 12));
+        Assert.True(DiskFormatter.HasLongFileNames(47, 0));
+    }
+
+    // the file system is written in blocks of 4 bytes
+    private static byte[] CreateFileSystem(string version) =>
+        [0, 0, 3, 0xf3, .. Encoding.ASCII.GetBytes($"$VER: FastFileSystem {version} (01.01.22)".PadRight(40, '\0'))];
+
+    [Fact]
+    public async Task SfsDiskIsFormatted()
+    {
+        var fileSystemPath = _directory.Write(TestDisks.FileSystem, "SmartFilesystem");
+
+        await DiskFormatter.FormatAsync(_imagePath, new DiskFormat(DiskLayout.PiStormMbr, 5 * Gb, AmigaFileSystem.Sfs0),
+            fileSystemPath, null, false, CancellationToken.None);
+
+        var target = InstallTargetReader.Read(_imagePath);
+        Assert.Equal(["DH0", "DH1"], target.Partitions.Select(partition => partition.DeviceName));
+        using (var volumes = new AmigaVolumes())
+        {
+            await volumes.MountPartitionAsync("DH0", _imagePath, 1, false, target.RdbPath);
+            await volumes.WriteTextAsync("DH0:A", "a");
+        }
+
+        Assert.True(InstallTargetReader.Read(_imagePath).SystemPartition.HasFiles);
+    }
+
+    [Fact]
+    public async Task SmallDiskHasOnePartition()
+    {
+        await DiskFormatter.FormatAsync(_imagePath,
+            new DiskFormat(DiskLayout.Rdb, 512 * DiskPartitioner.Megabyte, AmigaFileSystem.Pfs3), _fileSystemPath, null,
+            false, CancellationToken.None);
+
+        Assert.Equal(512 * DiskPartitioner.Megabyte, new FileInfo(_imagePath).Length);
+        Assert.Equal("DH0", Assert.Single(InstallTargetReader.Read(_imagePath).Partitions).DeviceName);
     }
 
     [Fact]
@@ -134,7 +208,7 @@ public sealed class DiskFormatterTests : IDisposable
     public async Task SizeMustFit()
     {
         var exception = await Assert.ThrowsAsync<IOException>(() => DiskFormatter.FormatAsync(_imagePath,
-            new DiskFormat(DiskLayout.PiStormMbr, 2 * Gb, AmigaFileSystem.Pfs3), _fileSystemPath, null, false,
+            new DiskFormat(DiskLayout.PiStormMbr, 3 * Gb, AmigaFileSystem.Pfs3), _fileSystemPath, null, false,
             CancellationToken.None));
 
         Assert.Contains("at least 4 GB", exception.Message);

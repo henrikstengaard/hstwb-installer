@@ -63,7 +63,7 @@ public static class AppPaths
     /// <summary>
     /// Compares paths the way the file system of the operating system does by default.
     /// </summary>
-    internal static StringComparer PathComparer { get; } = OperatingSystem.IsLinux()
+    public static StringComparer PathComparer { get; } = OperatingSystem.IsLinux()
         ? StringComparer.Ordinal
         : StringComparer.OrdinalIgnoreCase;
 }

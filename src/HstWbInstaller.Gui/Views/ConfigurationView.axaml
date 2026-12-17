@@ -198,18 +198,24 @@
             <ItemsControl ItemsSource="{Binding Disks}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="vm:DiskViewModel">
-                  <Grid ColumnDefinitions="30,*,Auto,Auto" RowDefinitions="Auto,Auto" RowSpacing="4" Margin="0,0,0,8">
+                  <Grid ColumnDefinitions="30,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto" RowSpacing="4" Margin="0,0,0,8">
                     <ia:Icon Value="{Binding Icon}" FontSize="16" HorizontalAlignment="Left"
                              Foreground="{DynamicResource AppSecondaryForegroundBrush}"
                              ToolTip.Tip="{Binding TypeText}" />
                     <TextBlock Grid.Column="1" Classes="status" Text="{Binding Path}" ToolTip.Tip="{Binding Path}" />
                     <CheckBox Grid.Column="2" Content="Read only" IsChecked="{Binding ReadOnly}" Margin="8,0" />
-                    <Button Grid.Column="3" Classes="icon" Command="{Binding RemoveCommand}"
+                    <Button Grid.Column="3" Classes="icon" Command="{Binding FormatCommand}"
+                            IsVisible="{Binding !IsDirectory}" IsEnabled="{Binding CanFormat}"
+                            ToolTip.Tip="Partition and format the image. Everything on it is deleted."
+                            AutomationProperties.Name="Partition and format">
+                      <ia:Icon Value="fa-solid fa-layer-group" FontSize="14" />
+                    </Button>
+                    <Button Grid.Column="4" Classes="icon" Command="{Binding RemoveCommand}"
                             ToolTip.Tip="Remove the disk from the configuration. Its files are not deleted."
                             AutomationProperties.Name="Remove disk">
                       <ia:Icon Value="fa-solid fa-xmark" FontSize="14" />
                     </Button>
-                    <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" ColumnDefinitions="Auto,*,Auto,Auto"
+                    <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" ColumnDefinitions="Auto,*,Auto,Auto"
                           ColumnSpacing="8" IsVisible="{Binding IsDirectory}">
                       <TextBlock Classes="detail" Text="Volume name" VerticalAlignment="Center" />
                       <TextBox Grid.Column="1" Text="{Binding VolumeName}" AutomationProperties.Name="Volume name" />
@@ -225,6 +231,8 @@
             </ItemsControl>
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button Content="Add image" Command="{Binding AddImageCommand}" />
+              <Button Content="Create image…" Command="{Binding CreateImageCommand}"
+                      ToolTip.Tip="Create a new hard disk image, partition and format it, and add it to the configuration." />
               <Button Content="Add directory" Command="{Binding AddDirectoryCommand}" />
             </StackPanel>
           </StackPanel>
