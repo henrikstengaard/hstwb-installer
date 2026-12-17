@@ -35,6 +35,7 @@ Amiga OS and Kickstart roms are licensed and are never shipped with the project.
 | `docs/configurations.md` | Amiga configurations: json format, rules for what hardware fits together, and files. |
 | `docs/emulators.md` | Find and run WinUAE and FS-UAE, and convert configurations to them: options, disks and what isn't supported. |
 | `docs/install-scripts.md` | Install scripts in JavaScript: files, functions, how to write them and convert AmigaDOS scripts, and install to a disk image. |
+| `docs/disks.md` | Create, partition and format disk images: RDB and PiStorm types, Amiga partitions, file systems and sizes. |
 
 Maintain `docs` in the same change as the code:
 
@@ -57,7 +58,7 @@ HstWbInstaller.Gui ──┐
 HstWbInstaller.Tui ──┘
 ```
 
-The projects are at an early stage. Core has application info, restart as administrator, settings, data sets with Amiga OS and rom files, Amiga configurations, runs them in WinUAE and FS-UAE, and installs Amiga OS 3.1 with JavaScript install scripts. The GUI and TUI have navigation between the main views (Start, Data, Configuration, Run, Install, Guide me and About). Start has shortcuts to the other views. Data scans directories for data sets. Configuration edits Amiga configurations. Run runs them in an installed emulator. Install installs Amiga OS 3.1 to a disk image. Guide me only shows a title and a short description for now.
+The projects are at an early stage. Core has application info, restart as administrator, settings, data sets with Amiga OS and rom files, Amiga configurations, runs them in WinUAE and FS-UAE, installs Amiga OS 3.1 with JavaScript install scripts, and creates, partitions and formats disk images (RDB, PiStorm MBR and PiStorm GPT). The GUI and TUI have navigation between the main views (Start, Data, Configuration, Run, Install, Guide me and About). Start has shortcuts to the other views. Data scans directories for data sets. Configuration edits Amiga configurations, and creates, partitions and formats disk images. Run runs configurations in an installed emulator. Install installs Amiga OS 3.1 to a disk image. Guide me only shows a title and a short description for now.
 
 Only the projects in `HstWbInstaller.sln` are part of the build. Other `HstWbInstaller.*` directories in `src` (for example `HstWbInstaller.Imager.*`, `HstWbInstaller.ConsoleApp`) only hold leftover `bin`/`obj` output from removed projects and are not tracked by git. Ignore them.
 

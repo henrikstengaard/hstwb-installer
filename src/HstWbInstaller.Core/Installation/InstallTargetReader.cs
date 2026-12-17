@@ -32,7 +32,7 @@ public static class InstallTargetReader
 
     private static async Task<InstallTarget> ReadAsync(string path)
     {
-        var blocks = await ReadPartitionBlocksAsync(path);
+        var (blocks, rdbPath) = await ReadPartitionBlocksAsync(path);
         var systemBlock = blocks
             .Where(block => block is { Bootable: true, NoMount: false })
             .MaxBy(block => block.BootPriority);
@@ -48,7 +48,7 @@ public static class InstallTargetReader
             {
                 using var volumes = new AmigaVolumes();
                 var number = blocks.IndexOf(block) + 1;
-                await volumes.MountPartitionAsync(block.DriveName, path, number, isReadOnly: true);
+                await volumes.MountPartitionAsync(block.DriveName, path, number, isReadOnly: true, rdbPath);
                 partitions.Add(new InstallPartition(number, block.DriveName,
                     await volumes.HasEntriesAsync($"{block.DriveName}:")));
             }
@@ -64,10 +64,13 @@ public static class InstallTargetReader
             }
         }
 
-        return new InstallTarget(path, partitions);
+        return new InstallTarget(path, partitions, rdbPath);
     }
 
-    private static async Task<List<PartitionBlock>> ReadPartitionBlocksAsync(string path)
+    /// <summary>
+    /// Read the partitions in the Rigid Disk Block at the start of the disk, or else in the first PiStorm RDB partition.
+    /// </summary>
+    private static async Task<(List<PartitionBlock> Blocks, string RdbPath)> ReadPartitionBlocksAsync(string path)
     {
         using var commandHelper = new CommandHelper(NullLogger<ICommandHelper>.Instance, false);
         var mediaResult = await commandHelper.GetReadableFileMedia(path);
@@ -77,8 +80,25 @@ public static class InstallTargetReader
         }
 
         using var media = mediaResult.Value;
-        var rigidDiskBlock = await MediaHelper.ReadRigidDiskBlockFromMedia(media);
-        return rigidDiskBlock?.PartitionBlocks.ToList() ??
-               throw new IOException($"The disk image '{path}' isn't partitioned for an Amiga. It has no Rigid Disk Block.");
+        if (await MediaHelper.ReadRigidDiskBlockFromMedia(media) is { } rigidDiskBlock)
+        {
+            return (rigidDiskBlock.PartitionBlocks.ToList(), string.Empty);
+        }
+
+        if (MediaHelper.GetPiStormRdbPartitions(media) is [var (partitionTable, number), ..])
+        {
+            var rdbPath = $"{partitionTable}/{number}";
+            var piStormMedia = MediaHelper.GetPiStormRdbMedia(media, rdbPath, "/");
+            if (piStormMedia.HasPiStormRdb &&
+                await MediaHelper.ReadRigidDiskBlockFromMedia(piStormMedia.Media) is { } piStormRigidDiskBlock)
+            {
+                return (piStormRigidDiskBlock.PartitionBlocks.ToList(), rdbPath);
+            }
+
+            throw new IOException(
+                $"The PiStorm RDB partition on the disk image '{path}' isn't partitioned. It has no Rigid Disk Block.");
+        }
+
+        throw new IOException($"The disk image '{path}' isn't partitioned for an Amiga. It has no Rigid Disk Block.");
     }
 }

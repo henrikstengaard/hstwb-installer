@@ -4,6 +4,7 @@ using Avalonia.Markup.Xaml;
 using HstWbInstaller.Core;
 using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
+using HstWbInstaller.Core.Disks;
 using HstWbInstaller.Core.Emulators;
 using HstWbInstaller.Core.Installation;
 using HstWbInstaller.Core.Settings;
@@ -29,8 +30,9 @@ public partial class App : Application
             var dataLibrary = new DataLibrary(settingsStore);
             var configurationRunner = new ConfigurationRunner(settingsStore, configurationEditor);
             var installer = new Installer(settingsStore, configurationEditor, dataLibrary, configurationRunner);
+            var diskCreator = new DiskCreator(dataLibrary, configurationRunner);
             mainWindow.DataContext = new MainWindowViewModel(dataLibrary, configurationEditor, configurationRunner,
-                installer, mainWindow, mainWindow.CloseWithoutConfirm);
+                installer, diskCreator, mainWindow, mainWindow.CloseWithoutConfirm);
             desktop.MainWindow = mainWindow;
         }
 

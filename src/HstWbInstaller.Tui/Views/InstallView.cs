@@ -91,7 +91,7 @@ public class InstallView : PageView
     public bool IsInstalling => _installer.IsInstalling;
 
     /// <summary>
-    /// Ask to stop, if it's installing. Returns true when nothing is being installed.
+    /// Ask to stop, if it's installing. Returns true when nothing is being done.
     /// </summary>
     public bool ConfirmStop()
     {
@@ -102,7 +102,7 @@ public class InstallView : PageView
 
         // last button is the default
         if (MessageBox.Query(App!, "Installing",
-                "Do you want to stop the installation?\nThe disk is then only partly installed.",
+                "Do you want to stop?\nThe disk is then only partly installed.",
                 "_Cancel", "_Stop") != 1)
         {
             return false;
@@ -242,33 +242,45 @@ public class InstallView : PageView
         _ = InstallAsync();
     }
 
-    private async Task InstallAsync()
+    private Task InstallAsync()
     {
         var title = _installer.Script!.Title;
+        return RunAsync(log => _installer.InstallAsync(log), $"Installing {title}",
+            $"{title} is installed. Run the configuration to start it.",
+            "The installation is stopped. The disk is only partly installed.",
+            "The installation failed");
+    }
+
+    /// <summary>
+    /// Run work on the selected disk, and show its log and status.
+    /// </summary>
+    private async Task RunAsync(Func<IProgress<string>, Task> work, string busyStatus, string doneStatus,
+        string stoppedStatus, string failedStatus)
+    {
         ClearResult();
 
-        var installation = _installer.InstallAsync(new InvokeProgress(line => App?.Invoke(() =>
+        var task = work(new InvokeProgress(line => App?.Invoke(() =>
         {
             _log.Add(line);
             UpdateMessages();
         })));
-        _statusLabel.Text = $"Installing {title}";
+        _statusLabel.Text = busyStatus;
         Update();
 
         string status;
         string? error = null;
         try
         {
-            await installation.ConfigureAwait(false);
-            status = $"{title} is installed. Run the configuration to start it.";
+            await task.ConfigureAwait(false);
+            status = doneStatus;
         }
         catch (OperationCanceledException)
         {
-            status = "The installation is stopped. The disk is only partly installed.";
+            status = stoppedStatus;
         }
         catch (IOException e)
         {
-            status = "The installation failed";
+            status = failedStatus;
             error = e.Message;
         }
 
@@ -290,9 +302,4 @@ public class InstallView : PageView
     }
 
     private void ShowError(string message) => MessageBox.ErrorQuery(App!, "Error", message, "_OK");
-
-    private class InvokeProgress(Action<string> report) : IProgress<string>
-    {
-        public void Report(string value) => report(value);
-    }
 }

@@ -80,11 +80,14 @@ public sealed class AmigaVolumes : IDisposable
     /// <param name="path">Path of the disk image.</param>
     /// <param name="number">Number of the partition, from 1.</param>
     /// <param name="isReadOnly">True, if it can't be changed. It's the same for all partitions on a disk image.</param>
-    public async Task MountPartitionAsync(string name, string path, int number, bool isReadOnly)
+    /// <param name="rdbPath">Where the Rigid Disk Block is in the disk image: empty at the start of it,
+    /// or a PiStorm RDB partition, for example mbr/2.</param>
+    public async Task MountPartitionAsync(string name, string path, int number, bool isReadOnly, string rdbPath = "")
     {
         // the same volume is returned, if the partition is already mounted with another name
         var (volume, root) = Check(await _volumeFactory.Open(
-            Path.Combine(Path.GetFullPath(path), "rdb", number.ToString()),
+            Path.Combine([Path.GetFullPath(path), .. rdbPath.Split('/', StringSplitOptions.RemoveEmptyEntries),
+                "rdb", number.ToString()]),
             isReadOnly ? VolumeAccess.Read : VolumeAccess.Write));
         if (volume is not AmigaVolume)
         {

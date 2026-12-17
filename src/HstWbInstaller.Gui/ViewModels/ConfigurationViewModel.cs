@@ -1,7 +1,9 @@
 using System.Reactive;
 using System.Reactive.Linq;
+using HstWbInstaller.Core;
 using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
+using HstWbInstaller.Core.Disks;
 using HstWbInstaller.Gui.Controls;
 using ReactiveUI;
 using ReactiveUI.Reactive;
@@ -15,16 +17,19 @@ public class ConfigurationViewModel : ViewModelBase
 {
     private readonly ConfigurationEditor _editor;
     private readonly DataLibrary _library;
+    private readonly DiskCreator _diskCreator;
     private readonly IDialogs _dialogs;
 
     private IReadOnlyList<DiskViewModel> _disks = [];
     private IReadOnlyList<CdRomViewModel> _cdRoms = [];
     private string? _errorText;
 
-    public ConfigurationViewModel(ConfigurationEditor editor, DataLibrary library, IDialogs dialogs)
+    public ConfigurationViewModel(ConfigurationEditor editor, DataLibrary library, DiskCreator diskCreator,
+        IDialogs dialogs)
     {
         _editor = editor;
         _library = library;
+        _diskCreator = diskCreator;
         _dialogs = dialogs;
 
         Model = CreateChoice(ConfigurationChoices.Model);
@@ -62,6 +67,7 @@ public class ConfigurationViewModel : ViewModelBase
         DeleteCommand = ReactiveCommand.CreateFromTask(DeleteAsync, this.WhenAnyValue(x => x.IsOpen));
         SaveCommand = ReactiveCommand.Create(() => { Save(); }, this.WhenAnyValue(x => x.CanSave));
         AddImageCommand = ReactiveCommand.CreateFromTask(AddImageAsync);
+        CreateImageCommand = ReactiveCommand.CreateFromTask(CreateImageAsync);
         AddDirectoryCommand = ReactiveCommand.CreateFromTask(AddDirectoryAsync);
         AddCdRomCommand = ReactiveCommand.CreateFromTask(AddCdRomAsync);
         AddEmptyCdRomCommand = ReactiveCommand.Create(() => Change(() => _editor.AddCdRom(null)));
@@ -153,6 +159,7 @@ public class ConfigurationViewModel : ViewModelBase
     public ReactiveCommand<Unit, Unit> DeleteCommand { get; }
     public ReactiveCommand<Unit, Unit> SaveCommand { get; }
     public ReactiveCommand<Unit, Unit> AddImageCommand { get; }
+    public ReactiveCommand<Unit, Unit> CreateImageCommand { get; }
     public ReactiveCommand<Unit, Unit> AddDirectoryCommand { get; }
     public ReactiveCommand<Unit, Unit> AddCdRomCommand { get; }
     public ReactiveCommand<Unit, Unit> AddEmptyCdRomCommand { get; }
@@ -256,6 +263,43 @@ public class ConfigurationViewModel : ViewModelBase
         }
     }
 
+    private async Task CreateImageAsync()
+    {
+        if (!CheckNotBusy())
+        {
+            return;
+        }
+
+        var viewModel = new DiskFormatViewModel(_diskCreator, null);
+        await _dialogs.ShowDiskFormatAsync(viewModel);
+        if (viewModel.CreatedPath is { } path &&
+            _editor.Configuration is { } configuration &&
+            !configuration.Disks.Any(disk => AppPaths.PathComparer.Equals(disk.Path, path)))
+        {
+            Change(() => _editor.AddDisk(new Disk { Type = DiskType.Image, Path = path }));
+        }
+    }
+
+    private async Task FormatDiskAsync(int index)
+    {
+        if (CheckNotBusy() && _editor.Configuration?.Disks[index] is { } disk)
+        {
+            await _dialogs.ShowDiskFormatAsync(new DiskFormatViewModel(_diskCreator, disk.Path));
+        }
+    }
+
+    private bool CheckNotBusy()
+    {
+        if (_diskCreator.IsBusy)
+        {
+            ErrorText = "Wait until the installation is done, as it can use the same disk.";
+            return false;
+        }
+
+        ErrorText = null;
+        return true;
+    }
+
     private async Task AddDirectoryAsync()
     {
         foreach (var path in await _dialogs.PickDirectoriesAsync())
@@ -329,7 +373,7 @@ public class ConfigurationViewModel : ViewModelBase
             _disks = Enumerable.Range(0, diskCount)
                 .Select(i => new DiskViewModel(() => _editor.Configuration!.Disks[i],
                     change => Change(() => _editor.ChangeDisk(i, change)),
-                    () => Change(() => _editor.RemoveDisk(i))))
+                    () => Change(() => _editor.RemoveDisk(i)), () => FormatDiskAsync(i)))
                 .ToList();
             this.RaisePropertyChanged(nameof(Disks));
         }

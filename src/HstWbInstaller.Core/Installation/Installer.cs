@@ -238,6 +238,12 @@ public class Installer
             warnings.Add("The configuration has changes that aren't saved. They are not used.");
         }
 
+        if (Target is { IsPiStorm: true })
+        {
+            warnings.Add("The disk is for a PiStorm. Write it to an SD card to use it. " +
+                         "WinUAE and FS-UAE may not be able to start it.");
+        }
+
         return warnings;
     }
 
@@ -268,23 +274,17 @@ public class Installer
         var options = script.Options.ToDictionary(option => option.Id,
             option => option.Choices[GetChoiceIndex(option)].Id);
 
-        using var cancellation = new CancellationTokenSource();
-        _cancellation = cancellation;
-        _runner.IsInstalling = true;
         try
         {
-            _installation = Task.Run(() => Install(script, target, dataSet, options, log, cancellation.Token));
-            await _installation;
+            await RunAsync(token =>
+            {
+                Install(script, target, dataSet, options, log, token);
+                return Task.CompletedTask;
+            });
         }
         catch (IOException e)
         {
             throw new IOException($"{e.Message}{Environment.NewLine}The disk is only partly installed.", e);
-        }
-        finally
-        {
-            _cancellation = null;
-            _runner.IsInstalling = false;
-            RefreshTarget();
         }
     }
 
@@ -299,6 +299,27 @@ public class Installer
         await _installation.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
     }
 
+    /// <summary>
+    /// Run work on another thread, which can be stopped with <see cref="StopAsync"/>. The emulator can't run meanwhile.
+    /// </summary>
+    private async Task RunAsync(Func<CancellationToken, Task> work)
+    {
+        using var cancellation = new CancellationTokenSource();
+        _cancellation = cancellation;
+        _runner.IsInstalling = true;
+        try
+        {
+            _installation = Task.Run(() => work(cancellation.Token));
+            await _installation;
+        }
+        finally
+        {
+            _cancellation = null;
+            _runner.IsInstalling = false;
+            RefreshTarget();
+        }
+    }
+
     private void Install(InstallScript script, InstallTarget target, DataSetMatch dataSet,
         IReadOnlyDictionary<string, string> options, IProgress<string>? log, CancellationToken cancellationToken)
     {
@@ -307,11 +328,13 @@ public class Installer
             using var volumes = new AmigaVolumes();
             foreach (var partition in target.Partitions)
             {
-                volumes.MountPartitionAsync(partition.DeviceName, target.Path, partition.Number, isReadOnly: false)
+                volumes.MountPartitionAsync(partition.DeviceName, target.Path, partition.Number, isReadOnly: false,
+                        target.RdbPath)
                     .GetAwaiter().GetResult();
             }
 
-            volumes.MountPartitionAsync(SystemVolumeName, target.Path, target.SystemPartition.Number, isReadOnly: false)
+            volumes.MountPartitionAsync(SystemVolumeName, target.Path, target.SystemPartition.Number, isReadOnly: false,
+                    target.RdbPath)
                 .GetAwaiter().GetResult();
 
             var filesDirectory = Path.Combine(script.Directory, FilesDirectoryName);

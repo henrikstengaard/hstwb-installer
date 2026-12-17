@@ -3,6 +3,7 @@ using System.Text;
 using Hst.Amiga.FileSystems;
 using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
+using HstWbInstaller.Core.Disks;
 using HstWbInstaller.Core.Emulators;
 using HstWbInstaller.Core.Installation;
 using HstWbInstaller.Core.Settings;
@@ -200,6 +201,24 @@ public sealed class InstallerTests : IDisposable
 
         Assert.Contains("not found", Assert.Single(installer.GetProblems()));
         await Assert.ThrowsAsync<IOException>(() => installer.InstallAsync());
+    }
+
+    [Theory]
+    [InlineData(DiskLayout.Rdb)]
+    [InlineData(DiskLayout.PiStormMbr)]
+    [InlineData(DiskLayout.PiStormGpt)]
+    public async Task CreatedDiskIsInstalledTo(DiskLayout layout)
+    {
+        await DiskFormatter.FormatAsync(_imagePath, new DiskFormat(layout, 4 * DiskPartitioner.Gigabyte,
+                AmigaFileSystem.Pfs3), _directory.Write(TestDisks.FileSystem, "pfs3aio"), null, false,
+            CancellationToken.None);
+        var installer = await CreateAsync("writeText('SYSTEMDIR:A', 'a');");
+
+        Assert.Equal(layout != DiskLayout.Rdb, installer.Target!.IsPiStorm);
+        Assert.Equal(layout != DiskLayout.Rdb, installer.GetWarnings().Any(warning => warning.Contains("PiStorm")));
+        Assert.True(installer.CanInstall, string.Join("\n", installer.GetProblems()));
+        await installer.InstallAsync();
+        Assert.True(installer.Target!.SystemPartition.HasFiles);
     }
 
     [Theory]

@@ -8,12 +8,18 @@ namespace HstWbInstaller.Gui.ViewModels;
 /// <summary>
 /// Hard disk image or directory in the configuration.
 /// </summary>
-public class DiskViewModel(Func<Disk> getDisk, Action<Func<Disk, Disk>> change, Action remove) : ViewModelBase
+public class DiskViewModel(Func<Disk> getDisk, Action<Func<Disk, Disk>> change, Action remove, Func<Task> format)
+    : ViewModelBase
 {
     public bool IsDirectory => getDisk().Type == DiskType.Directory;
     public string Icon => IsDirectory ? "fa-solid fa-folder-open" : "fa-solid fa-hard-drive";
     public string TypeText => IsDirectory ? "Directory" : "Image";
     public string Path => getDisk().Path;
+
+    /// <summary>
+    /// True, if it's an image that can be partitioned and formatted.
+    /// </summary>
+    public bool CanFormat => !IsDirectory && !ReadOnly;
 
     public bool ReadOnly
     {
@@ -56,11 +62,13 @@ public class DiskViewModel(Func<Disk> getDisk, Action<Func<Disk, Disk>> change, 
 
     public ReactiveCommand<Unit, Unit> RemoveCommand { get; } = ReactiveCommand.Create(remove);
 
+    public ReactiveCommand<Unit, Unit> FormatCommand { get; } = ReactiveCommand.CreateFromTask(format);
+
     public void Refresh()
     {
         string[] properties =
         [
-            nameof(IsDirectory), nameof(Icon), nameof(TypeText), nameof(Path), nameof(ReadOnly), nameof(VolumeName),
+            nameof(IsDirectory), nameof(Icon), nameof(TypeText), nameof(Path), nameof(CanFormat), nameof(ReadOnly), nameof(VolumeName),
             nameof(BootPriority)
         ];
         foreach (var property in properties)

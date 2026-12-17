@@ -50,6 +50,10 @@ Terminal.Gui has no icons, so the menu shows text only.
 - The dialog of a rom has the roms from the last scan that fit, and then the actions to select another file or remove it.
 - Files are shown without their directory. The dialog of a file or disk shows the whole path.
 - `Update` creates the rows again after each change, as one setting can change others. The same row stays selected.
+- "Add disk" can also create a hard disk image, and the dialog of an image that isn't read only can partition and format it. See [disks.md](disks.md).
+  - `ShowDiskDialog` has rows for the type, the size in GB and the file system. The file systems are `PFS3`, `PDS3`, `SFS0` and `DOS3` to `DOS7`, each with a short label. PFS3, PDS3 and SFS0 have a Download row, and a File row when it isn't downloaded. FFS always has a File row. Below them are the partitions the disk gets and what prevents it.
+  - Create asks where to save the image with `AskSavePath`. The image is added to the open configuration as an unsaved change. Partition and format asks first.
+  - The buttons are views in the dialog, and not dialog buttons, so the dialog stays open while it works. The log and the status replace the partitions. Cancel and `Esc` stop it, and the dialog stays open until the disk is closed. When it's done, the dialog stays open with the log and the status. The rows and the start button are then disabled, and Cancel becomes Close.
 
 ## Run page
 

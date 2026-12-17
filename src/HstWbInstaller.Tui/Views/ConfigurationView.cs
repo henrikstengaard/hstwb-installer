@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
+using HstWbInstaller.Core;
 using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Core.DataSets;
+using HstWbInstaller.Core.Disks;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
 
@@ -13,6 +15,7 @@ public class ConfigurationView : PageView
 {
     private readonly ConfigurationEditor _editor;
     private readonly DataLibrary _library;
+    private readonly DiskCreator _diskCreator;
     private readonly Button _copyButton;
     private readonly Button _saveButton;
     private readonly Button _deleteButton;
@@ -21,12 +24,13 @@ public class ConfigurationView : PageView
 
     private IReadOnlyList<Setting> _settings = [];
 
-    public ConfigurationView(ConfigurationEditor editor, DataLibrary library) : base(
+    public ConfigurationView(ConfigurationEditor editor, DataLibrary library, DiskCreator diskCreator) : base(
         "Configuration",
         "Edit Amiga configurations for running in an emulator or installing packages.")
     {
         _editor = editor;
         _library = library;
+        _diskCreator = diskCreator;
 
         var openButton = CreateButton("_Open", null, Open);
         var newButton = CreateButton("_New", openButton, () => OpenOther(_editor.New));
@@ -288,7 +292,7 @@ public class ConfigurationView : PageView
             yield return new Setting($"Disk {i + 1}", GetDiskText(disk), () => EditDisk(index, disk));
         }
 
-        yield return new Setting("Add disk", "Image or directory", AddDisk);
+        yield return new Setting("Add disk", "Image, new image or directory", AddDisk);
 
         for (var i = 0; i < configuration.CdRoms.Count; i++)
         {
@@ -371,12 +375,19 @@ public class ConfigurationView : PageView
 
     private void AddDisk()
     {
-        switch (Choose("Add disk", ["Hard disk image", "Directory"], 0))
+        switch (Choose("Add disk", ["Hard disk image", "Create hard disk image", "Directory"], 0))
         {
             case 0 when AskPath(ConfigurationFileType.DiskImage) is { } path:
                 Change(() => _editor.AddDisk(new Disk { Type = DiskType.Image, Path = path }));
                 break;
-            case 1 when AskPath(null) is { } path:
+            case 1 when ShowDiskDialog(null) is { } path:
+                if (_editor.Configuration?.Disks.Any(disk => AppPaths.PathComparer.Equals(disk.Path, path)) == false)
+                {
+                    Change(() => _editor.AddDisk(new Disk { Type = DiskType.Image, Path = path }));
+                }
+
+                break;
+            case 2 when AskPath(null) is { } path:
                 Change(() => _editor.AddDisk(ConfigurationRules.CreateDirectoryDisk(path)));
                 break;
         }
@@ -418,8 +429,19 @@ public class ConfigurationView : PageView
                 .. actions, $"Change volume name: {disk.VolumeName}", $"Change boot priority: {disk.BootPriority}"
             ];
         }
+        else if (!disk.ReadOnly)
+        {
+            actions = [.. actions, "Partition and format"];
+        }
 
-        switch (Choose($"Disk {index + 1}", actions, 0, disk.Path))
+        var action = Choose($"Disk {index + 1}", actions, 0, disk.Path);
+        if (action == 2 && disk.Type == DiskType.Image)
+        {
+            ShowDiskDialog(disk.Path);
+            return;
+        }
+
+        switch (action)
         {
             case 0:
                 Change(() => _editor.ChangeDisk(index, current => current with { ReadOnly = !disk.ReadOnly }));
@@ -445,23 +467,290 @@ public class ConfigurationView : PageView
         }
     }
 
+    /// <summary>
+    /// Show how a disk is partitioned and formatted, let the user change it, and create the disk image or partition
+    /// and format it. Returns the path of the created image, or null if none is created.
+    /// </summary>
+    /// <param name="path">Disk image to partition and format, or null to create a new one.</param>
+    private string? ShowDiskDialog(string? path)
+    {
+        if (_diskCreator.IsBusy)
+        {
+            MessageBox.ErrorQuery(App!, "Error", "Wait until the installation is done, as it can use the same disk.",
+                "_OK");
+            return null;
+        }
+
+        var format = DiskCreator.GetDefaultFormat(path);
+        var log = new List<string>();
+        var status = string.Empty;
+        string? error = null;
+        string? createdPath = null;
+        CancellationTokenSource? cancellation = null;
+
+        // the dialog stays open when it's done, so the log can be read
+        var isDone = false;
+        List<(string Text, Action Edit)> rows = [];
+
+        using var dialog = new Dialog
+        {
+            Title = path is null ? "Create hard disk image" : "Partition and format",
+            Width = Dim.Percent(80)
+        };
+        var descriptionView = CreateTextView(path is null
+            ? "Create a new hard disk image, partition and format it, and add it to the configuration."
+            : $"Partition and format '{path}'. Everything on it is deleted.");
+        var list = new ListView { Y = Pos.Bottom(descriptionView) + 1, Width = Dim.Fill(), Height = 5 };
+        var infoView = new View { Y = Pos.Bottom(list) + 1, Width = Dim.Fill(), Height = 10 };
+        infoView.TextFormatter.WordWrap = true;
+        var startButton = new Button
+        {
+            Text = path is null ? "C_reate" : "_Partition and format",
+            Y = Pos.Bottom(infoView) + 1,
+            IsDefault = true,
+            ShadowStyle = null
+        };
+        var cancelButton = new Button
+        {
+            Text = "_Cancel",
+            X = Pos.Right(startButton) + 1,
+            Y = Pos.Top(startButton),
+            ShadowStyle = null
+        };
+        dialog.Add(descriptionView, list, infoView, startButton, cancelButton);
+
+        list.Accepting += (_, e) =>
+        {
+            e.Handled = true;
+            if (cancellation is null && !isDone && list.SelectedItem is { } index && index >= 0 && index < rows.Count)
+            {
+                rows[index].Edit();
+                error = null;
+                UpdateDialog();
+            }
+        };
+        startButton.Accepting += (_, e) =>
+        {
+            e.Handled = true;
+            Start();
+        };
+        cancelButton.Accepting += (_, e) =>
+        {
+            e.Handled = true;
+            if (cancellation is not null)
+            {
+                cancellation.Cancel();
+            }
+            else
+            {
+                App!.RequestStop(dialog);
+            }
+        };
+
+        // the disk is written until it's stopped, so it's stopped first and the dialog stays open until then
+        dialog.IsRunningChanging += (_, e) =>
+        {
+            if (!e.NewValue && cancellation is not null)
+            {
+                e.Cancel = true;
+                cancellation.Cancel();
+            }
+        };
+
+        UpdateDialog();
+        list.SetFocus();
+        App!.Run(dialog);
+        return createdPath;
+
+        void UpdateDialog()
+        {
+            var name = DiskFormatter.GetFileSystemInfo(format.FileSystem).Name;
+            rows =
+            [
+                (FormatRow("Type", DiskFormatTexts.GetTitle(format.Layout)), EditLayout),
+                (FormatRow("Size", DiskFormatTexts.FormatSize(format.Size)), EditSize),
+                (FormatRow("File system", DiskFormatTexts.GetOption(format.FileSystem)), EditFileSystem)
+            ];
+            if (DiskCreator.GetDownload(format.FileSystem) is not null)
+            {
+                rows.Add((FormatRow("Download", format.Download ? "From Aminet" : "No, select a file"),
+                    () => format = format with { Download = !format.Download }));
+            }
+
+            if (!format.IsDownloaded)
+            {
+                rows.Add((FormatRow("File", format.FileSystemPath.Length > 0 ? format.FileSystemPath
+                    : format.FileSystem.IsFfs() && !format.FileSystem.HasLongFileNames() ? DiskCreator.FfsDefaultSource
+                    : $"Select a file with {name}"), EditFile));
+            }
+
+            var selectedIndex = list.SelectedItem ?? 0;
+            list.SetSource(new ObservableCollection<string>(rows.Select(row => row.Text)));
+            list.SelectedItem = Math.Clamp(selectedIndex, 0, rows.Count - 1);
+            list.Enabled = cancellation is null && !isDone;
+
+            var problems = _diskCreator.GetProblems(format);
+            List<string> messages;
+            if (cancellation is not null || log.Count > 0)
+            {
+                // the last lines, when there isn't room for all of them
+                messages = [.. log.TakeLast(Math.Max(1, infoView.Viewport.Height - 2))];
+                messages.AddRange(new[] { status, error }.OfType<string>().Where(text => text.Length > 0));
+            }
+            else
+            {
+                messages = DiskPartitioner.GetProblems(format).Count == 0
+                    ? [DiskFormatTexts.DescribePartitions(format)]
+                    : [];
+                messages.AddRange(problems);
+                messages.AddRange(_diskCreator.GetWarnings(format).Select(warning => $"! {warning}"));
+            }
+
+            infoView.Text = string.Join("\n", messages);
+            startButton.Enabled = cancellation is null && !isDone && problems.Count == 0;
+            cancelButton.Text = isDone ? "_Close" : "_Cancel";
+        }
+
+        void EditLayout()
+        {
+            if (Choose("Type", DiskFormatTexts.Layouts.Select(DiskFormatTexts.GetTitle).ToList(),
+                    DiskFormatTexts.Layouts.ToList().IndexOf(format.Layout)) is { } index)
+            {
+                format = format with { Layout = DiskFormatTexts.Layouts[index] };
+            }
+        }
+
+        void EditSize()
+        {
+            if (AskText("Size in GB", DiskFormatTexts.FormatGigabytes(format.Size)) is not { } text)
+            {
+                return;
+            }
+
+            if (DiskFormatTexts.ParseGigabytes(text) is { } size)
+            {
+                format = format with { Size = size };
+            }
+            else
+            {
+                MessageBox.ErrorQuery(App!, "Error", $"'{text}' is not a size in GB.", "_OK");
+            }
+        }
+
+        void EditFileSystem()
+        {
+            if (Choose("File system", DiskFormatTexts.FileSystems.Select(DiskFormatTexts.GetOption).ToList(),
+                    DiskFormatTexts.FileSystems.ToList().IndexOf(format.FileSystem)) is { } index)
+            {
+                format = format with { FileSystem = DiskFormatTexts.FileSystems[index] };
+            }
+        }
+
+        void EditFile()
+        {
+            // a file that is already selected can also be cleared
+            var action = format.FileSystemPath.Length == 0
+                ? 0
+                : Choose("File system", ["Select another file", "Clear"], 0, format.FileSystemPath);
+            if (action == 1)
+            {
+                format = format with { FileSystemPath = string.Empty };
+            }
+            else if (action == 0 && AskPath(ConfigurationFileType.FileSystem) is { } filePath)
+            {
+                format = format with { FileSystemPath = filePath };
+            }
+        }
+
+        void Start()
+        {
+            if (cancellation is not null || isDone || _diskCreator.GetProblems(format).Count > 0)
+            {
+                return;
+            }
+
+            var startFormat = format;
+            if (path is null)
+            {
+                if (AskSavePath("Create hard disk image", ConfigurationFileType.DiskImage) is not { } newPath)
+                {
+                    return;
+                }
+
+                var newName = Path.GetFileName(newPath);
+                _ = RunAsync((progress, token) => _diskCreator.CreateAsync(newPath, startFormat, progress, token),
+                    $"Creating {newName}", $"Creating the disk image is stopped. {newName} is deleted.",
+                    "Creating the disk image failed", $"{newName} is created, partitioned and formatted.",
+                    () => createdPath = Path.GetFullPath(newPath));
+                return;
+            }
+
+            // last button is the default
+            if (MessageBox.Query(App!, "Partition and format",
+                    $"Everything on '{path}' is deleted.\nDo you want to partition and format it?",
+                    "_Cancel", "_Partition and format") != 1)
+            {
+                return;
+            }
+
+            var name = Path.GetFileName(path);
+            _ = RunAsync((progress, token) => _diskCreator.FormatAsync(path, startFormat, progress, token),
+                $"Partitioning and formatting {name}", $"Partitioning is stopped. {name} is only partly formatted.",
+                "Partitioning failed", $"{name} is partitioned and formatted.", () => { });
+        }
+
+        async Task RunAsync(Func<IProgress<string>, CancellationToken, Task> work, string busyStatus,
+            string stoppedStatus, string failedStatus, string doneStatus, Action done)
+        {
+            using var tokenSource = new CancellationTokenSource();
+            cancellation = tokenSource;
+            log.Clear();
+            status = busyStatus;
+            error = null;
+            UpdateDialog();
+
+            var succeeded = false;
+            try
+            {
+                await work(new InvokeProgress(line => App?.Invoke(() =>
+                {
+                    log.Add(line);
+                    UpdateDialog();
+                })), tokenSource.Token).ConfigureAwait(false);
+                succeeded = true;
+            }
+            catch (OperationCanceledException)
+            {
+                status = stoppedStatus;
+            }
+            catch (IOException e)
+            {
+                status = failedStatus;
+                error = e.Message;
+            }
+
+            App?.Invoke(() =>
+            {
+                cancellation = null;
+                if (succeeded)
+                {
+                    done();
+                    isDone = true;
+                    status = doneStatus;
+                    cancelButton.SetFocus();
+                }
+
+                UpdateDialog();
+            });
+        }
+    }
+
+    private static string FormatRow(string title, string value) => $"{title,-12} {value}";
+
     private void Change(Action change)
     {
         change();
         Update();
-    }
-
-    /// <summary>
-    /// Ask the user for a text. Returns null, if the user cancels.
-    /// </summary>
-    private string? AskText(string title, string text)
-    {
-        using var dialog = new Dialog { Title = title, Width = Dim.Percent(70) };
-        var textField = new TextField { Text = text, Width = Dim.Fill() };
-        dialog.Add(textField);
-
-        // the text field doesn't handle Enter, so it presses the default button
-        return RunDialog(dialog, textField) ? textField.Text : null;
     }
 
     /// <summary>

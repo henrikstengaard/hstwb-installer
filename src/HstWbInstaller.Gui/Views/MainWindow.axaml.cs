@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Platform.Storage;
 using HstWbInstaller.Core.Configurations;
 using HstWbInstaller.Gui.ViewModels;
 
@@ -9,10 +8,12 @@ public partial class MainWindow : Window, IDialogs
 {
     private bool _isQuitConfirmed;
     private bool _isQuitDialogOpen;
+    private readonly WindowDialogs _dialogs;
 
     public MainWindow()
     {
         InitializeComponent();
+        _dialogs = new WindowDialogs(this);
     }
 
     /// <summary>
@@ -24,43 +25,17 @@ public partial class MainWindow : Window, IDialogs
         Close();
     }
 
-    public async Task<IReadOnlyList<string>> PickDirectoriesAsync()
-    {
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
-        {
-            Title = "Add directory",
-            AllowMultiple = true
-        });
+    public Task<IReadOnlyList<string>> PickDirectoriesAsync() => _dialogs.PickDirectoriesAsync();
 
-        // folders without a path are not in the file system, for example a phone
-        return folders.Select(folder => folder.TryGetLocalPath()).OfType<string>().ToList();
-    }
+    public Task<string?> PickFileAsync(ConfigurationFileType fileType) => _dialogs.PickFileAsync(fileType);
 
-    public async Task<string?> PickFileAsync(ConfigurationFileType fileType)
-    {
-        List<FilePickerFileType> filters = [FilePickerFileTypes.All];
-        if (fileType.Extensions.Count > 0)
-        {
-            filters.Insert(0, new FilePickerFileType(fileType.Name)
-            {
-                // upper and lower case are different on Linux
-                Patterns = fileType.Extensions
-                    .SelectMany(extension => new[] { $"*{extension}", $"*{extension.ToUpperInvariant()}" })
-                    .ToList()
-            });
-        }
-
-        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = fileType.Title,
-            FileTypeFilter = filters
-        });
-
-        return files.Count == 0 ? null : files[0].TryGetLocalPath();
-    }
+    public Task<string?> SaveFileAsync(string title, ConfigurationFileType fileType, string suggestedName) =>
+        _dialogs.SaveFileAsync(title, fileType, suggestedName);
 
     public Task<int?> AskAsync(string title, string message, params IReadOnlyList<string> buttons) =>
-        new ConfirmDialog(title, message, buttons).ShowDialog<int?>(this);
+        _dialogs.AskAsync(title, message, buttons);
+
+    public Task ShowDiskFormatAsync(DiskFormatViewModel viewModel) => _dialogs.ShowDiskFormatAsync(viewModel);
 
     protected override async void OnClosing(WindowClosingEventArgs e)
     {

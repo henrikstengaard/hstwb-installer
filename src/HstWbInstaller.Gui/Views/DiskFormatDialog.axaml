@@ -1,0 +1,80 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HstWbInstaller.Gui.ViewModels"
+        xmlns:controls="using:HstWbInstaller.Gui.Controls"
+        xmlns:ia="clr-namespace:Optris.Icons.Avalonia;assembly=Optris.Icons.Avalonia"
+        x:Class="HstWbInstaller.Gui.Views.DiskFormatDialog"
+        x:DataType="vm:DiskFormatViewModel"
+        Title="{Binding Title}"
+        Icon="avares://HstWbInstaller.Gui/Assets/hstwb-installer.ico"
+        Width="600" SizeToContent="Height"
+        CanResize="False" CanMinimize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+
+  <StackPanel Margin="16" Spacing="12">
+    <TextBlock Classes="body" Text="{Binding Description}" TextWrapping="Wrap" />
+
+    <Border Classes="warning"
+            IsVisible="{Binding ErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" />
+    </Border>
+
+    <StackPanel Spacing="12" IsEnabled="{Binding CanChange}">
+      <Grid ColumnDefinitions="*,*,2*" ColumnSpacing="8">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="detail" Text="Type" />
+          <controls:OptionComboBox Options="{Binding Layouts}" SelectCommand="{Binding SelectLayoutCommand}"
+                                   HorizontalAlignment="Stretch" AutomationProperties.Name="Disk type" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="4">
+          <TextBlock Classes="detail" Text="Size in GB" />
+          <NumericUpDown Value="{Binding Size}" Minimum="{Binding MinSize}" Maximum="{Binding MaxSize}"
+                         Increment="1" FormatString="0.#" HorizontalAlignment="Stretch"
+                         AutomationProperties.Name="Disk size in GB" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="4">
+          <TextBlock Classes="detail" Text="File system" />
+          <controls:OptionComboBox Options="{Binding FileSystems}" SelectCommand="{Binding SelectFileSystemCommand}"
+                                   HorizontalAlignment="Stretch" AutomationProperties.Name="File system" />
+        </StackPanel>
+      </Grid>
+
+      <CheckBox Content="Download from Aminet" IsChecked="{Binding Download}" IsVisible="{Binding CanDownload}" />
+
+      <Grid ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding CanSelectFileSystem}">
+        <TextBox Text="{Binding FileSystemPath, Mode=OneWay}" IsReadOnly="True"
+                 PlaceholderText="{Binding FileSystemPlaceholder}" ToolTip.Tip="{Binding FileSystemPath}"
+                 AutomationProperties.Name="File system file" />
+        <Button Grid.Column="1" Classes="icon" Command="{Binding BrowseFileSystemCommand}"
+                ToolTip.Tip="Select a file with the file system, or an lha, adf or iso file with it"
+                AutomationProperties.Name="Select file system">
+          <ia:Icon Value="fa-solid fa-folder-open" FontSize="14" />
+        </Button>
+        <Button Grid.Column="2" Classes="icon" Command="{Binding ClearFileSystemCommand}"
+                IsEnabled="{Binding HasFileSystemPath}" ToolTip.Tip="Clear the file"
+                AutomationProperties.Name="Clear file system">
+          <ia:Icon Value="fa-solid fa-xmark" FontSize="14" />
+        </Button>
+      </Grid>
+
+      <TextBlock Classes="detail" Text="{Binding PartitionsText}" TextWrapping="Wrap"
+                 IsVisible="{Binding PartitionsText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <TextBlock Classes="detail" Text="{Binding WarningText}" TextWrapping="Wrap"
+                 IsVisible="{Binding WarningText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+
+    <ScrollViewer MaxHeight="200"
+                  IsVisible="{Binding LogText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Classes="detail" Text="{Binding LogText}" TextWrapping="Wrap" />
+    </ScrollViewer>
+
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0">
+        <Button Content="{Binding StartText}" Classes="accent" IsDefault="True" Command="{Binding StartCommand}" />
+        <Button Content="{Binding CancelText}" IsCancel="True" Command="{Binding CancelCommand}" />
+      </StackPanel>
+      <TextBlock Classes="status" Text="{Binding StatusText}" ToolTip.Tip="{Binding StatusText}"
+                 VerticalAlignment="Center" />
+    </DockPanel>
+  </StackPanel>
+</Window>

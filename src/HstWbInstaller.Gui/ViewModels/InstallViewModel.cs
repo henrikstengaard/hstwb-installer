@@ -103,7 +103,7 @@ public class InstallViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Ask to stop, if it's installing. Returns true when nothing is being installed.
+    /// Ask to stop, if it's installing. Returns true when nothing is being done.
     /// </summary>
     public async Task<bool> ConfirmStopAsync()
     {
@@ -113,7 +113,7 @@ public class InstallViewModel : ViewModelBase
         }
 
         if (await _dialogs.AskAsync("Installing",
-                "Do you want to stop the installation? The disk is then only partly installed.",
+                "Do you want to stop? The disk is then only partly installed.",
                 "Stop", "Cancel") != 0)
         {
             return false;
@@ -135,6 +135,18 @@ public class InstallViewModel : ViewModelBase
         }
 
         var title = _installer.Script!.Title;
+        await RunAsync(log => _installer.InstallAsync(log), $"Installing {title}",
+            $"{title} is installed. Run the configuration to start it.",
+            "The installation is stopped. The disk is only partly installed.",
+            "The installation failed");
+    }
+
+    /// <summary>
+    /// Run work on the selected disk, and show its log and status.
+    /// </summary>
+    private async Task RunAsync(Func<IProgress<string>, Task> work, string busyStatus, string doneStatus,
+        string stoppedStatus, string failedStatus)
+    {
         ErrorText = null;
         LogText = string.Empty;
         var log = new Progress<string>(line =>
@@ -142,24 +154,24 @@ public class InstallViewModel : ViewModelBase
 
         try
         {
-            var installation = _installer.InstallAsync(log);
-            StatusText = $"Installing {title}";
+            var task = work(log);
+            StatusText = busyStatus;
             RefreshProperties();
 
-            await installation;
-            StatusText = $"{title} is installed. Run the configuration to start it.";
+            await task;
+            StatusText = doneStatus;
         }
         catch (OperationCanceledException)
         {
-            StatusText = "The installation is stopped. The disk is only partly installed.";
+            StatusText = stoppedStatus;
         }
         catch (IOException e)
         {
-            StatusText = "The installation failed";
+            StatusText = failedStatus;
             ErrorText = e.Message;
         }
 
-        RefreshProperties();
+        RefreshLists();
     }
 
     private void Change(Action change)
@@ -177,6 +189,11 @@ public class InstallViewModel : ViewModelBase
         }
 
         // also when it fails, as the list then has another option selected
+        RefreshLists();
+    }
+
+    private void RefreshLists()
+    {
         Scripts = new OptionList(_installer.Scripts.Select(script => script.Title).ToList(),
             _installer.Script is { } script ? _installer.Scripts.ToList().IndexOf(script) : -1);
         Options = _installer.Script?.Options.Select(CreateOption).ToList() ?? [];

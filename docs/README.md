@@ -11,5 +11,6 @@ These documents describe how the C# rewrite in [`src`](../src/README.md) is buil
 | [configurations.md](configurations.md) | Amiga configurations: json format, rules for what hardware fits together, and files. |
 | [emulators.md](emulators.md) | Find and run WinUAE and FS-UAE, and convert configurations to them: options, disks and what isn't supported. |
 | [install-scripts.md](install-scripts.md) | Install scripts in JavaScript: files, functions, how to write them and convert AmigaDOS scripts, and install to a disk image. |
+| [disks.md](disks.md) | Create, partition and format disk images: RDB and PiStorm types, Amiga partitions, file systems and sizes. |
 
 Keep these documents up to date. Update them in the same change as the code they describe.
