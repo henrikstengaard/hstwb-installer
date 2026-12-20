@@ -22,6 +22,7 @@
 | `Controls/SettingCard.cs` | Card with an icon and a title above a setting. |
 | `Controls/OptionComboBox.cs` | Combo box for options that change. |
 | `Controls/StatusIcon.cs` | Icon with the color of a status: valid, warning, error or none. |
+| `Controls/DiskPartitionBar.cs` | Bar with the parts of a partition table, each as wide as its share. |
 | `ViewModels/ViewModelBase.cs` | Base class for view models. |
 | `ViewModels/IDialogs.cs` | Dialogs for the view models: select directories or a file, save a file, ask a question, and create or partition a disk. `WindowDialogs` implements it for a window, and `MainWindow` uses it. |
 | `ViewModels/NavItemViewModel.cs` | Sidebar item with page key, title, icon, description and active state. |
@@ -100,6 +101,8 @@ The Disks card can also create disk images, and partition and format them. See [
 - The dialog has its own `WindowDialogs`, so the file dialogs and questions are owned by it. Create asks where to save the image, and Partition and format asks first.
 - The dialog shows the log and the status while it works. The settings and the start button are disabled meanwhile. Cancel and closing the dialog stop it, and the dialog stays open until the disk is closed.
 - When it's done, the dialog stays open with the log and the status, so the user can read them. The settings and the start button stay disabled, and Cancel becomes Close. `ConfigurationViewModel` checks `DiskFormatViewModel.CreatedPath` when the dialog is closed.
+- Below each image is a bar for each of its partition tables, like Hst Imager shows them. See [disks.md](disks.md#partition-overview). `DiskViewModel.LoadOverviewAsync` reads them on another thread, and `Tables` has them. `OverviewText` says why there are none, for example "Not partitioned." or why the image can't be read. `RefreshSettings` reads them again after each change, and they are only shown again if the image has changed. They are also read again when the dialog is closed.
+- `DiskPartitionBar` shows one table. A table inside a partition is another `DiskPartitionBar` in the same column of the grid, below the partition, so they stay aligned. The column is at least as wide as all parts in it. Each part is a `Border` with the name, and the size if it's a partition or unallocated. Its width is its percent of the table, at least 52 pixels, so a small partition can still be seen and `FAT32` fits in it. The tooltip has the partition number, name, file system and size.
 
 Each type of setting is a `SettingCard` with an icon:
 
@@ -169,6 +172,7 @@ A selector matches the style key of a control. Use `:is(TextBlock).body` to also
 | `Button.data-set`, `Border.data-set-file` | Data set to expand or collapse, and a file in its details. |
 | `Border.card` | Background of an item in a list. |
 | `Icon.status`, with `valid`, `warning` or `error` | Set by `StatusIcon`. |
+| `Border.disk-part`, with `table`, `partition` or `unallocated` | Part of a partition table, set by `DiskPartitionBar`. The colors are the `AppDiskPartitionTable*`, `AppDiskPartition*` and `AppDiskUnallocated*` brushes: blue, green and grey like Hst Imager. |
 | `Border.warning` | Warning or error message. |
 | `Border.action-bar` | Action bar at the bottom of a page. |
 

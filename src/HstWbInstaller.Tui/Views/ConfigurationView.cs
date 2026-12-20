@@ -63,6 +63,17 @@ public class ConfigurationView : PageView
         Add(openButton, newButton, _copyButton, _saveButton, _deleteButton, _settingList, _statusLabel);
         Update();
 
+        // the partition bars fit the width of the list
+        var listWidth = _settingList.Viewport.Width;
+        _settingList.ViewportChanged += (_, _) =>
+        {
+            if (_settingList.Viewport.Width != listWidth)
+            {
+                listWidth = _settingList.Viewport.Width;
+                Update();
+            }
+        };
+
         // files can have changed outside the application since the page was shown last
         VisibleChanged += (_, _) =>
         {
@@ -290,6 +301,13 @@ public class ConfigurationView : PageView
             var index = i;
             var disk = configuration.Disks[i];
             yield return new Setting($"Disk {i + 1}", GetDiskText(disk), () => EditDisk(index, disk));
+            if (disk.Type == DiskType.Image)
+            {
+                foreach (var setting in GetPartitionSettings(index, disk))
+                {
+                    yield return setting;
+                }
+            }
         }
 
         yield return new Setting("Add disk", "Image, new image or directory", AddDisk);
@@ -364,6 +382,109 @@ public class ConfigurationView : PageView
                 }
             });
     }
+
+    /// <summary>
+    /// Rows with a bar for each partition table of a disk image, like Hst Imager shows them.
+    /// </summary>
+    private IEnumerable<Setting> GetPartitionSettings(int index, Disk disk)
+    {
+        // titles are unique, so the selected row is kept when the list is updated
+        var title = $"  Disk {index + 1}";
+        DiskOverview overview;
+        try
+        {
+            // images that haven't changed aren't read again
+            overview = DiskOverviewReader.Read(disk.Path);
+        }
+        catch (IOException e)
+        {
+            return [new Setting(title, e.Message, () => EditDisk(index, disk))];
+        }
+
+        if (overview.Tables.Count == 0)
+        {
+            return [new Setting(title, "Not partitioned", () => EditDisk(index, disk))];
+        }
+
+        var width = Math.Max(MinBarWidth, _settingList.Viewport.Width - SettingTitleWidth - 1);
+        return overview.Tables
+            .SelectMany(table => FormatBars(table, width))
+            .Select(row => new Setting($"{title} {row.Name}", row.Bar, () => EditDisk(index, disk)));
+    }
+
+    private const int MinBarWidth = 20;
+
+    /// <summary>
+    /// Space for a device name in brackets, for example "[DH0]".
+    /// </summary>
+    private const int MinPartWidth = 5;
+
+    /// <summary>
+    /// Bar with each part of a partition table as wide as its share, for example "[RDB][DH0 1 GB][DH1 PFS3 3 GB    ]".
+    /// Space that isn't used is filled with ░. The bar of a partition table inside a partition is after it,
+    /// indented to be below the partition and with the same width as it.
+    /// </summary>
+    internal static IEnumerable<(string Name, string Bar)> FormatBars(DiskOverviewTable table, int width, int indent = 0)
+    {
+        if (table.Parts.Count == 0)
+        {
+            return [];
+        }
+
+        var widths = table.Parts
+            .Select(part => Math.Max(GetMinBarWidth(part), (int)Math.Round(part.Percent / 100 * width)))
+            .ToArray();
+
+        // the largest part gets what is left after rounding
+        var left = width - widths.Sum();
+        if (left > 0)
+        {
+            widths[Array.IndexOf(widths, widths.Max())] += left;
+        }
+
+        // the parts with most space to spare make room for the small ones
+        for (; left < 0; left++)
+        {
+            var spare = widths.Select((partWidth, i) => partWidth - GetMinBarWidth(table.Parts[i])).ToArray();
+            if (spare.Max() <= 0)
+            {
+                break;
+            }
+
+            widths[Array.IndexOf(spare, spare.Max())]--;
+        }
+
+        var bar = new System.Text.StringBuilder(new string(' ', indent));
+        var nestedBars = new List<(string Name, string Bar)>();
+        foreach (var (part, partWidth) in table.Parts.Zip(widths))
+        {
+            if (part.Table is { } nestedTable)
+            {
+                nestedBars.AddRange(FormatBars(nestedTable, partWidth, bar.Length));
+            }
+
+            var inner = partWidth - 2;
+            var size = DiskFormatTexts.FormatPartSize(part.Size);
+
+            // the name of an MBR or GPT partition can be its file system
+            string[] texts = part.Type == DiskOverviewPartType.PartitionTable ? [part.Name]
+                : part.FileSystem.Length == 0 || part.FileSystem == part.Name ? [$"{part.Name} {size}", part.Name]
+                : [$"{part.Name} {part.FileSystem} {size}", $"{part.Name} {size}", part.Name];
+            var text = texts.FirstOrDefault(candidate => candidate.Length <= inner) ?? part.Name[..Math.Min(part.Name.Length, inner)];
+            var fill = part.Type == DiskOverviewPartType.Unallocated ? '░' : ' ';
+            bar.Append('[').Append(text.PadRight(inner, fill)).Append(']');
+        }
+
+        return [(table.Name, bar.ToString()), .. nestedBars];
+    }
+
+    /// <summary>
+    /// A partition table shows its whole name, and a partition has space for the partition table inside it.
+    /// </summary>
+    private static int GetMinBarWidth(DiskOverviewPart part) =>
+        part.Type == DiskOverviewPartType.PartitionTable ? part.Name.Length + 2
+        : part.Table is { Parts.Count: > 0 } table ? table.Parts.Sum(GetMinBarWidth)
+        : MinPartWidth;
 
     private static string GetDiskText(Disk disk)
     {
@@ -753,11 +874,13 @@ public class ConfigurationView : PageView
         Update();
     }
 
+    private const int SettingTitleWidth = 16;
+
     /// <summary>
     /// Row in the list of settings.
     /// </summary>
     private record Setting(string Title, string Value, Action Edit)
     {
-        public override string ToString() => $"{Title,-16} {Value}";
+        public override string ToString() => $"{Title,-SettingTitleWidth} {Value}";
     }
 }

@@ -69,6 +69,7 @@ With FFS the largest size is what fits in 32 partitions of 2 GB.
 | `DiskFormatter` | Creates the disk image, partitions it and formats it, on the thread it's called on. |
 | `DiskFormatTexts` | The types and file systems to choose from, and texts for them, so the GUI and TUI show the same. |
 | `DiskCreator` | Gets the file system, and creates or partitions a disk image on another thread. It has what prevents it and what the user should know, also about the file system. |
+| `DiskOverviewReader` | Reads the partition tables of a disk image as a `DiskOverview`, so the pages can show how it's partitioned. |
 
 `DiskFormatter.FormatAsync` runs these commands from Hst.Imager.Core with one `CommandHelper`:
 
@@ -94,6 +95,21 @@ They can be stopped with a `CancellationToken`. The dialogs stay open when they 
 
 `InstallTargetReader` reads the Rigid Disk Block at the start of the disk, or else in the first PiStorm RDB partition. `InstallTarget.RdbPath` is then `mbr/2` or `gpt/2`, and `AmigaVolumes` opens the partitions inside it. The Install page warns that WinUAE and FS-UAE may not be able to start a PiStorm disk.
 
+## Partition overview
+
+The Configuration page shows how each disk image is partitioned, like Hst Imager does: a bar for each partition table, with a part for each partition, as wide as its share of the table.
+
+`DiskOverviewReader.ReadAsync` reads the disk image with `DiskInfoReader` from Hst.Imager.Core, on another thread. It returns a `DiskOverview` with these partition tables, each a `DiskOverviewTable`:
+
+1. The GUID Partition Table, or else the Master Boot Record. The protective MBR of a GPT isn't shown.
+2. The Rigid Disk Block at the start of the disk.
+
+The Rigid Disk Block in the first PiStorm RDB partition isn't one of them. It's in `DiskOverviewPart.Table` of that partition, and its parts are a share of the partition. The GUI and TUI show it below the partition with the same width, so it's clear that it's inside it.
+
+Each `DiskOverviewPart` is the partition table itself, a partition or space that isn't used. A partition is named by the device name of the Amiga partition (`DH0`), or else by its file system (`FAT32`, `PiStorm RDB`) or partition type. A DOS type is shown as `PDS3` and not `PDS\3`. Space that isn't used and is less than 1 % of the table isn't shown, for example the first MB before the MBR partitions. `DiskFormatTexts.DescribePart` and `FormatPartSize` make the same texts for the GUI and TUI, for example "DH0, PDS3, 1 GB".
+
+A disk image without partition tables has no tables, and a missing or damaged one throws an `IOException`. The overview is cached by the full path, and read again when the length or last write time of the file changes. So the pages can ask for it after each change. `Read` waits for it, for the TUI.
+
 ## What isn't supported
 
 - Physical drives and SD cards. Write the disk image to one with Hst Imager.
@@ -101,4 +117,4 @@ They can be stopped with a `CancellationToken`. The dialogs stay open when they 
 
 ## Tests
 
-`DiskPartitionerTests` check the partitions and sizes. `DiskFormatterTests`, `DiskCreatorTests` and `InstallerTests` create disks of up to 5 GB with a made-up file system, see `TestDisks.FileSystem`. `DiskCreatorTests` put it in the download directory, so nothing is downloaded. The images are sparse, so the tests are fast. Never use real Amiga OS files in tests.
+`DiskPartitionerTests` check the partitions and sizes. `DiskOverviewReaderTests` check the partition tables of RDB, PiStorm MBR and PiStorm GPT disks, and the cache. `DiskFormatterTests`, `DiskCreatorTests` and `InstallerTests` create disks of up to 5 GB with a made-up file system, see `TestDisks.FileSystem`. `DiskCreatorTests` put it in the download directory, so nothing is downloaded. The images are sparse, so the tests are fast. Never use real Amiga OS files in tests.

@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HstWbInstaller.Gui.ViewModels"
              xmlns:controls="using:HstWbInstaller.Gui.Controls"
+             xmlns:disks="using:HstWbInstaller.Core.Disks"
              xmlns:ia="clr-namespace:Optris.Icons.Avalonia;assembly=Optris.Icons.Avalonia"
              x:Class="HstWbInstaller.Gui.Views.ConfigurationView"
              x:DataType="vm:ConfigurationViewModel">
@@ -225,6 +226,21 @@
                                      Maximum="127"
                                      AutomationProperties.Name="Boot priority" />
                     </Grid>
+                    <!-- Partitions of the image, one bar for each partition table like Hst Imager -->
+                    <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Spacing="4"
+                                IsVisible="{Binding !IsDirectory}">
+                      <ItemsControl ItemsSource="{Binding Tables}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate DataType="disks:DiskOverviewTable">
+                            <StackPanel Spacing="2" Margin="0,0,0,4">
+                              <TextBlock Classes="detail" Text="{Binding Title}" />
+                              <controls:DiskPartitionBar Table="{Binding}" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Classes="detail" Text="{Binding OverviewText}" IsVisible="{Binding HasOverviewText}" />
+                    </StackPanel>
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

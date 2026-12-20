@@ -28,6 +28,12 @@
           <SolidColorBrush x:Key="AppDividerBrush" Color="#2D3F4C" />
           <SolidColorBrush x:Key="AppActionBarBackgroundBrush" Color="#0F1E28" />
           <SolidColorBrush x:Key="AppPrimaryBackgroundBrush" Color="#2F80D0" />
+          <SolidColorBrush x:Key="AppDiskPartitionTableBrush" Color="#6B8CFF" />
+          <SolidColorBrush x:Key="AppDiskPartitionTableBackgroundBrush" Color="#336B8CFF" />
+          <SolidColorBrush x:Key="AppDiskPartitionBrush" Color="#4CC26A" />
+          <SolidColorBrush x:Key="AppDiskPartitionBackgroundBrush" Color="#334CC26A" />
+          <SolidColorBrush x:Key="AppDiskUnallocatedBrush" Color="#808080" />
+          <SolidColorBrush x:Key="AppDiskUnallocatedBackgroundBrush" Color="#22808080" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="AppWindowBackgroundBrush" Color="#F3F5F7" />
@@ -48,6 +54,12 @@
           <SolidColorBrush x:Key="AppDividerBrush" Color="#C8D1D8" />
           <SolidColorBrush x:Key="AppActionBarBackgroundBrush" Color="#E8ECEF" />
           <SolidColorBrush x:Key="AppPrimaryBackgroundBrush" Color="#1F6FBF" />
+          <SolidColorBrush x:Key="AppDiskPartitionTableBrush" Color="#3D5AFE" />
+          <SolidColorBrush x:Key="AppDiskPartitionTableBackgroundBrush" Color="#223D5AFE" />
+          <SolidColorBrush x:Key="AppDiskPartitionBrush" Color="#2E9E4F" />
+          <SolidColorBrush x:Key="AppDiskPartitionBackgroundBrush" Color="#222E9E4F" />
+          <SolidColorBrush x:Key="AppDiskUnallocatedBrush" Color="#9E9E9E" />
+          <SolidColorBrush x:Key="AppDiskUnallocatedBackgroundBrush" Color="#229E9E9E" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
 
@@ -167,6 +179,32 @@
     <Style Selector=":is(TextBlock).body">
       <Setter Property="Foreground" Value="{DynamicResource AppBodyForegroundBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- Parts of a partition table in DiskPartitionBar, colored by type like Hst Imager -->
+    <Style Selector="Border.disk-part">
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="MinHeight" Value="40" />
+    </Style>
+    <Style Selector="Border.disk-part.table">
+      <Setter Property="BorderBrush" Value="{DynamicResource AppDiskPartitionTableBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AppDiskPartitionTableBackgroundBrush}" />
+    </Style>
+    <Style Selector="Border.disk-part.partition">
+      <Setter Property="BorderBrush" Value="{DynamicResource AppDiskPartitionBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AppDiskPartitionBackgroundBrush}" />
+    </Style>
+    <Style Selector="Border.disk-part.unallocated">
+      <Setter Property="BorderBrush" Value="{DynamicResource AppDiskUnallocatedBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AppDiskUnallocatedBackgroundBrush}" />
+    </Style>
+    <Style Selector="Border.disk-part TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="Foreground" Value="{DynamicResource AppBodyForegroundBrush}" />
     </Style>
 
     <Style Selector=":is(TextBlock).detail">
