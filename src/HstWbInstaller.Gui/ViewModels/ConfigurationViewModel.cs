@@ -278,6 +278,9 @@ public class ConfigurationViewModel : ViewModelBase
         {
             Change(() => _editor.AddDisk(new Disk { Type = DiskType.Image, Path = path }));
         }
+
+        // an image that is already in the configuration can have been replaced
+        await LoadDiskOverviewsAsync();
     }
 
     private async Task FormatDiskAsync(int index)
@@ -285,8 +288,14 @@ public class ConfigurationViewModel : ViewModelBase
         if (CheckNotBusy() && _editor.Configuration?.Disks[index] is { } disk)
         {
             await _dialogs.ShowDiskFormatAsync(new DiskFormatViewModel(_diskCreator, disk.Path));
+            await LoadDiskOverviewsAsync();
         }
     }
+
+    /// <summary>
+    /// Show the partitions of the disk images again, as they can have changed.
+    /// </summary>
+    private Task LoadDiskOverviewsAsync() => Task.WhenAll(_disks.Select(disk => disk.LoadOverviewAsync()));
 
     private bool CheckNotBusy()
     {

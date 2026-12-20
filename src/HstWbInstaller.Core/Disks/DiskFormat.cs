@@ -189,6 +189,28 @@ public static class DiskFormatTexts
         $"{FormatGigabytes(size)} GB";
 
     /// <summary>
+    /// Format the size of a part of a disk, for example "1.5 GB", "512 MB" or "32 KB".
+    /// </summary>
+    public static string FormatPartSize(long size)
+    {
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        return size switch
+        {
+            >= DiskPartitioner.Gigabyte => FormatSize(size),
+            >= 1024 * 1024 => $"{((double)size / (1024 * 1024)).ToString("0.#", culture)} MB",
+            >= 1024 => $"{((double)size / 1024).ToString("0.#", culture)} KB",
+            _ => $"{size} bytes"
+        };
+    }
+
+    /// <summary>
+    /// Short text for a part of a disk, for example "DH0, PDS3, 1 GB".
+    /// </summary>
+    public static string DescribePart(DiskOverviewPart part) =>
+        string.Join(", ", new[] { part.Name, part.FileSystem, FormatPartSize(part.Size) }
+            .Where(text => !string.IsNullOrEmpty(text)).Distinct());
+
+    /// <summary>
     /// Format a size as a number of GB with up to one decimal, for example "1" or "0.5".
     /// </summary>
     public static string FormatGigabytes(long size) =>
