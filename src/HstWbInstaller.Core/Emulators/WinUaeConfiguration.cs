@@ -64,7 +64,8 @@ internal static class WinUaeConfiguration
         void AddDisk(Disk disk, int index)
         {
             var access = disk.ReadOnly ? "ro" : "rw";
-            var device = UaeHardware.GetDeviceName(disk, index);
+            var device = ConfigurationRules.GetDeviceName(disk, index);
+            var bootPriority = UaeHardware.GetBootPriority(disk);
             var path = Path.GetFullPath(disk.Path);
             if (path.Contains(','))
             {
@@ -73,13 +74,13 @@ internal static class WinUaeConfiguration
 
             if (disk.Type == DiskType.Directory)
             {
-                Add("filesystem2", $"{access},{device}:{disk.VolumeName}:{path},{disk.BootPriority}");
+                Add("filesystem2", $"{access},{device}:{disk.VolumeName}:{path},{bootPriority}");
                 return;
             }
 
             // no geometry means that it's in the partition table
             var geometry = UaeHardware.IsPartitionImage(disk.Path) ? "32,1,2,512" : "0,0,0,512";
-            Add("hardfile2", $"{access},{device}:{path},{geometry},0,,uae{index}");
+            Add("hardfile2", $"{access},{device}:{path},{geometry},{bootPriority},,uae{index}");
         }
 
         void AddPath(string name, string? path)

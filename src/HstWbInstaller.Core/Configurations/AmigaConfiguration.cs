@@ -96,7 +96,7 @@ public record CdRomDrive
 /// </summary>
 public record Disk
 {
-    public const int MinBootPriority = -128;
+    public const int MinBootPriority = -127;
     public const int MaxBootPriority = 127;
 
     public required DiskType Type { get; init; }
@@ -104,12 +104,23 @@ public record Disk
     public bool ReadOnly { get; init; }
 
     /// <summary>
+    /// Device name, for example DH0. Empty for an automatic one, see <see cref="ConfigurationRules.GetDeviceName"/>.
+    /// The emulator only uses it for a directory, or an image that is a single partition without a partition table.
+    /// </summary>
+    public string DeviceName { get; init; } = string.Empty;
+
+    /// <summary>
     /// Volume name of a directory. Images have their own volume names.
     /// </summary>
     public string VolumeName { get; init; } = string.Empty;
 
     /// <summary>
-    /// Boot priority of a directory. Images have their own boot priorities.
+    /// True, if the Amiga can boot from it. If it's false, it applies to all partitions in an image.
+    /// </summary>
+    public bool Bootable { get; init; } = true;
+
+    /// <summary>
+    /// Boot priority, if it's bootable. The partitions in an image with a partition table have their own.
     /// </summary>
     public int BootPriority { get; init; }
 }

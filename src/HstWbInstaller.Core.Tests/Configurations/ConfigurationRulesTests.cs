@@ -177,8 +177,9 @@ public sealed class ConfigurationRulesTests : IDisposable
             ],
             Disks =
             [
-                new Disk { Type = DiskType.Image, Path = "a", VolumeName = "Work", BootPriority = 5 },
-                new Disk { Type = DiskType.Directory, Path = "b", VolumeName = "Work", BootPriority = 500 }
+                new Disk { Type = DiskType.Image, Path = "a", DeviceName = " DH5: ", VolumeName = "Work", BootPriority = 5 },
+                new Disk { Type = DiskType.Directory, Path = "b", VolumeName = "Work", BootPriority = 500 },
+                new Disk { Type = DiskType.Directory, Path = "c", VolumeName = "Work", BootPriority = -128 }
             ],
             CdRoms = [new CdRomDrive { Path = " " }]
         });
@@ -190,8 +191,11 @@ public sealed class ConfigurationRulesTests : IDisposable
         Assert.Equal(
             [new FloppyDrive(), new FloppyDrive { Type = FloppyDriveType.Hd }, new FloppyDrive(), new FloppyDrive()],
             normalized.Floppies);
-        Assert.Equal(new Disk { Type = DiskType.Image, Path = "a" }, normalized.Disks[0]);
+        Assert.Equal(new Disk { Type = DiskType.Image, Path = "a", DeviceName = "DH5", BootPriority = 5 },
+            normalized.Disks[0]);
         Assert.Equal(Disk.MaxBootPriority, normalized.Disks[1].BootPriority);
+        Assert.True(normalized.Disks[1].Bootable);
+        Assert.Equal((false, 0), (normalized.Disks[2].Bootable, normalized.Disks[2].BootPriority));
         Assert.Equal(new CdRomDrive(), Assert.Single(normalized.CdRoms));
     }
 
@@ -264,6 +268,30 @@ public sealed class ConfigurationRulesTests : IDisposable
             $"Cd-rom image is not found: {missing}",
             "More than one disk has the volume name 'Work'."
         ], warnings);
+    }
+
+    [Fact]
+    public void WarningsForDeviceNames()
+    {
+        var image = new Disk { Type = DiskType.Image, Path = _directory.Write("hdf", "hd.hdf") };
+        var directory = ConfigurationRules.CreateDirectoryDisk(_directory.Path);
+        var configuration = ConfigurationRules.Create(AmigaModel.A1200) with
+        {
+            KickstartRom = _directory.Write("rom", "kick.rom")
+        };
+
+        Assert.Empty(GetWarnings(image, directory, image with { DeviceName = "WORK_1-a" }));
+
+        // also the same as an automatic name
+        Assert.Equal(["More than one disk has the device name 'DH0'."],
+            GetWarnings(image, directory with { DeviceName = "dh0" }));
+        Assert.Equal(["Device name 'D H' is not valid. It must have 1 to 30 characters: A to Z, digits, _ and -."],
+            GetWarnings(image with { DeviceName = "D H" }));
+        Assert.Single(GetWarnings(image with { DeviceName = new string('a', 31) }));
+        return;
+
+        IReadOnlyList<string> GetWarnings(params Disk[] disks) =>
+            ConfigurationRules.GetWarnings(configuration with { Disks = disks });
     }
 
     private static IEnumerable<ConfigurationChoice> GetChoices() =>
