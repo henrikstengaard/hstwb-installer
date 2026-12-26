@@ -197,6 +197,51 @@ public sealed class EmulatorConfigurationTests : IDisposable
     }
 
     [Fact]
+    public void DeviceNamesAndBootPrioritiesAreConverted()
+    {
+        var path = _directory.GetPath("a.hdf");
+        var image = new Disk { Type = DiskType.Image, Path = path, DeviceName = "WORK", BootPriority = 3 };
+        var directory = new Disk
+        {
+            Type = DiskType.Directory, Path = _directory.Path, DeviceName = "HOST", VolumeName = "Files",
+            BootPriority = 5, Bootable = false
+        };
+        var configuration = ConfigurationRules.Create(AmigaModel.A1200) with
+        {
+            Disks = [image, image with { DeviceName = string.Empty, Bootable = false }, directory]
+        };
+
+        var lines = EmulatorConfiguration.Create(EmulatorType.WinUae, configuration).Text.Split("\r\n");
+        Assert.Contains($"hardfile2=rw,WORK:{path},0,0,0,512,3,,uae0", lines);
+        Assert.Contains($"hardfile2=rw,DH1:{path},0,0,0,512,-128,,uae1", lines);
+        Assert.Contains($"filesystem2=rw,HOST:Files:{_directory.Path},-128", lines);
+
+        var fsUae = Convert(EmulatorType.FsUae, configuration);
+        Assert.Equal(("3", "-128"), (fsUae["hard_drive_0_priority"], fsUae["hard_drive_1_priority"]));
+        Assert.Equal(("HOST", "-128"), (fsUae["hard_drive_2_device"], fsUae["hard_drive_2_priority"]));
+    }
+
+    [Fact]
+    public void FsUaeWarnsAboutTheDeviceNameOfAPartitionImage()
+    {
+        var partition = new Disk
+        {
+            Type = DiskType.Image, Path = _directory.Write("DOS\u0001", "partition.hdf"), DeviceName = "WORK"
+        };
+
+        Assert.Contains("WORK is DH0", Assert.Single(GetWarnings(partition)));
+        Assert.Empty(GetWarnings(partition with { DeviceName = "dh0" }));
+        Assert.Empty(GetWarnings(partition with { DeviceName = string.Empty }));
+
+        // the names are in the partition table
+        Assert.Empty(GetWarnings(partition with { Path = _directory.Write(new byte[1024], "empty.hdf") }));
+        return;
+
+        IReadOnlyList<string> GetWarnings(Disk disk) => EmulatorConfiguration.Create(EmulatorType.FsUae,
+            ConfigurationRules.Create(AmigaModel.A1200) with { Disks = [disk] }).Warnings;
+    }
+
+    [Fact]
     public void CdRomsAreConverted()
     {
         var path = _directory.GetPath("a.iso");

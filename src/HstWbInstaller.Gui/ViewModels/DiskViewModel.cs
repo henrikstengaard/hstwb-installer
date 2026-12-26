@@ -9,18 +9,13 @@ namespace HstWbInstaller.Gui.ViewModels;
 /// <summary>
 /// Hard disk image or directory in the configuration.
 /// </summary>
-public class DiskViewModel(Func<Disk> getDisk, Action<Func<Disk, Disk>> change, Action remove, Func<Task> format)
-    : ViewModelBase
+public class DiskViewModel(int index, Func<Disk> getDisk, Action<Func<Disk, Disk>> change, Action remove,
+    Func<Task> editSettings) : ViewModelBase
 {
     public bool IsDirectory => getDisk().Type == DiskType.Directory;
     public string Icon => IsDirectory ? "fa-solid fa-folder-open" : "fa-solid fa-hard-drive";
     public string TypeText => IsDirectory ? "Directory" : "Image";
     public string Path => getDisk().Path;
-
-    /// <summary>
-    /// True, if it's an image that can be partitioned and formatted.
-    /// </summary>
-    public bool CanFormat => !IsDirectory && !ReadOnly;
 
     public bool ReadOnly
     {
@@ -34,30 +29,16 @@ public class DiskViewModel(Func<Disk> getDisk, Action<Func<Disk, Disk>> change, 
         }
     }
 
-    public string VolumeName
-    {
-        get => getDisk().VolumeName;
-        set
-        {
-            if (value != VolumeName)
-            {
-                change(disk => disk with { VolumeName = value });
-            }
-        }
-    }
-
     /// <summary>
-    /// Boot priority. It's null while the user has cleared the text box, and the last value is then kept.
+    /// Names and boot priority of a directory. An image has its partitions instead.
     /// </summary>
-    public decimal? BootPriority
+    public string SettingsText
     {
-        get => getDisk().BootPriority;
-        set
+        get
         {
-            if (value is not null && value != BootPriority)
-            {
-                change(disk => disk with { BootPriority = (int)value });
-            }
+            var disk = getDisk();
+            var boot = disk.Bootable ? $"boot priority {disk.BootPriority}" : "not bootable";
+            return $"{ConfigurationRules.GetDeviceName(disk, index)}, {disk.VolumeName}, {boot}";
         }
     }
 
@@ -75,7 +56,7 @@ public class DiskViewModel(Func<Disk> getDisk, Action<Func<Disk, Disk>> change, 
 
     public ReactiveCommand<Unit, Unit> RemoveCommand { get; } = ReactiveCommand.Create(remove);
 
-    public ReactiveCommand<Unit, Unit> FormatCommand { get; } = ReactiveCommand.CreateFromTask(format);
+    public ReactiveCommand<Unit, Unit> SettingsCommand { get; } = ReactiveCommand.CreateFromTask(editSettings);
 
     private int _overviewVersion;
 
@@ -122,8 +103,8 @@ public class DiskViewModel(Func<Disk> getDisk, Action<Func<Disk, Disk>> change, 
 
         string[] properties =
         [
-            nameof(IsDirectory), nameof(Icon), nameof(TypeText), nameof(Path), nameof(CanFormat), nameof(ReadOnly), nameof(VolumeName),
-            nameof(BootPriority)
+            nameof(IsDirectory), nameof(Icon), nameof(TypeText), nameof(Path), nameof(ReadOnly),
+            nameof(SettingsText)
         ];
         foreach (var property in properties)
         {

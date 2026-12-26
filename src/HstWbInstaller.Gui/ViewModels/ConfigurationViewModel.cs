@@ -15,6 +15,8 @@ namespace HstWbInstaller.Gui.ViewModels;
 /// </summary>
 public class ConfigurationViewModel : ViewModelBase
 {
+    private const string BusyText = "Wait until the installation is done, as it can use the same disk.";
+
     private readonly ConfigurationEditor _editor;
     private readonly DataLibrary _library;
     private readonly DiskCreator _diskCreator;
@@ -283,13 +285,34 @@ public class ConfigurationViewModel : ViewModelBase
         await LoadDiskOverviewsAsync();
     }
 
-    private async Task FormatDiskAsync(int index)
+    private async Task EditDiskAsync(int index)
     {
-        if (CheckNotBusy() && _editor.Configuration?.Disks[index] is { } disk)
+        if (_editor.Configuration?.Disks[index] is not { } disk)
         {
-            await _dialogs.ShowDiskFormatAsync(new DiskFormatViewModel(_diskCreator, disk.Path));
-            await LoadDiskOverviewsAsync();
+            return;
         }
+
+        var viewModel = new DiskSettingsViewModel(disk, index, dialogs => FormatDiskAsync(disk.Path, dialogs));
+        await _dialogs.ShowDiskSettingsAsync(viewModel);
+        if (viewModel.Result is { } result && result != disk)
+        {
+            Change(() => _editor.ChangeDisk(index, _ => result));
+        }
+    }
+
+    /// <summary>
+    /// Partition and format a disk image. Returns why it can't be done now, or null.
+    /// </summary>
+    private async Task<string?> FormatDiskAsync(string path, IDialogs dialogs)
+    {
+        if (_diskCreator.IsBusy)
+        {
+            return BusyText;
+        }
+
+        await dialogs.ShowDiskFormatAsync(new DiskFormatViewModel(_diskCreator, path));
+        await LoadDiskOverviewsAsync();
+        return null;
     }
 
     /// <summary>
@@ -301,7 +324,7 @@ public class ConfigurationViewModel : ViewModelBase
     {
         if (_diskCreator.IsBusy)
         {
-            ErrorText = "Wait until the installation is done, as it can use the same disk.";
+            ErrorText = BusyText;
             return false;
         }
 
@@ -380,9 +403,9 @@ public class ConfigurationViewModel : ViewModelBase
         if (_disks.Count != diskCount)
         {
             _disks = Enumerable.Range(0, diskCount)
-                .Select(i => new DiskViewModel(() => _editor.Configuration!.Disks[i],
+                .Select(i => new DiskViewModel(i, () => _editor.Configuration!.Disks[i],
                     change => Change(() => _editor.ChangeDisk(i, change)),
-                    () => Change(() => _editor.RemoveDisk(i)), () => FormatDiskAsync(i)))
+                    () => Change(() => _editor.RemoveDisk(i)), () => EditDiskAsync(i)))
                 .ToList();
             this.RaisePropertyChanged(nameof(Disks));
         }
