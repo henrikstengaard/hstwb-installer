@@ -37,6 +37,8 @@ public partial class MainWindow : Window, IDialogs
 
     public Task ShowDiskFormatAsync(DiskFormatViewModel viewModel) => _dialogs.ShowDiskFormatAsync(viewModel);
 
+    public Task ShowDiskSettingsAsync(DiskSettingsViewModel viewModel) => _dialogs.ShowDiskSettingsAsync(viewModel);
+
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         base.OnClosing(e);

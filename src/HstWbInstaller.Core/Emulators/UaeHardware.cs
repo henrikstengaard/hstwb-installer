@@ -7,6 +7,8 @@ namespace HstWbInstaller.Core.Emulators;
 /// </summary>
 internal static class UaeHardware
 {
+    private const int NotBootablePriority = -128;
+
     private const int Mb = 1024;
     private const int JitCacheSize = 8192;
 
@@ -117,10 +119,9 @@ internal static class UaeHardware
     }
 
     /// <summary>
-    /// Get the device name of a disk. Directories have other names than the partitions in images, which often are DH0 and up.
+    /// Get the boot priority of a disk. It's -128, if it isn't bootable.
     /// </summary>
-    public static string GetDeviceName(Disk disk, int index) =>
-        disk.Type == DiskType.Directory ? $"DIR{index}" : $"DH{index}";
+    public static int GetBootPriority(Disk disk) => disk.Bootable ? disk.BootPriority : NotBootablePriority;
 
     /// <summary>
     /// True, if the image only is a partition. Others have a partition table, or get one when they're partitioned.

@@ -53,6 +53,9 @@ public class WindowDialogs(Window window) : IDialogs
     public Task ShowDiskFormatAsync(DiskFormatViewModel viewModel) =>
         new DiskFormatDialog(viewModel).ShowDialog(window);
 
+    public Task ShowDiskSettingsAsync(DiskSettingsViewModel viewModel) =>
+        new DiskSettingsDialog(viewModel).ShowDialog(window);
+
     private static List<FilePickerFileType> CreateFilters(ConfigurationFileType fileType)
     {
         List<FilePickerFileType> filters = [FilePickerFileTypes.All];

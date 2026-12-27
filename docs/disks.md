@@ -93,6 +93,8 @@ Hst Imager's `FormatCommand` does nearly the same, but its FAT32 partition is 1 
 
 They can be stopped with a `CancellationToken`. The dialogs stay open when they are done, so the user can read the log. They set `ConfigurationRunner.IsInstalling`, so the emulator can't run and it can't install meanwhile. They fail if the emulator runs. The GUI and TUI ask before an existing disk is partitioned, and don't partition read only disks.
 
+In the GUI, "Partition and format…" is in the settings dialog of the image. In the TUI, it's an action in the dialog of the disk. The other settings in them are only in the configuration, and don't change the image. See [configurations.md](configurations.md#json-format).
+
 `InstallTargetReader` reads the Rigid Disk Block at the start of the disk, or else in the first PiStorm RDB partition. `InstallTarget.RdbPath` is then `mbr/2` or `gpt/2`, and `AmigaVolumes` opens the partitions inside it. The Install page warns that WinUAE and FS-UAE may not be able to start a PiStorm disk.
 
 ## Partition overview

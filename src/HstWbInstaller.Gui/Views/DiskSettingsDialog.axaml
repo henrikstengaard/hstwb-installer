@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HstWbInstaller.Gui.ViewModels"
+        x:Class="HstWbInstaller.Gui.Views.DiskSettingsDialog"
+        x:DataType="vm:DiskSettingsViewModel"
+        Title="Disk settings"
+        Icon="avares://HstWbInstaller.Gui/Assets/hstwb-installer.ico"
+        Width="500" SizeToContent="Height"
+        CanResize="False" CanMinimize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+
+  <StackPanel Margin="16" Spacing="12">
+    <TextBlock Classes="body" Text="{Binding Path}" TextWrapping="Wrap" />
+
+    <Border Classes="warning"
+            IsVisible="{Binding ErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" />
+    </Border>
+
+    <StackPanel Spacing="4">
+      <TextBlock Classes="detail" Text="Device name" />
+      <TextBox x:Name="DeviceNameBox" Text="{Binding DeviceName}" PlaceholderText="{Binding AutomaticDeviceName}"
+               AutomationProperties.Name="Device name" />
+    </StackPanel>
+
+    <StackPanel Spacing="4" IsVisible="{Binding IsDirectory}">
+      <TextBlock Classes="detail" Text="Volume name" />
+      <TextBox Text="{Binding VolumeName}" AutomationProperties.Name="Volume name" />
+    </StackPanel>
+
+    <CheckBox Content="Bootable" IsChecked="{Binding Bootable}" />
+
+    <StackPanel Spacing="4">
+      <TextBlock Classes="detail" Text="Boot priority" />
+      <NumericUpDown Value="{Binding BootPriority}" IsEnabled="{Binding Bootable}" FormatString="0"
+                     Minimum="{Binding MinBootPriority}" Maximum="{Binding MaxBootPriority}"
+                     Width="130" HorizontalAlignment="Left"
+                     ToolTip.Tip="The Amiga boots from the disk with the highest priority."
+                     AutomationProperties.Name="Boot priority" />
+    </StackPanel>
+
+    <TextBlock Classes="detail" TextWrapping="Wrap" IsVisible="{Binding !IsDirectory}"
+               Text="Device name and boot priority are only used for an image with a single partition and no partition table. Otherwise they are in the image." />
+
+    <Border Classes="warning"
+            IsVisible="{Binding ProblemText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding ProblemText}" TextWrapping="Wrap" />
+    </Border>
+
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button Content="OK" Classes="accent" IsDefault="True" Command="{Binding OkCommand}" />
+        <Button Content="Cancel" IsCancel="True" Command="{Binding CancelCommand}" />
+      </StackPanel>
+      <Button Content="Partition and format…" HorizontalAlignment="Left" Command="{Binding FormatCommand}"
+              IsVisible="{Binding !IsDirectory}" IsEnabled="{Binding CanFormat}"
+              ToolTip.Tip="Partition and format the image. Everything on it is deleted." />
+    </DockPanel>
+  </StackPanel>
+</Window>

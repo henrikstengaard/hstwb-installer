@@ -68,7 +68,9 @@ The order matters, as an option can reset the ones before it. `cpu_model` remove
 
 - Images use the UAE controller (`uaehf.device`). It works with all models and large disks. The install scripts in `amiga` require it.
 - An image normally has a partition table. One that starts with `DOS` is only a partition, and needs another geometry. An empty image gets a partition table when it's partitioned on the Amiga.
-- The device names are `DH` and the index of the disk for images, and `DIR` and the index for directories. Partitions are often named `DH0` and up, so directories don't use these names.
+- The device name is the one in the configuration. Without one, `ConfigurationRules.GetDeviceName` uses `DH` and the index of the disk for images, and `DIR` and the index for directories. Partitions are often named `DH0` and up, so directories don't use these names.
+- The boot priority is -128, if the disk isn't bootable.
+- The emulator reads the device names and boot priorities from the image, if it has a Rigid Disk Block. WinUAE still uses -128 for all partitions in it, so none of them are bootable.
 - Cd-rom drives are units of `uaescsi.device`. The emulators also show the cd-rom as a volume, so no cd-rom file system is needed on the Amiga.
 
 ## WinUAE
@@ -89,6 +91,8 @@ The options are from FS-UAE 3.2.35.
 - JIT also needs `jit_compiler = 1`. FS-UAE otherwise ignores `uae_cachesize` and shows a warning.
 - There can be 10 disks and 1 cd-rom drive.
 - A disk with a comma in its path can't be used.
+- An image that is a single partition is always `DH` and its index, as `hard_drive_0_device` is only used for directories. There is a warning, if it has another device name. The boot priority is used for both.
+- FS-UAE 3.1 also ignores the device name of directories.
 - FS-UAE doesn't write to floppy images. It saves the changes in its own directory.
 - A path with a space before a semicolon can't be used, as the rest of it is read as a comment.
 - PPC accelerators need the `qemu-uae` plugin, version 3.8 or later. FS-UAE doesn't include it, and the one in Amiga Forever is too old. Without it, FS-UAE crashes when a Blizzard PPC starts. A CyberStorm PPC starts, until something uses the PPC.

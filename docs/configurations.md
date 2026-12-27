@@ -42,7 +42,7 @@ Each configuration is a `.json` file in `HstWB Installer/configurations` in the 
   "floppies": [{ "type": "dd", "path": "C:\\Amiga\\Adf\\install.adf" }],
   "disks": [
     { "type": "image", "path": "C:\\Amiga\\workbench.hdf", "readOnly": false },
-    { "type": "directory", "path": "C:\\Amiga\\Work", "readOnly": false, "volumeName": "Work", "bootPriority": 0 }
+    { "type": "directory", "path": "C:\\Amiga\\Work", "readOnly": false, "deviceName": "WORK", "volumeName": "Work", "bootable": true, "bootPriority": 0 }
   ],
   "cdRoms": [{ "path": "C:\\Amiga\\AmigaOS3.9.iso" }]
 }
@@ -69,8 +69,13 @@ All memory sizes are in KB. `model`, `cpu.model` and `memory.chip` are required.
 | `floppies[].path` | Path of the disk image in the drive. `null`, if it's empty. |
 | `disks[].type` | `image` is a hard disk image. `directory` is a directory on the computer, which is a volume on the Amiga. |
 | `disks[].path`, `disks[].readOnly` | Path of the disk, and if the Amiga can't write to it. |
-| `disks[].volumeName`, `disks[].bootPriority` | Only for directories. An image has its own. |
+| `disks[].deviceName` | Name of the device, for example `DH0`. Empty is automatic: `DH` or `DIR` and the index of the disk. |
+| `disks[].volumeName` | Only for directories. An image has its own. |
+| `disks[].bootable` | `false`, if the Amiga can't boot from the disk. It's `true` by default. |
+| `disks[].bootPriority` | From -127 to 127. The Amiga boots from the bootable disk with the highest one. |
 | `cdRoms[].path` | Path of the cd-rom image in the drive. `null`, if it's empty. |
+
+The device name and boot priority of an image are only used, if it's a single partition without a partition table. The partitions in a partition table have their own. See [emulators.md](emulators.md#disks). The volume name of an image is changed with Hst Imager.
 
 ## Rules
 
@@ -80,6 +85,7 @@ All memory sizes are in KB. `model`, `cpu.model` and `memory.chip` are required.
 - JIT, Zorro III memory and UAEGFX Zorro III need a CPU with 32-bit addressing. That is a 68020 or better, but not a 68EC020.
 - A 68040 and 68060 only have an internal FPU. A 68000 and 68010 have none.
 - More than 2 MB of chip memory leaves no room for Zorro II memory and graphics cards.
+- A boot priority of -128 or less is changed to a disk that isn't bootable, as the emulators use -128 for that.
 - A Picasso IV works in both Zorro II and Zorro III. It uses Zorro III when the CPU has 32-bit addressing.
 
 These changes set more than the setting itself:
@@ -88,7 +94,7 @@ These changes set more than the setting itself:
 - Changing the CPU to a 68040 or 68060 enables its FPU.
 - Changing the accelerator or graphics card removes the path of its rom, as it's for the old board.
 
-`ConfigurationRules.GetWarnings` returns what may prevent the configuration from running, for example a missing file or no Kickstart rom. A configuration with warnings can still be saved.
+`ConfigurationRules.GetWarnings` returns what may prevent the configuration from running, for example a missing file or no Kickstart rom. A configuration with warnings can still be saved. Two disks with the same device name is also a warning, as WinUAE leaves one of them out. `GetDiskProblems` has what is wrong with the names of one disk, and the disk dialogs use it too.
 
 ## Roms
 

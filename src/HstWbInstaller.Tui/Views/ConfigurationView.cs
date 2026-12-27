@@ -542,49 +542,92 @@ public class ConfigurationView : PageView
 
     private void EditDisk(int index, Disk disk)
     {
-        string[] actions = [disk.ReadOnly ? "Allow writing" : "Make read only", "Remove from configuration"];
+        List<(string Text, Action Edit)> actions =
+        [
+            (disk.ReadOnly ? "Allow writing" : "Make read only",
+                () => ChangeDisk(current => current with { ReadOnly = !disk.ReadOnly })),
+            ("Remove from configuration", () => Change(() => _editor.RemoveDisk(index))),
+            ($"Change device name: {ConfigurationRules.GetDeviceName(disk, index)}", EditDeviceName)
+        ];
         if (disk.Type == DiskType.Directory)
         {
-            actions =
-            [
-                .. actions, $"Change volume name: {disk.VolumeName}", $"Change boot priority: {disk.BootPriority}"
-            ];
-        }
-        else if (!disk.ReadOnly)
-        {
-            actions = [.. actions, "Partition and format"];
+            actions.Add(($"Change volume name: {disk.VolumeName}", EditVolumeName));
         }
 
-        var action = Choose($"Disk {index + 1}", actions, 0, disk.Path);
-        if (action == 2 && disk.Type == DiskType.Image)
+        actions.Add((disk.Bootable ? "Make not bootable" : "Make bootable",
+            () => ChangeDisk(current => current with { Bootable = !disk.Bootable })));
+        if (disk.Bootable)
         {
-            ShowDiskDialog(disk.Path);
-            return;
+            actions.Add(($"Change boot priority: {disk.BootPriority}", EditBootPriority));
         }
 
-        switch (action)
+        if (disk is { Type: DiskType.Image, ReadOnly: false })
         {
-            case 0:
-                Change(() => _editor.ChangeDisk(index, current => current with { ReadOnly = !disk.ReadOnly }));
-                break;
-            case 1:
-                Change(() => _editor.RemoveDisk(index));
-                break;
-            case 2 when AskText("Volume name", disk.VolumeName) is { } volumeName:
-                Change(() => _editor.ChangeDisk(index, current => current with { VolumeName = volumeName }));
-                break;
-            case 3 when AskText($"Boot priority ({Disk.MinBootPriority} to {Disk.MaxBootPriority})",
-                disk.BootPriority.ToString()) is { } text:
-                if (int.TryParse(text, out var bootPriority))
-                {
-                    Change(() => _editor.ChangeDisk(index, current => current with { BootPriority = bootPriority }));
-                }
-                else
-                {
-                    MessageBox.ErrorQuery(App!, "Error", $"'{text}' is not a number.", "_OK");
-                }
+            actions.Add(("Partition and format", () => ShowDiskDialog(disk.Path)));
+        }
 
-                break;
+        // the emulator only uses the names and priorities in an image with a partition table
+        var description = disk.Type == DiskType.Directory
+            ? disk.Path
+            : $"{disk.Path}\nDevice name and boot priority are only used without a partition table.";
+        if (Choose($"Disk {index + 1}", actions.Select(action => action.Text).ToList(), 0, description) is { } selected)
+        {
+            actions[selected].Edit();
+        }
+
+        return;
+
+        void ChangeDisk(Func<Disk, Disk> change) => Change(() => _editor.ChangeDisk(index, change));
+
+        void EditDeviceName()
+        {
+            // an empty name is automatic
+            if (AskText("Device name", disk.DeviceName) is { } deviceName)
+            {
+                ChangeName(disk with { DeviceName = deviceName });
+            }
+        }
+
+        void EditVolumeName()
+        {
+            if (AskText("Volume name", disk.VolumeName) is { } volumeName)
+            {
+                ChangeName(disk with { VolumeName = volumeName });
+            }
+        }
+
+        void ChangeName(Disk changed)
+        {
+            // the other name can already be wrong, and doesn't prevent this one from being changed
+            var problems = ConfigurationRules.GetDiskProblems(ConfigurationRules.Normalize(changed))
+                .Except(ConfigurationRules.GetDiskProblems(disk)).ToList();
+            if (problems.Count > 0)
+            {
+                MessageBox.ErrorQuery(App!, "Error", string.Join("\n", problems), "_OK");
+                return;
+            }
+
+            ChangeDisk(_ => changed);
+        }
+
+        void EditBootPriority()
+        {
+            if (AskText($"Boot priority ({Disk.MinBootPriority} to {Disk.MaxBootPriority})",
+                    disk.BootPriority.ToString()) is not { } text)
+            {
+                return;
+            }
+
+            if (int.TryParse(text, out var bootPriority) &&
+                bootPriority is >= Disk.MinBootPriority and <= Disk.MaxBootPriority)
+            {
+                ChangeDisk(current => current with { BootPriority = bootPriority });
+            }
+            else
+            {
+                MessageBox.ErrorQuery(App!, "Error",
+                    $"'{text}' is not a number from {Disk.MinBootPriority} to {Disk.MaxBootPriority}.", "_OK");
+            }
         }
     }
 

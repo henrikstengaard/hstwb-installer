@@ -92,16 +92,25 @@ internal static class FsUaeConfiguration
                 Add($"{name}_read_only", "1");
             }
 
+            Add($"{name}_priority", $"{UaeHardware.GetBootPriority(disk)}");
             if (disk.Type == DiskType.Directory)
             {
-                Add($"{name}_device", UaeHardware.GetDeviceName(disk, index));
+                Add($"{name}_device", ConfigurationRules.GetDeviceName(disk, index));
                 Add($"{name}_label", disk.VolumeName);
-                Add($"{name}_priority", $"{disk.BootPriority}");
             }
             else if (!UaeHardware.IsPartitionImage(disk.Path))
             {
                 // FS-UAE can only see it, if the image already has a partition table
                 Add($"{name}_type", "rdb");
+            }
+            else if (!string.IsNullOrEmpty(disk.DeviceName))
+            {
+                // it has no option for the name of a single partition
+                var deviceName = ConfigurationRules.GetAutomaticDeviceName(disk.Type, index);
+                if (!disk.DeviceName.Equals(deviceName, StringComparison.OrdinalIgnoreCase))
+                {
+                    warnings.Add($"FS-UAE can't change the device name of an image. {disk.DeviceName} is {deviceName}.");
+                }
             }
         }
 

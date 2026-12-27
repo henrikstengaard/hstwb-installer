@@ -38,7 +38,8 @@ public sealed class ConfigurationStoreTests : IDisposable
             Disks =
             [
                 new Disk { Type = DiskType.Image, Path = "hd.hdf", ReadOnly = true },
-                new Disk { Type = DiskType.Directory, Path = "dir", VolumeName = "Work", BootPriority = -5 }
+                new Disk { Type = DiskType.Directory, Path = "dir", VolumeName = "Work", BootPriority = -5 },
+                new Disk { Type = DiskType.Image, Path = "b.hdf", DeviceName = "WORK", Bootable = false }
             ],
             CdRoms = [new CdRomDrive { Path = "a.iso" }, new CdRomDrive()]
         };
@@ -65,7 +66,11 @@ public sealed class ConfigurationStoreTests : IDisposable
             {
               "model": "a500plus",
               "cpu": { "model": "68ec020", "fpu": "68881", "speed": "max" },
-              "memory": { "chip": 1024 }
+              "memory": { "chip": 1024 },
+              "disks": [
+                { "type": "image", "path": "a.hdf" },
+                { "type": "directory", "path": "b", "deviceName": "WORK", "bootable": false }
+              ]
             }
             """, "configurations", "Minimal.json");
 
@@ -76,7 +81,11 @@ public sealed class ConfigurationStoreTests : IDisposable
             configuration.Cpu);
         Assert.Equal(1024, configuration.Memory.Chip);
         Assert.Equal(new AcceleratorSettings(), configuration.Accelerator);
-        Assert.Empty(configuration.Disks);
+        Assert.Equal(
+        [
+            new Disk { Type = DiskType.Image, Path = "a.hdf", DeviceName = string.Empty, Bootable = true },
+            new Disk { Type = DiskType.Directory, Path = "b", DeviceName = "WORK", Bootable = false }
+        ], configuration.Disks);
         Assert.Empty(configuration.CdRoms);
     }
 

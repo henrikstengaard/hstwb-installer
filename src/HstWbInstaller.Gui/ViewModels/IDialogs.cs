@@ -36,4 +36,9 @@ public interface IDialogs
     /// Show a dialog that creates a disk image, or partitions and formats one, until the user closes it.
     /// </summary>
     Task ShowDiskFormatAsync(DiskFormatViewModel viewModel);
+
+    /// <summary>
+    /// Show a dialog with the settings of a disk, until the user closes it.
+    /// </summary>
+    Task ShowDiskSettingsAsync(DiskSettingsViewModel viewModel);
 }

@@ -16,6 +16,7 @@ public static class ConfigurationRules
     private const int MaxChipWithZorro2 = 2 * Mb;
 
     private const int MaxVolumeNameLength = 30;
+    private const int MaxDeviceNameLength = 30;
     private const int DefaultAcceleratorMemory = 64 * Mb;
 
     private static readonly int[] ChipSizes = [512, 1 * Mb, 2 * Mb, 4 * Mb, 8 * Mb];
@@ -208,6 +209,45 @@ public static class ConfigurationRules
     }
 
     /// <summary>
+    /// Get the device name of a disk: the one that is set, or else an automatic one.
+    /// </summary>
+    /// <param name="disk">Disk in the configuration.</param>
+    /// <param name="index">Index of the disk in the configuration.</param>
+    public static string GetDeviceName(Disk disk, int index) =>
+        string.IsNullOrWhiteSpace(disk.DeviceName) ? GetAutomaticDeviceName(disk.Type, index) : disk.DeviceName;
+
+    /// <summary>
+    /// Get the device name of a disk without one. Directories have other names than the partitions in images,
+    /// which often are DH0 and up.
+    /// </summary>
+    public static string GetAutomaticDeviceName(DiskType type, int index) =>
+        type == DiskType.Directory ? $"DIR{index}" : $"DH{index}";
+
+    /// <summary>
+    /// Get what is wrong with the device and volume name of a disk.
+    /// </summary>
+    public static IReadOnlyList<string> GetDiskProblems(Disk disk)
+    {
+        var problems = new List<string>();
+        if (!string.IsNullOrWhiteSpace(disk.DeviceName) && (disk.DeviceName.Length > MaxDeviceNameLength ||
+                                                            !disk.DeviceName.All(IsValidDeviceNameCharacter)))
+        {
+            problems.Add($"Device name '{disk.DeviceName}' is not valid. It must have 1 to {MaxDeviceNameLength} " +
+                         "characters: A to Z, digits, _ and -.");
+        }
+
+        if (disk.Type == DiskType.Directory &&
+            (string.IsNullOrWhiteSpace(disk.VolumeName) || disk.VolumeName.Length > MaxVolumeNameLength ||
+             !disk.VolumeName.All(IsValidVolumeNameCharacter)))
+        {
+            problems.Add($"Volume name '{disk.VolumeName}' is not valid. It must have 1 to {MaxVolumeNameLength} " +
+                         "characters without : and /.");
+        }
+
+        return problems;
+    }
+
+    /// <summary>
     /// Change settings that don't work with the others to the closest ones that do.
     /// </summary>
     public static AmigaConfiguration Normalize(AmigaConfiguration configuration)
@@ -340,20 +380,13 @@ public static class ConfigurationRules
             if (disk.Type == DiskType.Image)
             {
                 CheckFile(disk.Path, "Disk image");
-                continue;
             }
-
-            if (!Directory.Exists(disk.Path))
+            else if (!Directory.Exists(disk.Path))
             {
                 warnings.Add($"Disk directory is not found: {disk.Path}");
             }
 
-            if (string.IsNullOrWhiteSpace(disk.VolumeName) || disk.VolumeName.Length > MaxVolumeNameLength ||
-                !disk.VolumeName.All(IsValidVolumeNameCharacter))
-            {
-                warnings.Add($"Volume name '{disk.VolumeName}' is not valid. It must have 1 to {MaxVolumeNameLength} " +
-                             "characters without : and /.");
-            }
+            warnings.AddRange(GetDiskProblems(disk));
         }
 
         foreach (var drive in configuration.CdRoms)
@@ -363,6 +396,13 @@ public static class ConfigurationRules
                 CheckFile(drive.Path, "Cd-rom image");
             }
         }
+
+        // WinUAE leaves out a disk with the same device name as another
+        warnings.AddRange(configuration.Disks
+            .Select(GetDeviceName)
+            .GroupBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() > 1)
+            .Select(group => $"More than one disk has the device name '{group.Key}'."));
 
         warnings.AddRange(configuration.Disks
             .Where(disk => disk.Type == DiskType.Directory && !string.IsNullOrWhiteSpace(disk.VolumeName))
@@ -413,11 +453,26 @@ public static class ConfigurationRules
     private static FloppyDrive Normalize(FloppyDrive drive) =>
         drive with { Path = drive.Type == FloppyDriveType.None ? null : NormalizePath(drive.Path) };
 
-    private static Disk Normalize(Disk disk) => disk.Type == DiskType.Image
-        ? disk with { VolumeName = string.Empty, BootPriority = 0 }
-        : disk with { BootPriority = Math.Clamp(disk.BootPriority, Disk.MinBootPriority, Disk.MaxBootPriority) };
+    /// <summary>
+    /// Correct the settings of a disk. A volume name is only for directories, as images have their own.
+    /// </summary>
+    public static Disk Normalize(Disk disk)
+    {
+        // the emulators use -128 for a disk that isn't bootable
+        var isBootPriority = disk.BootPriority >= Disk.MinBootPriority;
+        return disk with
+        {
+            DeviceName = (disk.DeviceName ?? string.Empty).Trim().TrimEnd(':'),
+            VolumeName = disk.Type == DiskType.Image ? string.Empty : disk.VolumeName,
+            Bootable = disk.Bootable && isBootPriority,
+            BootPriority = isBootPriority ? Math.Min(disk.BootPriority, Disk.MaxBootPriority) : 0
+        };
+    }
 
     private static string? NormalizePath(string? path) => string.IsNullOrWhiteSpace(path) ? null : path;
+
+    private static bool IsValidDeviceNameCharacter(char character) =>
+        char.IsAsciiLetterOrDigit(character) || character is '_' or '-';
 
     private static bool IsValidVolumeNameCharacter(char character) =>
         character is not (':' or '/') && !char.IsControl(character);

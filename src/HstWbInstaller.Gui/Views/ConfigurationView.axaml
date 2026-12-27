@@ -205,27 +205,17 @@
                              ToolTip.Tip="{Binding TypeText}" />
                     <TextBlock Grid.Column="1" Classes="status" Text="{Binding Path}" ToolTip.Tip="{Binding Path}" />
                     <CheckBox Grid.Column="2" Content="Read only" IsChecked="{Binding ReadOnly}" Margin="8,0" />
-                    <Button Grid.Column="3" Classes="icon" Command="{Binding FormatCommand}"
-                            IsVisible="{Binding !IsDirectory}" IsEnabled="{Binding CanFormat}"
-                            ToolTip.Tip="Partition and format the image. Everything on it is deleted."
-                            AutomationProperties.Name="Partition and format">
-                      <ia:Icon Value="fa-solid fa-layer-group" FontSize="14" />
+                    <Button Grid.Column="3" Classes="icon" Command="{Binding SettingsCommand}"
+                            ToolTip.Tip="Disk settings" AutomationProperties.Name="Disk settings">
+                      <ia:Icon Value="fa-solid fa-gear" FontSize="14" />
                     </Button>
                     <Button Grid.Column="4" Classes="icon" Command="{Binding RemoveCommand}"
                             ToolTip.Tip="Remove the disk from the configuration. Its files are not deleted."
                             AutomationProperties.Name="Remove disk">
                       <ia:Icon Value="fa-solid fa-xmark" FontSize="14" />
                     </Button>
-                    <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" ColumnDefinitions="Auto,*,Auto,Auto"
-                          ColumnSpacing="8" IsVisible="{Binding IsDirectory}">
-                      <TextBlock Classes="detail" Text="Volume name" VerticalAlignment="Center" />
-                      <TextBox Grid.Column="1" Text="{Binding VolumeName}" AutomationProperties.Name="Volume name" />
-                      <TextBlock Grid.Column="2" Classes="detail" Text="Boot priority" VerticalAlignment="Center" />
-                      <NumericUpDown Grid.Column="3" Value="{Binding BootPriority}" Width="130" FormatString="0"
-                                     Minimum="-128"
-                                     Maximum="127"
-                                     AutomationProperties.Name="Boot priority" />
-                    </Grid>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Classes="detail"
+                               Text="{Binding SettingsText}" IsVisible="{Binding IsDirectory}" />
                     <!-- Partitions of the image, one bar for each partition table like Hst Imager -->
                     <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Spacing="4"
                                 IsVisible="{Binding !IsDirectory}">
